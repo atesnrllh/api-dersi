@@ -143,3 +143,55 @@ Tırnak içindeki metin bir **SQL** komutu. SQL, veritabanının dili. Bu komut,
 **Şimdi ne yapacağız?** Deney 2'de kendi elimizle bir kitap ekleyip okuyacağız. Neden? Sunucuyu taşımadan önce veritabanıyla nasıl konuşulduğunu küçük bir programda görmek için.
 
 **Kendine sor:** Python'daki bir sınıf, bir alan ve bir nesne, veritabanında neye karşılık geliyor?
+
+---
+
+## Deney 2: Kayıt eklemek ve okumak
+
+**Neredeydik?** Deney 1'de `book` tablosunu kurduk ve içine üç kitap koyduk. Ama bunu `reset_db.py` yaptı; biz yalnızca çalıştırdık.
+
+**Ne yapıyoruz?** Küçük bir deneme programıyla, `try_db.py` ile, tabloya kendimiz bir kitap ekleyip bütün kitapları okuyoruz.
+
+**Neden?** Deney 3'te sunucuyu veritabanına taşıyacağız. Sunucunun yapacağı işler de aslında bu ikisi: kayıt eklemek ve kayıt okumak. Önce bunları sunucu olmadan, küçük bir programda görelim.
+
+### 2.1 Bir kitap ekle ve oku
+
+**Akılda kalsın:**
+- Veritabanıyla her iş bir **oturumda** yapılır. 1.2'deki sepet benzetmesini hatırla: `session.add` kitabı sepete koyar, `session.commit` sepeti veritabanına yazar.
+- Yeni kitaba kimlik vermiyoruz. Kimliği veritabanı veriyor. 1.2'deki `setval` satırı sayacı 73'e getirmişti; bu yüzden yeni kitap 74 oluyor.
+- `session.refresh(book)`, veritabanının verdiği kimliği Python'daki nesneye geri getirir.
+- Okumak için `select(Book)` yazıyoruz. Bu, 1.3'te psql ile yazdığımız `SELECT` komutunun Python'daki hâli. SQL'i bizim yerimize SQLModel yazıyor.
+
+Satır satır açıklama föyün 2.1 bölümünde.
+
+Programı çalıştırınca ilk iki satır şöyle:
+
+```text
+Before saving: None
+After saving:  74
+```
+
+Kaydetmeden önce kimlik `None`, kaydettikten sonra `74`. 1.1'de "`id` neden `int | None`?" diye sormuştuk. Cevabı bu: Nesne Python'da oluşturulduğunda henüz kimliği yok; kimliği kaydederken veritabanı veriyor.
+
+Programı bir kez daha çalıştırınca listede hem 74 hem 75 var. Program kapandı, ama ilk eklenen kitap yerinde duruyor. Hafta 2'de sunucuyu yeniden başlatınca kitap kaybolmuştu. İşte haftanın sorusunun ilk cevabı: Kayıt artık programın belleğinde değil, veritabanında.
+
+**Kısaca:** Kendi elimizle bir kitap ekledik ve okuduk. Kayıt, onu yazan program kapandıktan sonra da duruyor.
+
+### 2.2 `commit` yazılmazsa
+
+**Ne yapıyoruz?** `try_db.py` dosyasından `commit` ve `refresh` satırlarını silip programı yeniden çalıştırıyoruz.
+
+**Neden?** `commit` satırının gerçekten gerekli olup olmadığını görmek için. Bir şeyi çıkarıp ne bozulduğuna bakmak, onun ne işe yaradığını anlamanın en iyi yolu.
+
+**Akılda kalsın:**
+- Kitap kaydedilmedi. Kimlik `None` kaldı, listede yalnızca üç kitap var.
+- Sepet benzetmesiyle: Kitabı sepete koyduk, ama kasaya gitmeden çıktık. Oturum kapanınca sepet boşaldı.
+- Veritabanına yazmak istediğimiz her değişiklikten sonra `commit` gerekir. Deney 4'te sunucuya yazma işlemlerini eklerken bunu hatırlayacağız.
+
+Denemeden sonra silinen iki satırı geri koy ve `python reset_db.py` ile veritabanını sıfırla. Hatırla: `reset_db.py` bizim "başa dön" düğmemiz; deneme kitaplarını siler ve üç kitabı geri getirir.
+
+**Deney 2'nin özeti:** Veritabanıyla her iş bir oturumda yapılır. `add` ekler, `commit` yazar, `select` okur. Yeni kaydın kimliğini veritabanı verir. Yazılan kayıt, program kapansa da durur.
+
+**Şimdi ne yapacağız?** Deney 3'te aynı okuma işini sunucuya taşıyacağız. Yani `server.py` dosyasındaki `books` listesinin yerini veritabanı almaya başlayacak.
+
+**Kendine sor:** `try_db.py` programını iki kez çalıştırınca neden iki kitap eklendi? `commit` satırı olmasaydı kaç kitap eklenirdi?
