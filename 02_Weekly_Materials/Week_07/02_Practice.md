@@ -960,7 +960,7 @@ Testler her testten önce veritabanını başlangıç hâline getirir; veritaban
 
 ### 7.2 Kendin yaz: yorum ve arama testleri
 
-Yorum işlemlerinin yalnızca bir durumu test ediliyor: ikinci yorumun `409` alması. Hafta 6'nın [arama ek notunda](../Week_06/06_Supplement_Search_Differences.md) gördüğümüz davranışın da bir testi yok.
+Yorum işlemlerinin yalnızca bir durumu test ediliyor: ikinci yorumun `409` alması. Hafta 6'nın [arama ek notunda](../Week_06/07_Supplement_Search_Differences.md) gördüğümüz davranışın da bir testi yok.
 
 **İstenenler:** `test_server.py` dosyasına dört test ekle:
 
@@ -977,7 +977,7 @@ Kodunu yazıp denedikten sonra [ek nottaki cevapla](06_Supplement_Exercise_7_2_A
 
 ### 7.3 Kendin yaz: hiçbir testin yakalamadığı hata
 
-Hafta 6'nın [ek notunda](../Week_06/07_Supplement_Refresh.md) `session.refresh(book)` satırı unutulunca `PATCH` isteğinin `500` aldığını görmüştük.
+Hafta 6'nın [ek notunda](../Week_06/08_Supplement_Refresh.md) `session.refresh(book)` satırı unutulunca `PATCH` isteğinin `500` aldığını görmüştük.
 
 **İstenenler:**
 

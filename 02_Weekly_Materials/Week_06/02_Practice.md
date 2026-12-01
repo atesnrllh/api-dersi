@@ -36,73 +36,11 @@ Kendi `server.py` dosyandan emin değilsen, bu haftanın [başlangıç dosyasın
 
 Bu hafta aynı klasöre üç yeni dosya ekleyeceğiz: `database.py`, `reset_db.py` ve yalnızca Deney 2'de kullanacağımız `try_db.py`.
 
-### 0.2 PostgreSQL'i başlat
+### 0.2 Kurulum
 
-PostgreSQL'i bilgisayarına kurmak yerine **Docker** ile çalıştıracağız. Docker, bir programı gerekli her şeyiyle birlikte paketlenmiş hâlde çalıştırır; böylece herkesin veritabanı aynı ayarlarla çalışır. Önce Docker'ın hazır olduğunu kontrol et:
+Bu hafta iki şeye ihtiyacın var: Docker'da çalışan bir PostgreSQL veritabanı ve iki yeni Python paketi. Föye başlamadan önce [kurulum ek notundaki](03_Supplement_Setup.md) adımları izle; bunu yalnızca bir kez yapacaksın.
 
-```bash
-docker --version
-```
-
-Çıktı `Docker version` ile başlamalı. `docker: command not found` gibi bir hata alırsan Docker kurulu değildir: [Docker'ın kurulum sayfasındaki](https://docs.docker.com/get-started/get-docker/) adımları izle. Windows'ta Docker'ı **Docker Desktop** uygulamasıyla kuracaksın: Terminalin PowerShell ise [PowerShell ek notunu](10_Supplement_Windows_PowerShell.md), WSL ise [WSL ek notunu](11_Supplement_Windows_WSL.md) izle. Terminal satırının başında `PS C:\...>` görüyorsan PowerShell'desin.
-
-Ardından PostgreSQL'i başlat. Bu komutu yalnızca **bir kez** çalıştıracaksın:
-
-```bash
-docker run --name book-db -e POSTGRES_USER=student -e POSTGRES_PASSWORD=secret -e POSTGRES_DB=catalog -p 5432:5432 -d postgres:16
-```
-
-| Parça | Anlamı |
-|---|---|
-| `docker run` | Bir **imajdan (image)** yeni bir **kapsayıcı (container)** oluşturup başlatır. İmaj programın paketlenmiş hâli, kapsayıcı ise o paketten başlatılmış, çalışan kopyasıdır. |
-| `--name book-db` | Kapsayıcının adı. Sonraki komutlarda kapsayıcıyı bu adla çağıracağız. |
-| `-e POSTGRES_USER=student` | Veritabanına bağlanacak kullanıcının adı. `-e`, kapsayıcıya bir ayar verir. |
-| `-e POSTGRES_PASSWORD=secret` | Bu kullanıcının parolası |
-| `-e POSTGRES_DB=catalog` | Oluşturulacak veritabanının adı |
-| `-p 5432:5432` | Bilgisayarın 5432 numaralı portuna gelen bağlantıları kapsayıcının 5432 numaralı portuna iletir. Port, Hafta 1'de gördüğümüz gibi, bir programa bağlanmak için kullanılan numaralı bağlantı noktasıdır: Sunucumuz 8000 numaralı portu dinliyor, PostgreSQL de 5432'yi dinler. |
-| `-d` | Kapsayıcıyı arka planda çalıştırır; terminal serbest kalır. |
-| `postgres:16` | Kullanılacak imaj: PostgreSQL'in 16. sürümü. İlk seferde internetten indirilir. |
-
-Kapsayıcının çalıştığını kontrol et:
-
-```bash
-docker ps
-```
-
-Listede `book-db` adını ve `STATUS` sütununda `Up` ile başlayan bir yazı görmelisin.
-
-Bilgisayarını kapatıp açtığında kapsayıcı da durur. O zaman yukarıdaki uzun komutu değil, şunu çalıştır:
-
-```bash
-docker start book-db
-```
-
-`docker run` her çalıştığında yeni bir kapsayıcı oluşturmaya çalışır; `docker start` ise var olanı, içindeki veriyle birlikte yeniden başlatır. Docker'la ilgili diğer komutları ve "port is already allocated" gibi hataların çözümünü [ek notta](03_Supplement_Docker.md) bulabilirsin.
-
-> **Parola kodun içinde:** `student` ve `secret`, yalnızca kendi bilgisayarındaki bu deneme veritabanı için. Gerçek bir uygulamada parola kodun içine yazılmaz; çalışma ayarlarını koddan ayırmayı Hafta 11'de göreceğiz.
-
-### 0.3 Paketleri kur
-
-Hafta 1'de FastAPI, Uvicorn ve HTTPX'i projenin `api-env` ortamına kurmuştuk. İki yeni paketi de aynı biçimde kuruyoruz:
-
-```bash
-uv pip install --python api-env/bin/python sqlmodel "psycopg[binary]"
-```
-
-Hafta 1'deki gibi `--python api-env/bin/python`, "bu paketleri projemizin `api-env` ortamına kur" demek. Windows'ta PowerShell kullanıyorsan ortamın yolu farklı; komutu [PowerShell ek notunda](10_Supplement_Windows_PowerShell.md) bulabilirsin.
-
-| Paket | Görevi |
-|---|---|
-| **SQLModel** | Python sınıflarımızı veritabanı tablolarına bağlar; kayıt eklemeyi, okumayı, değiştirmeyi ve silmeyi Python koduyla yapmamızı sağlar. Pydantic ve SQLAlchemy adlı iki kütüphanenin üzerine kuruludur. |
-| **psycopg** | Python ile PostgreSQL arasındaki bağlantıyı kuran **sürücü (driver)**. SQLModel veritabanıyla bu sürücü üzerinden konuşur. `[binary]`, sürücünün kurulmaya hazır hâlinin indirilmesini sağlar. |
-
-Sanal ortam etkinken kurulumu kontrol et:
-
-```bash
-python -c "import sqlmodel; print(sqlmodel.__version__)"
-```
-
-Çıktı `0.0.21` ya da daha yeni bir sürüm olmalı, örneğin `0.0.48`. Föydeki çıktılar SQLModel 0.0.48 ve PostgreSQL 16 ile alındı.
+Bilgisayarını kapatıp açtıktan sonra çalışmaya devam ederken [yeniden başlatma ek notundaki](04_Supplement_Restart.md) dört adımı izle.
 
 > **Çıktıları föydekilerle aynı görmek için:** Sunucuyu yeniden başlatmak artık kitapları başlangıç hâline döndürmez; bu haftanın konusu da bu. Deneylerde "veritabanını sıfırla" adımını gördüğünde Deney 1'de yazacağımız `python reset_db.py` komutunu çalıştır.
 
@@ -139,9 +77,9 @@ class Book(SQLModel, table=True):
     internal_note: str | None = None
 ```
 
-İlk iki satırdaki `sqlalchemy` paketini ayrıca kurmadık: SQLModel'in üzerine kurulduğu kütüphane, 0.3'te SQLModel'le birlikte kuruldu.
+İlk iki satırdaki `sqlalchemy` paketini ayrıca kurmadık: SQLModel'in üzerine kurulduğu kütüphane, kurulumda SQLModel'le birlikte geldi.
 
-`DATABASE_URL`, veritabanının adresidir. Parçaları 0.2'deki `docker run` komutundan geliyor:
+`DATABASE_URL`, veritabanının adresidir. Parçaları [kurulum ek notundaki](03_Supplement_Setup.md) `docker run` komutundan geliyor:
 
 | Parça | Anlamı |
 |---|---|
@@ -162,7 +100,7 @@ Kodun geri kalanı:
 | `rating: float \| None = None` | Puan boş olabilir. |
 | `internal_note: str \| None = None` | Hafta 4'teki iç not da tabloda duruyor. İstemciye gitmemesini yine yanıt modeli sağlayacak. |
 
-`author` ve `tags` alanlarını başka yollarla da saklayabilirdik; seçeneklerini [ek notta](04_Supplement_JSONB_Columns.md) görebilirsin.
+`author` ve `tags` alanlarını başka yollarla da saklayabilirdik; seçeneklerini [ek notta](05_Supplement_JSONB_Columns.md) görebilirsin.
 
 İki not:
 
@@ -226,7 +164,7 @@ print("Database reset: 3 books")
 | `with Session(engine) as session:` | Veritabanıyla bir çalışma oturumu açar. Ayrıntısını Deney 2'de göreceğiz. |
 | `session.add(Book(id=42, ...))` | Bir `Book` nesnesi oluşturur ve kaydedilmek üzere oturuma ekler. Kimlikleri kendimiz veriyoruz, çünkü önceki haftalardaki kimliklerin aynı kalmasını istiyoruz. |
 | `session.commit()` | Eklenenleri veritabanına yazar. |
-| `session.execute(text("SELECT setval(...)"))` | Tırnak içindeki metin bir **SQL** komutu; SQL'i 1.3'te tanıyacağız, bu satırı şimdilik olduğu gibi yaz. Ne işe yaradığı şöyle: Veritabanı yeni kayıtlara kimliği bir **sayaçtan (sequence)** verir. Biz kimlikleri kendimiz yazdığımız için sayaç hâlâ en baştaydı; bu satır onu 73'e getirir, böylece ilk yeni kitap `74` olur. Bu satır olmasaydı ne olacağını [ek notta](05_Supplement_Id_Sequence.md) görebilirsin. |
+| `session.execute(text("SELECT setval(...)"))` | Tırnak içindeki metin bir **SQL** komutu; SQL'i 1.3'te tanıyacağız, bu satırı şimdilik olduğu gibi yaz. Ne işe yaradığı şöyle: Veritabanı yeni kayıtlara kimliği bir **sayaçtan (sequence)** verir. Biz kimlikleri kendimiz yazdığımız için sayaç hâlâ en baştaydı; bu satır onu 73'e getirir, böylece ilk yeni kitap `74` olur. Bu satır olmasaydı ne olacağını [ek notta](06_Supplement_Id_Sequence.md) görebilirsin. |
 
 `reset_db.py` dosyasını şimdiye kadar yazdığımız programlardan ayıran bir şey var: Veritabanındaki bütün kitapları siler. Yalnızca bu deneme veritabanında, föyü izlerken çalıştır.
 
@@ -471,7 +409,7 @@ def get_book(book_id: int = Path(gt=0)):
 |---|---|
 | `with Session(engine) as session:` | Her istek kendi oturumunu açar; fonksiyon bitince oturum kapanır. |
 | `.where(Book.title.icontains(search, autoescape=True))` | Komuta bir koşul ekler: "Adında `search` metni geçen kitaplar." `Book.title` burada bir kitabın adı değil, `title` sütununun kendisi: Veritabanı koşulu her kayıt için bu sütuna bakarak dener. `icontains`, büyük ve küçük harfi ayırmaz; Hafta 1'deki `casefold()` karşılaştırmasının yerini alıyor. `search` boşsa her ad boş metni içerir, yani bütün kitaplar gelir. |
-| `autoescape=True` | Aranan metindeki `%` ve `_` işaretlerini de sıradan harf gibi arar. SQL'de bu iki işaretin özel bir anlamı var; bu ayar olmasaydı `?search=_` bütün kitapları getirirdi. Ayrıntısı [ek notta](06_Supplement_Search_Differences.md). |
+| `autoescape=True` | Aranan metindeki `%` ve `_` işaretlerini de sıradan harf gibi arar. SQL'de bu iki işaretin özel bir anlamı var; bu ayar olmasaydı `?search=_` bütün kitapları getirirdi. Ayrıntısı [ek notta](07_Supplement_Search_Differences.md). |
 | `statement = statement.where(Book.available == available)` | `available` gönderildiyse ikinci bir koşul ekler. `Book.available == available` burada `True` ya da `False` vermez, veritabanına gidecek bir koşul hazırlar. İki `where` birlikte "ikisi birden" demektir. |
 | `statement = statement.order_by(Book.id)` | Kitapları kimliğe göre sıralar. Neden gerektiğini 3.3'te göreceğiz. |
 | `return session.exec(statement).all()` | `Book` nesnelerinden oluşan bir liste döndürür. `response_model` yine `BookPublic`; yanıt bu modele göre hazırlanır ve `internal_note` istemciye gitmez. |
@@ -534,7 +472,7 @@ Bu çıktı, aynı istemciyi Hafta 5'in sonundaki sunucuyla çalıştırınca al
 | `Book 42` | `GET /books/42` | Kitap veritabanından geldi; `internal_note` tabloda var, ama yanıtta yok. `BookPublic` onu yine süzdü. |
 | `Book 43` | `GET /books/43` | `session.get` `None` verdi; fonksiyon `404` döndürdü. |
 
-Bazı aramalarda veritabanının sonucu Python'unkinden ayrışabiliyor: Türkçe harfler içeren aramalarda ve `%`, `_` işaretlerinde. İkisini de [ek notta](06_Supplement_Search_Differences.md) görebilirsin.
+Bazı aramalarda veritabanının sonucu Python'unkinden ayrışabiliyor: Türkçe harfler içeren aramalarda ve `%`, `_` işaretlerinde. İkisini de [ek notta](07_Supplement_Search_Differences.md) görebilirsin.
 
 ### 3.3 Veri gerçekten veritabanından mı geliyor?
 
@@ -681,7 +619,7 @@ def update_book(book_data: BookUpdate, book_id: int = Path(gt=0)):
 | `book.sqlmodel_update(changes)` | Sözlükteki her alanı kitaba yazar. Hafta 4'te sözlük olan kitabı `book.update(changes)` ile değiştiriyorduk; kitap artık bir `Book` nesnesi ve aynı işi `sqlmodel_update` yapıyor. |
 | `replace_book` içindeki `book_data.model_dump()` | `PUT` isteğinde bütün alanlar gönderildiği için hepsi yazılır. |
 | `update_book` içindeki `exclude_unset=True` | `PATCH` isteğinde yalnızca gönderilen alanlar yazılır (Hafta 4). |
-| `replace_book` ve `update_book` içindeki `session.refresh(book)` | Değişikliği veritabanına yazdıktan sonra kitabı yeniden okur. `commit` sonrasında oturum nesnedeki değerleri unutur; FastAPI ise yanıtı fonksiyon bittikten, oturum kapandıktan sonra hazırlar. Değerleri oturum kapanmadan yeniden okumazsak yanıt hazırlanamaz. Deney 3'teki `get_book` fonksiyonunda bu satıra gerek yoktu, çünkü orada `commit` yok; oturum değerleri unutmadı. Bu satır unutulunca ne olduğunu [ek notta](07_Supplement_Refresh.md) görebilirsin. |
+| `replace_book` ve `update_book` içindeki `session.refresh(book)` | Değişikliği veritabanına yazdıktan sonra kitabı yeniden okur. `commit` sonrasında oturum nesnedeki değerleri unutur; FastAPI ise yanıtı fonksiyon bittikten, oturum kapandıktan sonra hazırlar. Değerleri oturum kapanmadan yeniden okumazsak yanıt hazırlanamaz. Deney 3'teki `get_book` fonksiyonunda bu satıra gerek yoktu, çünkü orada `commit` yok; oturum değerleri unutmadı. Bu satır unutulunca ne olduğunu [ek notta](08_Supplement_Refresh.md) görebilirsin. |
 
 Yorum fonksiyonları, kitabın var olup olmadığını hâlâ silinen `books` listesinde arıyor. `get_reviews` ve `create_review` fonksiyonlarının ikisinde de şu satırları:
 
@@ -1443,7 +1381,7 @@ Hafta 3'teki 8.3 alıştırmasında tek bir yorumu okuyan `get_review` fonksiyon
 | `DELETE /books/42/reviews/1` | `204` | Boş |
 | `GET /books/42/reviews/1` | `404` | `{"detail": "Review not found"}` |
 
-Kodunu yazıp denedikten sonra [ek nottaki cevapla](08_Supplement_Exercise_8_2_Answer.md) karşılaştır.
+Kodunu yazıp denedikten sonra [ek nottaki cevapla](09_Supplement_Exercise_8_2_Answer.md) karşılaştır.
 
 ### 8.3 Kendin yaz: sayfa sayısı
 
@@ -1466,7 +1404,7 @@ Kitaplara isteğe bağlı bir alan ekle: sayfa sayısı (`pages`).
 | `POST /books`, `"pages": 0` | `422` | Yok; `loc`: `['body', 'pages']` |
 | `PATCH /books/42`, `{"pages": 250}` | `200` | `250` |
 
-Kodunu yazıp denedikten sonra [ek nottaki cevapla](09_Supplement_Exercise_8_3_Answer.md) karşılaştır.
+Kodunu yazıp denedikten sonra [ek nottaki cevapla](10_Supplement_Exercise_8_3_Answer.md) karşılaştır.
 
 ---
 
