@@ -330,7 +330,7 @@ After saving:  75
     session.refresh(book)
 ```
 
-Önce veritabanını sıfırla, sonra programı çalıştır:
+Önce veritabanını sıfırla, yani 1.2'de yazdığımız `reset_db.py` programını çalıştır. Sonra deneme programını çalıştır:
 
 ```bash
 python reset_db.py
@@ -348,7 +348,7 @@ After saving:  None
 
 Kitap kaydedilmedi. `session.add` kitabı yalnızca oturuma ekledi; `commit` olmadan oturum kapanınca bu ekleme geri alındı. Veritabanına yazmak istediğimiz her değişiklikten sonra `commit` gerekir.
 
-Silinen iki satırı geri koy ve veritabanını sıfırla:
+Silinen iki satırı geri koy ve veritabanını yine `reset_db.py` ile sıfırla:
 
 ```bash
 python reset_db.py
@@ -452,7 +452,7 @@ except httpx.ConnectError:
     print("Connection failed: Check that the server is running.")
 ```
 
-Veritabanını sıfırla, sunucuyu yeniden başlat ve istemciyi çalıştır:
+Veritabanını sıfırla (`python reset_db.py`), sunucuyu yeniden başlat ve istemciyi çalıştır:
 
 ```text
 All books:     200 ['42 API Yolculuğu', '57 Veriyle İlk Adımlar', '73 Python ile Web API']
@@ -679,7 +679,7 @@ except httpx.ConnectError:
     print("Connection failed: Check that the server is running.")
 ```
 
-Veritabanını sıfırla, sunucuyu yeniden başlat ve istemciyi **bir kez** çalıştır:
+Veritabanını sıfırla (`python reset_db.py`), sunucuyu yeniden başlat ve istemciyi **bir kez** çalıştır:
 
 ```text
 Create:    201 /books/74
@@ -938,7 +938,7 @@ except httpx.ConnectError:
     print("Connection failed: Check that the server is running.")
 ```
 
-Veritabanını sıfırla, sunucuyu yeniden başlat ve istemciyi çalıştır:
+Veritabanını sıfırla (`python reset_db.py`), sunucuyu yeniden başlat ve istemciyi çalıştır:
 
 ```text
 Can's review:  201 {'reader': 'Can', 'comment': 'Örnekleri çalıştırdım.', 'score': 4, 'id': 2, 'book_id': 42}
@@ -1021,7 +1021,7 @@ Python kodumuzda yalnızca `reset_db.py` dosyasında bir SQL komutu yazdık. Ger
 
 `echo=True`, motorun veritabanına gönderdiği her komutu terminale yazmasını sağlar.
 
-Veritabanını sıfırla, sunucuyu yeniden başlat ve Deney 4.2'deki istemciyi çalıştır. İstemcinin çıktısı aynı:
+Veritabanını sıfırla (`python reset_db.py`), sunucuyu yeniden başlat ve Deney 4.2'deki istemciyi çalıştır. İstemcinin çıktısı aynı:
 
 ```text
 Create:    201 /books/74
@@ -1371,7 +1371,7 @@ Hafta 3'teki 8.3 alıştırmasında tek bir yorumu okuyan `get_review` fonksiyon
 
 **İpucu:** Yorumu `session.get(Review, review_id)` ile bulabilirsin. Ama bu yalnızca kimliğe bakar; yorumun yoldaki kitaba ait olup olmadığını ayrıca kontrol etmen gerekir.
 
-**Kontrol et:** Veritabanını sıfırla, sunucuyu yeniden başlat ve istekleri sırayla gönder. Sonuçlar şöyle olmalı:
+**Kontrol et:** Veritabanını sıfırla (`python reset_db.py`), sunucuyu yeniden başlat ve istekleri sırayla gönder. Sonuçlar şöyle olmalı:
 
 | İstek | Durum kodu | Yanıt |
 |---|---|---|
