@@ -195,3 +195,229 @@ Denemeden sonra silinen iki satırı geri koy ve `python reset_db.py` ile verita
 **Şimdi ne yapacağız?** Deney 3'te aynı okuma işini sunucuya taşıyacağız. Yani `server.py` dosyasındaki `books` listesinin yerini veritabanı almaya başlayacak.
 
 **Kendine sor:** `try_db.py` programını iki kez çalıştırınca neden iki kitap eklendi? `commit` satırı olmasaydı kaç kitap eklenirdi?
+
+---
+
+## Deney 3: Okuma işlemlerini veritabanına taşımak
+
+**Neredeydik?** Deney 2'de küçük bir programla veritabanına kitap ekleyip okuduk. Sunucumuz ise hâlâ eskisi gibi: Kitapları `server.py` dosyasındaki `books` listesinden okuyor.
+
+**Ne yapıyoruz?** Sunucunun iki okuma işlemini, yani kitap listesini ve tek kitabı, veritabanından okutuyoruz. Fonksiyonların adları `get_books` ve `get_book`.
+
+**Neden yalnızca okuma?** Sunucuyu bir seferde değil, adım adım taşıyoruz. Her adımdan sonra her şeyin hâlâ çalıştığını görmek istiyoruz. Okuma işlemleri en kolayı, çünkü veriyi değiştirmiyorlar. Yazma işlemleri Deney 4'te gelecek.
+
+### 3.1 `get_books` ve `get_book`
+
+**Akılda kalsın:**
+- Her istek kendi oturumunu açar ve iş bitince kapatır. Oturumu Deney 2'den tanıyoruz.
+- Kitap listesinde artık `for` döngüsüyle arama yok. Onun yerine veritabanına "şu koşula uyan kitapları getir" diyoruz. Koşulu `where` ile, sırayı `order_by` ile yazıyoruz. Yani aramak ve süzmek artık veritabanının işi.
+- Tek kitap için `session.get(Book, book_id)` yazıyoruz. Kitabı kimliğiyle, yani 1.1'deki birincil anahtarla bulur. Kitap yoksa `None` verir; biz de önceki haftalardaki gibi `404` döndürürüz.
+- Fonksiyonlar artık `Book` nesneleri döndürüyor. Ama `response_model` yine `BookPublic`. Hafta 4'teki gibi yanıtı o hazırlıyor; bu yüzden `internal_note` istemciye gitmiyor.
+
+**Dikkat:** Bu deneyin sonunda sunucu yarı yarıya taşınmış durumda. `books` listesi hâlâ duruyor, çünkü ekleme, değiştirme ve silme işlemleri onu kullanıyor. Bu arada `POST /books` ile bir kitap eklersen kitap listeye gider, ama `GET /books` onu göstermez. Deney 4'te bu düzelecek.
+
+Satır satır açıklama föyün 3.1 bölümünde.
+
+### 3.2 İstemciyle dene
+
+**Ne yapıyoruz?** Kitap listesini, aramayı, süzmeyi ve tek kitabı isteyen bir istemci çalıştırıyoruz.
+
+**Neden?** Taşımadan sonra dışarıdan hiçbir şeyin değişmediğini görmek için. Bölüm 0'da "API'nin dışı değişmeyecek" demiştik; şimdi bunu sınıyoruz.
+
+Önce veritabanını `python reset_db.py` ile sıfırla ve sunucuyu yeniden başlat. `server.py` değiştiği için sunucunun yeni kodu okuması gerekiyor.
+
+**Akılda kalsın:**
+- Çıktı, aynı istemciyi Hafta 5'in sonundaki sunucuyla çalıştırınca alınan çıktıyla tıpatıp aynı.
+- 42 numaralı kitabın iç notu tabloda var, ama yanıtta yok. `BookPublic` onu yine süzdü.
+- 43 numaralı kitap yok; `session.get` `None` verdi ve sunucu `404` döndürdü.
+
+**Kısaca:** İçeride veri listeden veritabanına geçti, ama istemci hiçbir fark görmedi.
+
+### 3.3 Veri gerçekten veritabanından mı geliyor?
+
+**Ne yapıyoruz?** Sunucu çalışırken bir kitabın puanını sunucunun dışından, psql ile değiştiriyoruz. Sonra aynı kitabı sunucudan yeniden istiyoruz.
+
+**Neden?** Çıktı Hafta 5'tekiyle aynı olunca bir şüphe doğabilir: Veri gerçekten veritabanından mı geliyor? Bunu kanıtlamanın yolu, veriyi sunucuya hiç dokunmadan değiştirmek.
+
+**Akılda kalsın:**
+- 57 numaralı kitabın puanı önce `0.0`. psql ile `3` yaptık. Sunucuyu yeniden başlatmadan istemciyi tekrar çalıştırınca `3.0` geldi. Demek ki sunucu her istekte veritabanına soruyor.
+- psql komutunda yine `catalog` var. Hatırla: Kurulumda oluşturduğumuz veritabanının adı; `book-db` kapsayıcısının içinde duruyor.
+- Bir de beklenmedik bir şey oldu: Sıralama istemeden bakınca 57 numaralı kitap listenin sonuna geçti. Veritabanı, sıra istemezsek kayıtları kendi uygun bulduğu sırayla verir. `get_books` fonksiyonundaki `order_by` satırı bu yüzden var. Listede bir `for` döngüsü kitapları hep aynı sırayla verirdi; veritabanında sıra istiyorsak bunu söylememiz gerekiyor.
+
+Denemeden sonra `python reset_db.py` ile veritabanını sıfırla.
+
+**Deney 3'ün özeti:** Okuma işlemleri artık her istekte veritabanına soruyor. Arama ve süzme veritabanının işi oldu. Sıra istiyorsak `order_by` yazıyoruz. Yanıtı yine `response_model` hazırladığı için istemci farkı görmüyor.
+
+**Şimdi ne yapacağız?** Deney 4'te yazma işlemlerini taşıyacağız: ekleme, değiştirme ve silme. Böylece `books` listesine artık hiç ihtiyaç kalmayacak.
+
+**Kendine sor:** 3.3'te sunucuyu yeniden başlatmadığımız hâlde puan neden değişti? Hafta 5'in sunucusunda aynı deneyi yapsaydık ne olurdu?
+
+---
+
+## Deney 4: Yazma işlemlerini taşımak
+
+**Neredeydik?** Deney 3'te okuma işlemlerini veritabanına taşıdık. Sunucu yarı yarıya taşınmış durumda: Okuma veritabanından, ekleme, değiştirme ve silme ise hâlâ `books` listesinden.
+
+**Ne yapıyoruz?** Kalan dört kitap işlemini, yani ekleme, silme, tümüyle değiştirme ve kısmen değiştirmeyi, veritabanına taşıyoruz. Sonra `books` listesini tamamen siliyoruz.
+
+**Neden?** Haftanın asıl hedefi bu: Sunucu kapanıp açılsa da değişiklikler kaybolmasın. Bunu ancak yazma işlemleri de veritabanına giderse görebiliriz.
+
+### 4.1 Dört fonksiyonu değiştir
+
+**Akılda kalsın:**
+- Deney 2'deki üç adım burada da var: Değişikliği oturumda hazırla, `commit` ile yaz, gerekirse `refresh` ile yeniden oku.
+- Ekleme: Yeni kitabın kimliğini artık biz hesaplamıyoruz. Hafta 2'den beri kullandığımız "en büyük kimlik artı bir" döngüsü gitti; kimliği veritabanının sayacı veriyor.
+- Silme: `session.delete(book)` kitabı silinecek olarak işaretler; `commit` siler.
+- Değiştirme: Hafta 4'te kitap bir sözlüktü ve `book.update(changes)` ile değiştiriyorduk. Artık kitap bir `Book` nesnesi; aynı işi `book.sqlmodel_update(changes)` yapıyor. `PATCH` isteğinde yine Hafta 4'teki `exclude_unset=True` var; yalnızca gönderilen alanlar değişiyor.
+- Değiştirme işlemlerinde `commit` sonrasında `session.refresh(book)` gerekiyor. Yoksa yanıt hazırlanamaz ve sunucu `500` döndürür. Neden böyle olduğu föyün 4.1 tablosunda ve `08_Supplement_Refresh.md` ek notunda.
+- Yorum fonksiyonları kitabın var olup olmadığını silinen listede arıyordu. Artık bunu da `session.get(Book, book_id)` ile veritabanına soruyorlar. Yorumların kendisi şimdilik `reviews` listesinde; onları Deney 5'te taşıyacağız.
+
+Satır satır açıklama föyün 4.1 bölümünde.
+
+### 4.2 Yazma isteklerini gönder
+
+**Ne yapıyoruz?** Bir kitap ekleyen, bir kitabın puanını değiştiren ve bir kitabı silen bir istemci çalıştırıyoruz.
+
+Önce `python reset_db.py` ile veritabanını sıfırla ve sunucuyu yeniden başlat. İstemciyi **bir kez** çalıştır.
+
+**Akılda kalsın:** Yeni kitap 74 oldu, 57'nin puanı `3.0` oldu ve 73 silindi. Yanıtlar Hafta 5'teki sunucuyla aynı. Asıl fark bir sonraki adımda.
+
+### 4.3 Sunucuyu yeniden başlat
+
+**Ne yapıyoruz?** Sunucuyu kapatıp açıyoruz, ama veritabanını sıfırlamıyoruz. Sonra kitap listesini istiyoruz.
+
+**Neden?** Haftanın sorusunu sınamak için: Sunucu kapanınca değişiklikler kayboluyor mu?
+
+**Akılda kalsın:**
+- Üç değişiklik de duruyor: 74 listede, 57'nin puanı `3.0`, 73 yok.
+- Hafta 2'nin Deney 6'sında aynı şeyi yaptığımızda eklenen kitap kaybolmuştu. Hafta 5'teki ek notta da 57'nin puanı her seferinde `0`'a dönüyordu. Artık dönmüyor, çünkü kitaplar sunucunun belleğinde değil, veritabanında.
+
+### 4.4 Başlangıç hâline dönmek
+
+**Ne yapıyoruz?** `python reset_db.py` ile veritabanını sıfırlayıp aynı istemciyi yeniden çalıştırıyoruz.
+
+**Akılda kalsın:**
+- Üç kitap başlangıçtaki hâline döndü. Bu sefer sunucuyu yeniden başlatmadık bile; sunucu her istekte veritabanına sorduğu için sıfırlanmış kayıtları hemen gördü.
+- Önceki haftalarda başa dönmek kendiliğinden oluyordu. Artık bilerek yapmamız gerekiyor. Gerçek bir uygulamada istediğimiz de bu: Veri, biz silmedikçe kalsın.
+
+**Deney 4'ün özeti:** Bütün kitap işlemleri artık veritabanında. `books` listesi yok. Değişiklikler sunucu yeniden başlayınca kaybolmuyor; başa dönmek için veritabanını bilerek sıfırlıyoruz.
+
+**Şimdi ne yapacağız?** Deney 5'te sunucuda kalan son listeyi, yani `reviews` listesini taşıyacağız.
+
+**Kendine sor:** 4.3'te sunucuyu yeniden başlattıktan sonra 73 numaralı kitap neden geri gelmedi? Onu geri getirmek için ne yapmalısın?
+
+---
+
+## Deney 5: Yorumlar, iki tablo arasındaki ilişki
+
+**Neredeydik?** Kitaplar artık tamamen veritabanında. Yorumlar ise hâlâ `server.py` dosyasındaki `reviews` listesinde.
+
+**Ne yapıyoruz?** Yorumlar için ikinci bir tablo kuruyoruz: `review`. Her yorumu bir kitaba bağlıyoruz.
+
+**Neden?** İki nedeni var. Birincisi, yorumlar da sunucu kapanınca kaybolmasın. İkincisi, Hafta 4'teki ek notta gördüğümüz sorunu çözmek: Bir kitabı silince yorumları listede kalıyordu. O notun sonunda "bu kuralı veritabanının kendisine verebiliriz" demiştik. Şimdi bunu yapıyoruz.
+
+Excel benzetmesini hatırla: `catalog` dosyasına ikinci bir sayfa ekliyoruz.
+
+### 5.1 Yorum tablosu
+
+**Akılda kalsın:**
+- `Review` sınıfı da `table=True` ile yazılıyor; yani o da bir tablo tarifi. Deney 1'deki `Book` sınıfı gibi.
+- Her yorumun `book_id` sütunu var. Bu sütun bir **yabancı anahtar (foreign key)**: İçindeki her değer, `book` tablosunda gerçekten var olan bir kitabın kimliği olmalı. Yani yorum, kitabına bağlı.
+- `ondelete="CASCADE"` kuralı şunu söylüyor: Bir kitap silinince ona bağlı yorumları da sil. *Cascade*, "zincirleme" demek.
+- `reset_db.py` de güncelleniyor: Artık iki tabloyu birlikte kuruyor, Ece'nin yorumunu yazıyor ve yorum sayacını da ayarlıyor.
+
+`\d review` çıktısının en altında bu bağı görürsün. Ayrıntıları föyün 5.1 bölümünde.
+
+### 5.2 Yorum işlemlerini taşı
+
+**Akılda kalsın:**
+- `reviews` listesi siliniyor. Yorumlar artık tablodan okunuyor ve tabloya yazılıyor.
+- Bir kitabın yorumlarını bulmak için `for` döngüsü yerine yine `where` kullanıyoruz: "`book_id` değeri bu kitap olan yorumları getir."
+- Aynı okurun ikinci yorumunu engellemek için iki koşul yazıyoruz: bu kitap **ve** bu okur. Sonuç varsa `409` dönüyoruz, Hafta 5'teki gibi.
+- Yorum yanıtları için de bir yanıt modeli ekliyoruz: `ReviewPublic`. Böylece her yorumun alanları hep aynı sırayla geliyor.
+- Fonksiyonun başındaki "kitap var mı?" kontrolü kalıyor. Veritabanı da olmayan bir kitaba yorumu reddeder, ama istemci o zaman anlamlı bir `404` yerine `500` alır.
+
+### 5.3 İstemciyle dene
+
+**Ne yapıyoruz?** 42 numaralı kitaba yorum ekliyoruz, aynı yorumu tekrar deniyoruz, yorumları okuyoruz ve sonra kitabı siliyoruz.
+
+Önce `python reset_db.py` ile sıfırla ve sunucuyu yeniden başlat.
+
+**Akılda kalsın:**
+- Can'ın yorumu eklendi; kimliğini yorum sayacı verdi: `2`.
+- Aynı yorum ikinci kez `409` aldı.
+- Kitap silindikten sonra yorumlarını isteyince `404` geldi. Ama bu yanıt yalnızca kitabın olmadığını söylüyor. Yorumlara ne olduğunu söylemiyor.
+
+### 5.4 Yorumlara ne oldu?
+
+**Ne yapıyoruz?** Yorum tablosuna psql ile bakıyoruz. Sonra olmayan bir kitaba psql ile yorum eklemeyi deniyoruz.
+
+**Neden?** API bize yalnızca `404` dedi. Yorumların gerçekten silinip silinmediğini veritabanının içinden görmek istiyoruz.
+
+**Akılda kalsın:**
+- İki yorum da silinmiş. Bizim `delete_book` fonksiyonumuz yorumlara hiç dokunmadı. Onları `ondelete="CASCADE"` kuralıyla veritabanı kendisi sildi.
+- Ters yön de korunuyor: Olmayan 999 numaralı kitaba yorum eklemek istedik; veritabanı reddetti. psql gibi sunucumuzu kullanmayan bir program bile bu kuralı aşamıyor.
+- Hafta 5'te "Bir kuralı nereye yazmalıyım?" diye sormuştuk. Artık üç yer var. Değerle ilgili kurallar istek modelinde; FastAPI kontrol eder ve `422` döner. Veriye bakan kurallar fonksiyonun içinde; `404` ya da `409` döner. Kayıtlar arasındaki bağ ise tablo modelinde; veritabanı her yazmada kontrol eder. Bu son kat, son güvencemiz.
+
+Denemeden sonra `python reset_db.py` ile sıfırla.
+
+**Deney 5'in özeti:** Yorumlar ikinci bir tabloda. Yabancı anahtar her yorumu kitabına bağlıyor. Kitap silinince yorumlarını veritabanı siliyor; bunu bir kez tabloya yazdık, her silmede kodumuzun hatırlaması gerekmiyor.
+
+**Şimdi ne yapacağız?** Sunucu artık tamamen veritabanında. Deney 6 ödev: SQLModel'in bizim yerimize yazdığı SQL komutlarını göreceğiz.
+
+**Kendine sor:** 42 numaralı kitap silinince yorumlarını kim sildi? Hafta 4'teki sunucuda aynı durumda ne oluyordu?
+
+---
+
+## Deney 6: SQLModel'in yazdığı SQL komutlarını görmek (ödev)
+
+**Neredeydik?** Sunucu bütün işlerini veritabanında yapıyor. Ama biz hiç SQL yazmadık; yalnızca `reset_db.py` içinde bir satır vardı. Peki veritabanına ne gidiyor?
+
+**Ne yapıyoruz?** `database.py` dosyasında motoru oluşturan satıra `echo=True` ekliyoruz. Böylece motor, veritabanına gönderdiği her komutu sunucunun terminaline yazıyor. Sonra Deney 4.2'deki istemciyi çalıştırıyoruz.
+
+**Neden?** SQLModel'in bizim için ne yaptığını görmek için. Bir hata çıktığında da bu komutlara bakmak işimize yarayacak.
+
+**Akılda kalsın:**
+- Ekleme `INSERT`, okuma `SELECT`, değiştirme `UPDATE`, silme `DELETE` komutuna dönüşüyor.
+- HTTP metotlarıyla SQL komutları arasında böyle bir eşleşme var, ama bire bir değil. Örneğin tek bir `PATCH` isteği önce kitabı okumak için bir `SELECT`, sonra değiştirmek için bir `UPDATE` gönderiyor.
+- `session.commit()` terminalde `COMMIT` olarak görünüyor. Deney 2'deki sepetin kasadan geçtiği an bu.
+
+Föydeki tabloyu `PATCH` ve `DELETE` için sen tamamla. Cevaplar föyün 9.1 bölümünün sonunda. Bitirince `echo=True` ayarını kaldır.
+
+**Kısaca:** SQLModel, oturumda yaptığımız her işi SQL'e çeviriyor. Biz Python yazıyoruz; veritabanı SQL okuyor.
+
+---
+
+## 7. Bu haftanın sonundaki dosyalar
+
+Föyün 7. bölümünde üç dosyanın son hâli var: `database.py`, `reset_db.py` ve `server.py`. Kendi dosyalarını bunlarla karşılaştır. Hafta 7'ye bu dosyalarla başlayacağız. `try_db.py` yalnızca Deney 2 içindi; silebilirsin.
+
+---
+
+## 8. Ödev
+
+**Neredeydik?** Sunucu tamamen veritabanına taşındı.
+
+**Ne yapıyoruz?** Üç küçük iş:
+- **8.1:** `README.md` belgesine veritabanını çalıştırma adımlarını ekliyoruz. Projeni yeni bir bilgisayarda çalıştıracak biri artık önce veritabanını hazırlamalı.
+- **8.2:** Daha önce yazdığın tek yorumu okuma ve silme işlemlerini veritabanına taşıyorsun. İpucu: `session.get` yalnızca kimliğe bakar; yorumun yoldaki kitaba ait olup olmadığını ayrıca kontrol etmelisin.
+- **8.3:** Kitaplara sayfa sayısı alanı ekliyorsun. İpucu: Python sınıfını değiştirmek tabloyu kendiliğinden değiştirmez. `500` alırsan şunu düşün: Tablo hangi programla kuruluyordu?
+
+**Neden?** Bu hafta öğrendiklerini kendi başına kullanmak için. 8.3, özellikle Python'daki tarif ile veritabanındaki tablonun ayrı şeyler olduğunu gösteriyor.
+
+Cevaplar `09_Supplement_Exercise_8_2_Answer.md` ve `10_Supplement_Exercise_8_3_Answer.md` ek notlarında. Önce kendin dene.
+
+---
+
+## 9. Haftanın sonu
+
+Föyün 9. bölümünde yedi soru var. Cevaplamadan önce haftanın sorusuna dön: **Bir kitap Python kodunda, veritabanında ve API yanıtında nasıl görünür; sunucu kapanınca neden kaybolmaz?**
+
+Kısa cevap şu:
+- **Python kodunda** bir `Book` nesnesi.
+- **Veritabanında** `book` tablosunda bir satır.
+- **API yanıtında** `BookPublic` modelinin hazırladığı bir JSON.
+
+Kitap kaybolmuyor, çünkü artık sunucunun belleğinde değil, sunucudan ayrı çalışan veritabanında duruyor. Başa dönmek istersek bunu `reset_db.py` ile bilerek yapıyoruz.
+
+Hafta 7'de bu sunucu için otomatik testler yazacağız. Her deneyde çıktıyı gözle karşılaştırmak yerine, kontrolü testler yapacak.
