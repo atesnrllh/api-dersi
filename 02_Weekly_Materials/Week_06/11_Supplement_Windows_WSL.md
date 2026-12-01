@@ -30,9 +30,20 @@ docker --version
 
 **Önemli:** Docker komutları yalnızca Docker Desktop açıkken çalışır. Bilgisayarı yeniden başlattıktan sonra önce Docker Desktop'ı aç; görev çubuğunda balina simgesi görünmeli.
 
-### Sık karşılaşılan iki hata
+### Sık karşılaşılan hatalar
 
-**WSL bağlantısı açık değil:**
+**Docker Desktop hiç kurulmamış:** WSL'deki Ubuntu şunu yazar:
+
+```text
+Command 'docker' not found, but can be installed with:
+sudo snap install docker         # version 29.10.0, or
+...
+sudo apt  install docker.io      # version 29.1.3-0ubuntu3~24.04.2
+```
+
+Ubuntu'nun önerdiği `snap` ya da `apt` komutlarını **çalıştırma**. Bu ders için Docker'ı WSL'in içine değil, Windows'a Docker Desktop ile kuruyoruz: Yukarıdaki 1–5. adımları izle.
+
+**Docker Desktop kurulu, ama WSL bağlantısı açık değil:**
 
 ```text
 The command 'docker' could not be found in this WSL 2 distro.
@@ -41,13 +52,27 @@ We recommend to activate the WSL integration in Docker Desktop settings.
 
 4. adımı yapmamışsın ya da yanlış dağıtımı seçmişsin. Docker Desktop'ın WSL integration sayfasında kendi dağıtımını aç, sonra WSL terminalini kapatıp yeniden aç.
 
-**`permission denied` ve `docker.sock`:** Şuna benzeyen bir hata alırsan:
+**`permission denied`:**
 
 ```text
-permission denied while trying to connect to the Docker daemon socket at unix:///var/run/docker.sock
+permission denied while trying to connect to the docker API at unix:///var/run/docker.sock
 ```
 
-Docker'ı büyük olasılıkla Docker Desktop ile değil, WSL'in içine `apt` ile ayrıca kurmuşsun. Bu ders için Docker Desktop yeterli. Komutun başına `sudo` ekleme; derste birlikte bakalım.
+Bu hata çoğunlukla Ubuntu'nun önerisine uyup Docker'ı WSL'in içine `apt` ile kurduğunda görünür. WSL'in içindeki Docker çalışıyor, ama senin kullanıcının ona bağlanma izni yok. Çözümü, Docker'ı Windows'a Docker Desktop ile kurup WSL bağlantısını açmak (1–5. adımlar). Ardından WSL terminalini kapatıp yeniden aç ve `docker ps` ile dene.
+
+Docker Desktop kurulu olduğu hâlde bu hatayı hâlâ görüyorsan kullanıcını `docker` grubuna ekle:
+
+```bash
+sudo usermod -aG docker $USER
+```
+
+Sonra WSL'i baştan başlat. Bu komutu WSL'de değil, **PowerShell'de** çalıştır:
+
+```powershell
+wsl --shutdown
+```
+
+WSL terminalini yeniden aç ve `docker ps` ile tekrar dene. Komutların başına `sudo` ekleyerek hatayı geçiştirme; o zaman her Docker komutu yönetici olarak çalışır.
 
 ---
 
@@ -65,4 +90,4 @@ Docker Desktop'ın **Containers** sekmesinde `book-db` kapsayıcısını da gör
 
 Bilgisayarında daha önce kurulmuş bir PostgreSQL varsa 5432 numaralı port dolu olabilir. Hata mesajı ve çözümü [Docker ek notunda](03_Supplement_Docker.md).
 
-> **Not:** Bu notun adımları Windows'ta denenmedi; föydeki çıktılar Linux'ta alındı. Farklı bir hata görürsen hata mesajının tamamıyla birlikte derste sor.
+> **Not:** Docker Desktop'ı kurup föydeki `docker run` ve `docker ps` komutlarını WSL'de (Ubuntu 24.04) çalıştırmayı bir Windows bilgisayarında denedik; "bulunamadı" ve `permission denied` mesajları da o denemeden. Öteki adımlar Windows'ta denenmedi; föydeki çıktılar Linux'ta alındı. Farklı bir hata görürsen hata mesajının tamamıyla birlikte derste sor.
