@@ -44,7 +44,7 @@ PostgreSQL'i bilgisayarına kurmak yerine **Docker** ile çalıştıracağız. D
 docker --version
 ```
 
-Çıktı `Docker version` ile başlamalı. `docker: command not found` gibi bir hata alırsan Docker kurulu değildir: [Docker'ın kurulum sayfasındaki](https://docs.docker.com/get-started/get-docker/) adımları izle. Windows'ta WSL terminalini kullanıyorsan Docker Desktop'ı Windows'a kur; WSL terminalinden kullanabilmek için [WSL desteğinin](https://docs.docker.com/desktop/features/wsl/) açık olması gerekir.
+Çıktı `Docker version` ile başlamalı. `docker: command not found` gibi bir hata alırsan Docker kurulu değildir: [Docker'ın kurulum sayfasındaki](https://docs.docker.com/get-started/get-docker/) adımları izle. Windows'ta Docker'ı **Docker Desktop** uygulamasıyla kuracaksın: Terminalin PowerShell ise [PowerShell ek notunu](10_Supplement_Windows_PowerShell.md), WSL ise [WSL ek notunu](11_Supplement_Windows_WSL.md) izle. Terminal satırının başında `PS C:\...>` görüyorsan PowerShell'desin.
 
 Ardından PostgreSQL'i başlat. Bu komutu yalnızca **bir kez** çalıştıracaksın:
 
@@ -59,7 +59,7 @@ docker run --name book-db -e POSTGRES_USER=student -e POSTGRES_PASSWORD=secret -
 | `-e POSTGRES_USER=student` | Veritabanına bağlanacak kullanıcının adı. `-e`, kapsayıcıya bir ayar verir. |
 | `-e POSTGRES_PASSWORD=secret` | Bu kullanıcının parolası |
 | `-e POSTGRES_DB=catalog` | Oluşturulacak veritabanının adı |
-| `-p 5432:5432` | Bilgisayarın 5432 numaralı portuna gelen bağlantıları kapsayıcının 5432 numaralı portuna iletir. Sunucumuz 8000 numaralı portu dinliyor; PostgreSQL de 5432'yi dinler (Hafta 1). |
+| `-p 5432:5432` | Bilgisayarın 5432 numaralı portuna gelen bağlantıları kapsayıcının 5432 numaralı portuna iletir. Port, Hafta 1'de gördüğümüz gibi, bir programa bağlanmak için kullanılan numaralı bağlantı noktasıdır: Sunucumuz 8000 numaralı portu dinliyor, PostgreSQL de 5432'yi dinler. |
 | `-d` | Kapsayıcıyı arka planda çalıştırır; terminal serbest kalır. |
 | `postgres:16` | Kullanılacak imaj: PostgreSQL'in 16. sürümü. İlk seferde internetten indirilir. |
 
@@ -83,18 +83,20 @@ docker start book-db
 
 ### 0.3 Paketleri kur
 
-Sanal ortam etkinken iki paket kur:
+Hafta 1'de FastAPI, Uvicorn ve HTTPX'i projenin `api-env` ortamına kurmuştuk. İki yeni paketi de aynı biçimde kuruyoruz:
 
 ```bash
-uv pip install sqlmodel "psycopg[binary]"
+uv pip install --python api-env/bin/python sqlmodel "psycopg[binary]"
 ```
+
+Hafta 1'deki gibi `--python api-env/bin/python`, "bu paketleri projemizin `api-env` ortamına kur" demek. Windows'ta PowerShell kullanıyorsan ortamın yolu farklı; komutu [PowerShell ek notunda](10_Supplement_Windows_PowerShell.md) bulabilirsin.
 
 | Paket | Görevi |
 |---|---|
 | **SQLModel** | Python sınıflarımızı veritabanı tablolarına bağlar; kayıt eklemeyi, okumayı, değiştirmeyi ve silmeyi Python koduyla yapmamızı sağlar. Pydantic ve SQLAlchemy adlı iki kütüphanenin üzerine kuruludur. |
 | **psycopg** | Python ile PostgreSQL arasındaki bağlantıyı kuran **sürücü (driver)**. SQLModel veritabanıyla bu sürücü üzerinden konuşur. `[binary]`, sürücünün kurulmaya hazır hâlinin indirilmesini sağlar. |
 
-Kurulumu kontrol et:
+Sanal ortam etkinken kurulumu kontrol et:
 
 ```bash
 python -c "import sqlmodel; print(sqlmodel.__version__)"
@@ -155,7 +157,7 @@ Kodun geri kalanı:
 | `engine = create_engine(DATABASE_URL)` | Veritabanına bağlantıları yöneten **motoru (engine)** oluşturur. Bağlantıyı hemen kurmaz; veritabanıyla ilk işlemde kurar. |
 | `class Book(SQLModel, table=True)` | `table=True`, bu sınıfın bir **tablo (table)** tanımladığını söyler. Tablonun adı sınıfın adından gelir: `book`. |
 | `id: int \| None = Field(default=None, primary_key=True)` | `id` bu tablonun **birincil anahtarı (primary key)**: her kaydı tek başına tanıtan sütun. Tabloda iki kaydın kimliği aynı olamaz. Varsayılan değerin `None` olmasının nedenini Deney 2'de göreceğiz. |
-| `author: dict = Field(sa_column=Column(JSONB, nullable=False))` | Yazar bir sözlük. Tablonun bir hücresine tek bir değer yazılır; PostgreSQL'in `JSONB` türü bir hücrede JSON saklamamızı sağlar. `sa_column`, sütunu doğrudan SQLAlchemy'nin `Column` sınıfıyla tanımlamamızı sağlar (*sa*: SQLAlchemy); SQLModel'in kendisi `JSONB` türünü bilmiyor. `nullable=False`, bu hücrenin boş bırakılamayacağını söyler. |
+| `author: dict = Field(sa_column=Column(JSONB, nullable=False))` | Kısaca: Yazar, tablonun tek bir hücresinde JSON olarak saklanır. Ayrıntısı şöyle: Yazar bir sözlük. Tablonun bir hücresine tek bir değer yazılır; PostgreSQL'in `JSONB` türü bir hücrede JSON saklamamızı sağlar. `sa_column`, sütunu doğrudan SQLAlchemy'nin `Column` sınıfıyla tanımlamamızı sağlar (*sa*: SQLAlchemy); SQLModel'in kendisi `JSONB` türünü bilmiyor. `nullable=False`, bu hücrenin boş bırakılamayacağını söyler. |
 | `tags: list[str] = Field(sa_column=Column(JSONB, nullable=False))` | Etiket listesi de aynı yolla bir hücrede saklanır. |
 | `rating: float \| None = None` | Puan boş olabilir. |
 | `internal_note: str \| None = None` | Hafta 4'teki iç not da tabloda duruyor. İstemciye gitmemesini yine yanıt modeli sağlayacak. |
@@ -224,7 +226,7 @@ print("Database reset: 3 books")
 | `with Session(engine) as session:` | Veritabanıyla bir çalışma oturumu açar. Ayrıntısını Deney 2'de göreceğiz. |
 | `session.add(Book(id=42, ...))` | Bir `Book` nesnesi oluşturur ve kaydedilmek üzere oturuma ekler. Kimlikleri kendimiz veriyoruz, çünkü önceki haftalardaki kimliklerin aynı kalmasını istiyoruz. |
 | `session.commit()` | Eklenenleri veritabanına yazar. |
-| `session.execute(text("SELECT setval(...)"))` | Veritabanı yeni kayıtlara kimliği bir **sayaçtan (sequence)** verir. Biz kimlikleri kendimiz yazdığımız için sayaç hâlâ en baştaydı; bu satır onu 73'e getirir, böylece ilk yeni kitap `74` olur. Bu satır olmasaydı ne olacağını [ek notta](05_Supplement_Id_Sequence.md) görebilirsin. |
+| `session.execute(text("SELECT setval(...)"))` | Tırnak içindeki metin bir **SQL** komutu; SQL'i 1.3'te tanıyacağız, bu satırı şimdilik olduğu gibi yaz. Ne işe yaradığı şöyle: Veritabanı yeni kayıtlara kimliği bir **sayaçtan (sequence)** verir. Biz kimlikleri kendimiz yazdığımız için sayaç hâlâ en baştaydı; bu satır onu 73'e getirir, böylece ilk yeni kitap `74` olur. Bu satır olmasaydı ne olacağını [ek notta](05_Supplement_Id_Sequence.md) görebilirsin. |
 
 `reset_db.py` dosyasını şimdiye kadar yazdığımız programlardan ayıran bir şey var: Veritabanındaki bütün kitapları siler. Yalnızca bu deneme veritabanında, föyü izlerken çalıştır.
 
@@ -561,6 +563,8 @@ Sunucuyu yeniden başlatmadan şu üç adımı sırayla yap:
 
 3. İstemciyi tekrar çalıştır.
 
+Üç adımın çıktıları sırayla şöyle. Ortadaki `UPDATE 1` satırı psql'den, öteki iki satır istemciden geliyor:
+
 ```text
 Book 57: 200 rating: 0.0
 UPDATE 1
@@ -677,7 +681,7 @@ def update_book(book_data: BookUpdate, book_id: int = Path(gt=0)):
 | `book.sqlmodel_update(changes)` | Sözlükteki her alanı kitaba yazar. Hafta 4'te sözlük olan kitabı `book.update(changes)` ile değiştiriyorduk; kitap artık bir `Book` nesnesi ve aynı işi `sqlmodel_update` yapıyor. |
 | `replace_book` içindeki `book_data.model_dump()` | `PUT` isteğinde bütün alanlar gönderildiği için hepsi yazılır. |
 | `update_book` içindeki `exclude_unset=True` | `PATCH` isteğinde yalnızca gönderilen alanlar yazılır (Hafta 4). |
-| `replace_book` ve `update_book` içindeki `session.refresh(book)` | Değişikliği veritabanına yazdıktan sonra kitabı yeniden okur. `commit` sonrasında oturum nesnedeki değerleri unutur; FastAPI ise yanıtı fonksiyon bittikten, oturum kapandıktan sonra hazırlar. Değerleri oturum kapanmadan yeniden okumazsak yanıt hazırlanamaz. Bu satır unutulunca ne olduğunu [ek notta](07_Supplement_Refresh.md) görebilirsin. |
+| `replace_book` ve `update_book` içindeki `session.refresh(book)` | Değişikliği veritabanına yazdıktan sonra kitabı yeniden okur. `commit` sonrasında oturum nesnedeki değerleri unutur; FastAPI ise yanıtı fonksiyon bittikten, oturum kapandıktan sonra hazırlar. Değerleri oturum kapanmadan yeniden okumazsak yanıt hazırlanamaz. Deney 3'teki `get_book` fonksiyonunda bu satıra gerek yoktu, çünkü orada `commit` yok; oturum değerleri unutmadı. Bu satır unutulunca ne olduğunu [ek notta](07_Supplement_Refresh.md) görebilirsin. |
 
 Yorum fonksiyonları, kitabın var olup olmadığını hâlâ silinen `books` listesinde arıyor. `get_reviews` ve `create_review` fonksiyonlarının ikisinde de şu satırları:
 
@@ -957,7 +961,7 @@ def create_review(review_data: ReviewCreate, book_id: int = Path(gt=0)):
 
 | Kod | Ne yapar? |
 |---|---|
-| `response_model=list[ReviewPublic]` ve `response_model=ReviewPublic` | Yorum yanıtları artık bir modelle hazırlanıyor. Böylece her yorumun alanları aynı sırayla gelir. Hafta 5'teki sunucuda başlangıçtaki yorumla sonradan eklenen yorumun alanları farklı sırayla geliyordu. |
+| `response_model=list[ReviewPublic]` ve `response_model=ReviewPublic` | Yorum yanıtları artık bir modelle hazırlanıyor. Böylece her yorumun alanları aynı sırayla gelir. Hafta 5'teki sunucuda başlangıçtaki yorumla sonradan eklenen yorumun alanları farklı sırayla geliyordu: Başlangıçtaki yorum `id` alanıyla başlıyordu (Hafta 3'teki `README.md` örneği), sonradan eklenen yorum ise `reader` alanıyla (Hafta 5, Deney 5.3). |
 | `.where(Review.book_id == book_id)` | Yalnızca bu kitaba ait yorumlar. Hafta 5'teki `for` döngüsünün ve `if` koşulunun yerini alıyor. |
 | `.where(...).where(Review.reader == review_data.reader)` | İki koşul: Bu kitaba ait **ve** okuru aynı olan yorumlar. |
 | `session.exec(statement).first()` | Komutun ilk sonucunu verir; sonuç yoksa `None` verir. Okurun bu kitaba yorumu varsa `None` gelmez ve `409` döner. |
@@ -1009,8 +1013,8 @@ Reviews of 42: 404 {'detail': 'Book not found'}
 | Çıktıdaki satır | İstek | Sonuç |
 |---|---|---|
 | `Can's review` | `POST /books/42/reviews` | Yorum eklendi; yorum sayacı `2` kimliğini verdi. |
-| `Can again` | Aynı yorum tekrar | `409`: Fonksiyondaki `select` komutu Can'in yorumunu buldu. |
-| `Reviews of 42` | `GET /books/42/reviews` | Ece'nin ve Can'in yorumları, kimlik sırasıyla. İki yorumun alanları aynı sırada. |
+| `Can again` | Aynı yorum tekrar | `409`: Fonksiyondaki `select` komutu Can'ın yorumunu buldu. |
+| `Reviews of 42` | `GET /books/42/reviews` | Ece'nin ve Can'ın yorumları, kimlik sırasıyla. İki yorumun alanları aynı sırada. |
 | `Delete 42` | `DELETE /books/42` | Kitap silindi. |
 | `Reviews of 42` | `GET /books/42/reviews` | `404`: Kitap yok. Yorumlara ne olduğunu bu yanıt söylemiyor. |
 
@@ -1047,9 +1051,11 @@ Hafta 5'te "Bir kuralı nereye yazmalıyım?" diye sormuştuk. Artık üçüncü
 
 | Kural | Nereye yazdık? | Kim kontrol ediyor? | İhlal edilirse |
 |---|---|---|---|
-| Kitabın adı boş olamaz, puan 0 ile 5 arasında | İstek modeline: `BookCreate`, `BookUpdate` | FastAPI (Pydantic ile), fonksiyondan önce | `422` |
+| Kitabın adı boş olamaz, puan 0 ile 5 arasında, kitap kimliği 0'dan büyük | İstek modeline (`BookCreate`, `BookUpdate`) ya da parametreye (`Path(gt=0)`) | FastAPI (Pydantic ile), fonksiyondan önce | `422` |
 | Kitap yoksa yorum eklenemez, aynı okur ikinci yorumu yazamaz | Fonksiyonun içine | Bizim fonksiyonumuz | `404`, `409` |
 | İki kaydın kimliği aynı olamaz, her yorumun kitabı olmalı, kitap silinince yorumları silinir | Tablo modeline: `primary_key`, `foreign_key`, `ondelete` | Veritabanı, her yazma işleminde | Kayıt yazılmaz; sunucuda yakalanmazsa `500` |
+
+Hafta 5'teki tabloda tür kontrolüyle değer kontrolü ayrı satırlardaydı. İkisi de fonksiyondan önce yapıldığı ve `422` döndürdüğü için burada tek satırda topladık.
 
 Veritabanındaki kurallar son güvencedir: psql gibi sunucumuzu kullanmayan bir program bile onları aşamaz. Ama istemciye anlamlı bir yanıt vermek için aynı durumu fonksiyonda da kontrol ediyoruz.
 
@@ -1085,7 +1091,7 @@ Patch 57:  200 rating: 3.0
 Delete 73: 204
 ```
 
-Sunucunun terminalinde ise her isteğin komutları görünür. Aşağıda satırların başındaki tarih ve saat kısaltıldı, yalnızca `POST` isteğinin komutları alındı. Köşeli parantezdeki süreler senin terminalinde farklı olacak:
+Sunucunun terminalinde ise her isteğin komutları görünür. Aşağıda her satırın başındaki tarih, saat ve `INFO sqlalchemy.engine.Engine` yazısı kısaltıldı, yalnızca `POST` isteğinin komutları alındı. Köşeli parantezdeki süreler senin terminalinde farklı olacak:
 
 ```text
 BEGIN (implicit)

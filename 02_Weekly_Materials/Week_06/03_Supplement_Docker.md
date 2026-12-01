@@ -1,6 +1,6 @@
 # Ek Not — Docker ile Veritabanını Yönetmek
 
-Föyün 0.2 bölümünde PostgreSQL'i tek bir `docker run` komutuyla başlattık. Bu notta kapsayıcıyı durdurmayı, yeniden başlatmayı ve silmeyi, ayrıca en sık karşılaşılan iki hatayı görüyoruz.
+Föyün 0.2 bölümünde PostgreSQL'i tek bir `docker run` komutuyla başlattık. Bu notta kapsayıcıyı durdurmayı, yeniden başlatmayı ve silmeyi, ayrıca en sık karşılaşılan iki hatayı görüyoruz. Docker'ı Windows'a kurmak için [PowerShell](10_Supplement_Windows_PowerShell.md) ya da [WSL](11_Supplement_Windows_WSL.md) ek notuna bak.
 
 ---
 
