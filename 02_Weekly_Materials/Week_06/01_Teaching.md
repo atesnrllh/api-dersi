@@ -252,6 +252,54 @@ Denemeden sonra `python reset_db.py` ile veritabanını sıfırla.
 
 **Kendine sor:** 3.3'te sunucuyu yeniden başlatmadığımız hâlde puan neden değişti? Hafta 5'in sunucusunda aynı deneyi yapsaydık ne olurdu?
 
+### Eski ve yeni fonksiyonlar: Ne değişti?
+
+**Önce büyük resim.**
+
+Eski fonksiyonlar kitapları kendileri geziyordu. Listeyi baştan sona dolaşıyor, her kitaba tek tek bakıyor ve uyanları seçiyordu.
+
+Yeni fonksiyonlar kitaplara hiç bakmıyor. Veritabanına ne istediklerini söylüyorlar. Gezmeyi ve seçmeyi veritabanı yapıyor.
+
+Bütün fark bu. Şimdi iki fonksiyona ayrı ayrı bakalım.
+
+**Kitap listesi fonksiyonu, yani get books.**
+
+Fonksiyonun ilk üç satırı değişmedi. Yorum satırı, yolu tanımlayan satır ve fonksiyonun adı aynı. Değişen yalnızca içi.
+
+Birinci fark, hazırlıkta. Eski kod işe boş bir liste açarak başlıyordu. Uyan kitapları bu listede biriktirecekti. Yeni kod ise bir oturum açıyor. Oturum, veritabanıyla konuşma kanalı. Fonksiyon bitince kendiliğinden kapanıyor.
+
+İkinci fark, döngüde. Eski kodda bir döngü vardı. Kitapları tek tek geziyordu. Yeni kodda döngü yok. Onun yerine bir istek cümlesi hazırlıyoruz: "Kitap tablosundan getir." Bu cümlenin adı statement.
+
+Üçüncü fark, ad koşulunda. Eski kod her kitap için soruyordu: "Aranan metin bu kitabın adında geçiyor mu?" Cevap evet ya da hayırdı. Yeni kod bir şey sormuyor. İstek cümlesine bir koşul ekliyor: "Adında aranan metin geçsin." Cevabı veritabanı veriyor. Büyük ve küçük harfi ayırmama işini de artık veritabanı yapıyor.
+
+Dördüncü fark, ödünç koşulunda. Mantık aynı, söyleyiş farklı. Eski kod şöyle diyordu: "Ödünç durumu gönderilmediyse her kitap uyar." Yeni kod aynı şeyi tersinden söylüyor: "Ödünç durumu gönderildiyse bir koşul daha ekle." Gönderilmediyse koşul eklenmiyor. Yani yine her kitap uyuyor.
+
+Beşinci fark, toplama işinde. Eski kodda iki koşula da uyan kitabı listeye biz ekliyorduk. Yeni kodda bu satır yok. İki koşul yan yana yazılınca zaten "ikisi birden" demek. Uyan kitapları veritabanı topluyor.
+
+Altıncı fark, yeni eklenen bir satır: sıralama. Listede kitaplar hep aynı sırada duruyordu. Veritabanı ise sıra söylenmezse kayıtları kendi uygun bulduğu sırayla verebilir. Bu yüzden "kimliğe göre sırala" diyoruz. Bunun neden gerektiğini 3.3'te göreceğiz.
+
+Yedinci fark, dönen şeyde. Eski kod sözlüklerden oluşan bir liste döndürüyordu. Yeni kod önce hazırladığı istek cümlesini veritabanına gönderiyor. Sonra gelen bütün kayıtları alıyor. Dönen şey artık kitap nesnelerinden oluşan bir liste.
+
+**Tek kitap fonksiyonu, yani get book.**
+
+Burada da ilk üç satır aynı. Yalnızca içi değişti.
+
+Birinci fark, burada da hazırlıkta. Eski kod hiç hazırlık yapmıyordu, doğrudan döngüye giriyordu. Yeni kod önce bir oturum açıyor.
+
+İkinci fark, aramada. Eski kod listeyi geziyor ve her kitabın kimliğine bakıyordu: "Aradığım kimlik bu mu?" Yeni kodda bu iş tek satıra indi. Veritabanına "bu kimlikteki kitabı getir" diyoruz. Kimlik, tablonun birincil anahtarı olduğu için veritabanı kitabı doğrudan buluyor.
+
+Üçüncü fark, kitap bulunamayınca ne olduğunda. Eski kodda bu durum dolaylıydı. Döngü kitabı bulamadan biterse kod aşağı iniyor ve dört yüz dört hatası veriliyordu. Yeni kodda veritabanı kitabı bulamazsa "hiçbir şey" anlamına gelen None değerini veriyor. Biz de açıkça soruyoruz: "Kitap yok mu?" Yoksa dört yüz dört hatası veriyoruz.
+
+Dördüncü fark, sırada. Eski kodda önce iyi durum geliyordu: Kitabı bulduysan döndür. Kötü durum sona kalıyordu. Yeni kodda tersi oluyor. Önce kötü durum eleniyor. Kitap en sonda döndürülüyor.
+
+**Değişmeyenler.**
+
+İstemci aynı yanıtı alıyor. Yanıtı iki hâlde de yanıt modeli hazırlıyor. Bu yüzden kitabın iç notu yine istemciye gitmiyor. Eski kod sözlük, yeni kod kitap nesnesi döndürüyor; ama dışarı çıkan yanıt aynı.
+
+Yolun kuralları da aynı. Kimliğin sıfırdan büyük olması, arama metni ve ödünç durumu değişmedi. API'nin dışarıdan görünen hâli aynı kaldı.
+
+**Kısaca:** Eski kod kitapları kendisi geziyor ve seçiyordu. Yeni kod veritabanına ne istediğini söylüyor. Gezmeyi, seçmeyi ve sıralamayı veritabanı yapıyor.
+
 ---
 
 ## Deney 4: Yazma işlemlerini taşımak
