@@ -578,6 +578,31 @@ python reset_db.py
 
 > **Ana fikir:** Okuma işlemleri artık her istekte veritabanına bir SQL komutu gönderiyor: `session.get` kimliğe göre tek kaydı, `select` ve `where` koşula uyan kayıtları getiriyor. Veritabanı sıra garantisi vermez; sıra gerekiyorsa `order_by` yazılır. Yanıtı yine `response_model` hazırladığı için istemci farkı görmüyor.
 
+### Ara not: `reset_db.py` ne zaman çalıştırılır?
+
+Deney 3'te `reset_db.py` dosyasını iki kez çalıştırdın: 3.2'de istemciden önce, 3.3'te denemeden sonra. Bu, sunucunun her seferinde ona ihtiyaç duyduğu anlamına gelmiyor.
+
+**`server.py` onu kullanmıyor.** `server.py` dosyası `reset_db.py` dosyasını hiç çağırmaz. İkisini bağlayan tek şey `database.py`: İkisi de aynı veritabanına, aynı `book` tablosuna bağlanıyor.
+
+| Dosya | Ne zaman çalışır? | Ne yapar? |
+|---|---|---|
+| `reset_db.py` | Sen terminalde çalıştırınca. Bir kez çalışır ve biter. | Tabloyu silip yeniden oluşturur ve içine üç kitap yazar. |
+| `server.py` | Sunucu açık olduğu sürece. | Her istekte veritabanında o an ne varsa onu okur. |
+
+**Bir kez çalıştırmak yeter.** `docker run` yalnızca boş `catalog` veritabanını oluşturur; `book` tablosunu ve üç kitabı `reset_db.py` ekler. Hiç çalıştırmazsan sunucu açılır, ama ilk istekte `500` döndürür, çünkü `book` tablosu yoktur. Bir kez çalıştırdıktan sonra kitaplar veritabanında kalır: Sunucuyu kapatıp açsan da, bilgisayarı yeniden başlatsan da.
+
+**Föy neden tekrar tekrar "sıfırla" diyor?** Kitapları geri getirmek için değil, başa dönmek için. Denemeler veriyi değiştiriyor ve bu değişiklikler de kalıcı: 3.3'te bir kitabın puanını değiştirdin, Deney 4'te kitap ekleyip sileceksin. Sıfırlamazsan bir sonraki adımın çıktısı föydekinden farklı çıkar; örneğin yeni kitabın kimliği 74 yerine 75 olur. Sıfırlayınca tablo yine aynı üç kitapla başlar.
+
+`reset_db.py` dosyasını yeniden çalıştırman gereken durumlar:
+
+- Föy "veritabanını sıfırla" dediğinde.
+- Kapsayıcıyı `docker rm -f book-db` ile silip yeniden oluşturduğunda. Tablo da kapsayıcıyla birlikte gider.
+- Deney 5'te yeni bir tablo eklediğinde. Yeni tabloyu da bu program oluşturur.
+
+Benzetmeyle: Bir defterin sayfalarını bir kez doldurdun; her gün yeniden doldurmana gerek yok. `reset_db.py` dosyasını yeniden çalıştırmak, sayfayı silip ilk günkü hâline döndürmek gibi.
+
+> **Hatırla:** `reset_db.py` önce her şeyi siler; kendi eklediğin kitaplar da gider (1.2). Gerçek bir uygulamada böyle bir program çalıştırılmaz. Bu, derste başa dönmek için kullandığımız bir araç.
+
 ---
 
 ## Deney 4 — Yazma işlemlerini taşımak
