@@ -378,31 +378,9 @@ from sqlmodel import Session, select
 from database import Book, engine
 ```
 
-`get_books` ve `get_book` fonksiyonlarını şöyle değiştir. Sağ sütunda Hafta 5'teki eski hâlleri var. Yalnızca sol sütundakileri yaz; sağ sütun karşılaştırman için.
+`get_books` ve `get_book` fonksiyonlarını değiştireceğiz. Her fonksiyonun önce Hafta 5'teki eski hâlini, altında yeni hâlini görüyorsun. Yalnızca **Yeni** bloklarını yaz; eski bloklar karşılaştırman için.
 
-<table>
-<tr>
-<th>Yeni: veritabanından okur</th>
-<th>Eski (Hafta 5): listeden okur</th>
-</tr>
-<tr>
-<td valign="top">
-
-```python
-# Kitap listesi: ada ve ödünç durumuna göre süzülebilir.
-@app.get("/books", response_model=list[BookPublic])
-def get_books(search: str = "", available: bool | None = None):
-    with Session(engine) as session:
-        statement = select(Book).where(Book.title.icontains(search, autoescape=True))
-        if available is not None:
-            statement = statement.where(Book.available == available)
-        statement = statement.order_by(Book.id)
-
-        return session.exec(statement).all()
-```
-
-</td>
-<td valign="top">
+**`get_books` — Eski (Hafta 5): listeden okur**
 
 ```python
 # Kitap listesi: ada ve ödünç durumuna göre süzülebilir.
@@ -422,10 +400,35 @@ def get_books(search: str = "", available: bool | None = None):
     return results
 ```
 
-</td>
-</tr>
-<tr>
-<td valign="top">
+**`get_books` — Yeni: veritabanından okur**
+
+```python
+# Kitap listesi: ada ve ödünç durumuna göre süzülebilir.
+@app.get("/books", response_model=list[BookPublic])
+def get_books(search: str = "", available: bool | None = None):
+    with Session(engine) as session:
+        statement = select(Book).where(Book.title.icontains(search, autoescape=True))
+        if available is not None:
+            statement = statement.where(Book.available == available)
+        statement = statement.order_by(Book.id)
+
+        return session.exec(statement).all()
+```
+
+**`get_book` — Eski (Hafta 5): listeden okur**
+
+```python
+# Tek kitap: kimliğe göre bulur, yoksa 404.
+@app.get("/books/{book_id}", response_model=BookPublic)
+def get_book(book_id: int = Path(gt=0)):
+    for book in books:
+        if book["id"] == book_id:
+            return book
+
+    raise HTTPException(status_code=404, detail="Book not found")
+```
+
+**`get_book` — Yeni: veritabanından okur**
 
 ```python
 # Tek kitap: kimliğe göre bulur, yoksa 404.
@@ -439,24 +442,6 @@ def get_book(book_id: int = Path(gt=0)):
 
         return book
 ```
-
-</td>
-<td valign="top">
-
-```python
-# Tek kitap: kimliğe göre bulur, yoksa 404.
-@app.get("/books/{book_id}", response_model=BookPublic)
-def get_book(book_id: int = Path(gt=0)):
-    for book in books:
-        if book["id"] == book_id:
-            return book
-
-    raise HTTPException(status_code=404, detail="Book not found")
-```
-
-</td>
-</tr>
-</table>
 
 | Kod | Ne yapar? |
 |---|---|
