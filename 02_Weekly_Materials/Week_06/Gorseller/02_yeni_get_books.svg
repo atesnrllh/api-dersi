@@ -22,7 +22,7 @@
 <circle cx="140" cy="365" r="24" fill="#1D5AD7"/>
 <text x="140" y="374" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="700" fill="white" text-anchor="middle">2</text>
 <text x="180" y="374" font-family="Consolas, monospace" font-size="25" font-weight="700" fill="#172B4D">with Session(engine) as session:</text>
-<text x="180" y="412" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">Veritabanıyla bir oturum açılır.</text>
+<text x="180" y="412" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">Veritabanıyla konuşmak için hazırlık yapılır. Henüz veritabanına gidilmez.</text>
 <line x1="140" y1="432" x2="140" y2="466" stroke="#8A97AD" stroke-width="3" marker-end="url(#arrow-gray)"/>
 
 <!-- 3. Fiş yazılır: veri yok -->
