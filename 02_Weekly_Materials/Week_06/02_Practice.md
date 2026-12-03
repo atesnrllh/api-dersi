@@ -1257,6 +1257,17 @@ Bitirince `echo=True` ayarını kaldır; föyün geri kalanında terminal bu kom
 
 > **Ana fikir:** SQLModel, oturumda yaptığımız her işi SQL komutlarına çevirir: ekleme `INSERT`, okuma `SELECT`, değiştirme `UPDATE`, silme `DELETE` olur. HTTP metotlarıyla SQL komutları arasında böyle bir eşleşme vardır, ama bire bir değildir: Tek bir `PATCH` isteği önce bir `SELECT`, sonra bir `UPDATE` gönderir.
 
+### Bir soru: Sunucuyu ne zaman yeniden başlatmak gerekir?
+
+Bu hafta iki tür değişiklik yaptık:
+
+- **Kodu değiştirdik:** `server.py` ve `database.py` dosyalarını.
+- **Veriyi değiştirdik:** `python reset_db.py` ile, Deney 3.3'te de psql'deki `UPDATE` komutuyla.
+
+Bunlardan hangisinden sonra sunucuyu yeniden başlatmak gerekir? Sunucuyu `python -m uvicorn server:app --reload` komutuyla başlatsaydık ne değişirdi?
+
+Önce kendin düşün, sonra cevabı [ek notta](11_Supplement_Reload.md) oku.
+
 ---
 
 ## 7. Bu haftanın sonundaki dosyalar
