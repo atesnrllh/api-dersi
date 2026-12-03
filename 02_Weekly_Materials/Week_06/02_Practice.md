@@ -1040,7 +1040,9 @@ class ReviewPublic(ReviewCreate):
 
 Yanıt modeli ise sunucunun kendi verisini kontrol ediyor; orada bu sıkılığa gerek yok. Bu yüzden `ReviewPublic` içinde iki ayarı yeniden yazıp gevşetiyoruz. Hafta 5'te `BookPublic` için de aynısını yapmıştık.
 
-`get_reviews` ve `create_review` fonksiyonlarını şöyle değiştir:
+Yorum fonksiyonlarını tek tek değiştireceğiz.
+
+**Önce `get_reviews`: Kitabın yorumlarını veritabanından okur.**
 
 ```python
 # Kitabın yorumları: kitap yoksa 404.
@@ -1052,8 +1054,17 @@ def get_reviews(book_id: int = Path(gt=0)):
 
         statement = select(Review).where(Review.book_id == book_id).order_by(Review.id)
         return session.exec(statement).all()
+```
 
+| Kod | Ne yapar? |
+|---|---|
+| `if session.get(Book, book_id) is None:` | Kitabı veritabanında arar; yoksa `404` döner. Hafta 5'te `books` listesini gezen `for` döngüsünün yerini alıyor. Deney 3'teki `get_book` fonksiyonunda da aynı satırı kullanmıştık. |
+| `.where(Review.book_id == book_id)` | Yalnızca bu kitaba ait yorumlar. Hafta 5'te `reviews` listesini gezen `for` döngüsünün ve `if` koşulunun yerini alıyor. |
+| `response_model=list[ReviewPublic]` | Yorum yanıtları artık bir modelle hazırlanıyor. Böylece her yorumun alanları aynı sırayla gelir. Hafta 5'teki sunucuda başlangıçtaki yorumla sonradan eklenen yorumun alanları farklı sırayla geliyordu: Başlangıçtaki yorum `id` alanıyla başlıyordu (Hafta 3'teki `README.md` örneği), sonradan eklenen yorum ise `reader` alanıyla (Hafta 5, Deney 5.3). |
 
+**Sonra `create_review`: Yeni yorumu veritabanına yazar.**
+
+```python
 # Yeni yorum: kitaba ekler, 201 döner; kitap yoksa 404, okurun bu kitaba yorumu varsa 409.
 @app.post("/books/{book_id}/reviews", status_code=201, response_model=ReviewPublic)
 def create_review(review_data: ReviewCreate, book_id: int = Path(gt=0)):
@@ -1074,15 +1085,17 @@ def create_review(review_data: ReviewCreate, book_id: int = Path(gt=0)):
         return review
 ```
 
+Başındaki `404` kontrolü `get_reviews` fonksiyonundakiyle aynı.
+
 | Kod | Ne yapar? |
 |---|---|
-| `response_model=list[ReviewPublic]` ve `response_model=ReviewPublic` | Yorum yanıtları artık bir modelle hazırlanıyor. Böylece her yorumun alanları aynı sırayla gelir. Hafta 5'teki sunucuda başlangıçtaki yorumla sonradan eklenen yorumun alanları farklı sırayla geliyordu: Başlangıçtaki yorum `id` alanıyla başlıyordu (Hafta 3'teki `README.md` örneği), sonradan eklenen yorum ise `reader` alanıyla (Hafta 5, Deney 5.3). |
-| `.where(Review.book_id == book_id)` | Yalnızca bu kitaba ait yorumlar. Hafta 5'teki `for` döngüsünün ve `if` koşulunun yerini alıyor. |
 | `.where(...).where(Review.reader == review_data.reader)` | İki koşul: Bu kitaba ait **ve** okuru aynı olan yorumlar. |
 | `session.exec(statement).first()` | Komutun ilk sonucunu verir; sonuç yoksa `None` verir. Okurun bu kitaba yorumu varsa `None` gelmez ve `409` döner. |
 | `new_review["book_id"] = book_id` | Hafta 5'teki `created_review["book_id"] = book_id` satırı gibi: Yorumun hangi kitaba ait olduğunu yoldan alır. Kimliği ise artık veritabanı veriyor. |
+| `Review.model_validate(...)`, `session.add`, `commit`, `refresh` | Deney 4'teki `create_book` ile aynı adımlar: Nesneyi oluşturur, veritabanına yazar, veritabanının verdiği kimliği nesneye getirir. |
+| `response_model=ReviewPublic` | Tek bir yorum döndüğü için liste değil. Alanlar `get_reviews` yanıtındaki sırayla gelir. |
 
-Fonksiyonun başındaki `404` kontrolünü kaldırma: Kontrol olmasaydı veritabanı, olmayan bir kitaba bağlı yorumu yine reddederdi. Ama istemci anlamlı bir `404` yerine `500 Internal Server Error` alırdı.
+İki fonksiyonun başındaki `404` kontrolünü kaldırma: Kontrol olmasaydı veritabanı, olmayan bir kitaba bağlı yorumu yine reddederdi. Ama istemci anlamlı bir `404` yerine `500 Internal Server Error` alırdı.
 
 ### 5.3 İstemciyle dene
 
