@@ -213,6 +213,7 @@ Denemeden sonra silinen iki satırı geri koy ve `python reset_db.py` ile verita
 - Kitap listesinde artık `for` döngüsüyle arama yok. Onun yerine veritabanına "şu koşula uyan kitapları getir" diyoruz. Koşulu `where` ile, sırayı `order_by` ile yazıyoruz. Yani aramak ve süzmek artık veritabanının işi.
 - Tek kitap için `session.get(Book, book_id)` yazıyoruz. Kitabı kimliğiyle, yani 1.1'deki birincil anahtarla bulur. Kitap yoksa `None` verir; biz de önceki haftalardaki gibi `404` döndürürüz.
 - Fonksiyonlar artık `Book` nesneleri döndürüyor. Ama `response_model` yine `BookPublic`. Hafta 4'teki gibi yanıtı o hazırlıyor; bu yüzden `internal_note` istemciye gitmiyor.
+- Kitapların hangi satırda geldiğine dikkat et. `statement` satırı yalnızca isteği hazırlar; veritabanına henüz gidilmez. Kitaplar `session.exec` satırında gelir. Föyün 3.1 bölümündeki iki görsel, eski ve yeni kodda verinin nerede durduğunu gösteriyor.
 
 **Dikkat:** Bu deneyin sonunda sunucu yarı yarıya taşınmış durumda. `books` listesi hâlâ duruyor, çünkü ekleme, değiştirme ve silme işlemleri onu kullanıyor. Bu arada `POST /books` ile bir kitap eklersen kitap listeye gider, ama `GET /books` onu göstermez. Deney 4'te bu düzelecek.
 
@@ -300,6 +301,23 @@ Yolun kuralları da aynı. Kimliğin sıfırdan büyük olması, arama metni ve 
 
 **Kısaca:** Eski kod kitapları kendisi geziyor ve seçiyordu. Yeni kod veritabanına ne istediğini söylüyor. Gezmeyi, seçmeyi ve sıralamayı veritabanı yapıyor.
 
+### Veritabanı bağlantısı nerelerden geçiyor?
+
+**Önce büyük resim.** Kitaplar proje klasöründe değil, Docker'daki veritabanında. Kodumuz yalnızca veritabanının adresini biliyor.
+
+- Adres tek bir yerde yazılı: `database.py`.
+- `reset_db.py` ve `server.py` adresi oradan alıyor. Bunu `from database import Book, engine` satırı yapıyor.
+- Veritabanına gerçekten giden satırlar çok az: `create_all`, `commit`, `exec` ve `get`. Diğer satırlar yalnızca hazırlık yapıyor.
+
+Föydeki ara notta her dosyadan bağlantıyı kuran satırlar ve bir görsel var.
+
+### `reset_db.py` ne zaman çalıştırılır?
+
+- `server.py` dosyası `reset_db.py` dosyasını hiç kullanmıyor. İkisini bağlayan tek şey `database.py`.
+- Bir kez çalıştırmak yeter. Hiç çalıştırmazsan sunucu açılır, ama `book` tablosu olmadığı için ilk istekte `500` döner.
+- Föy "sıfırla" dediğinde kitapları geri getirmek için değil, başa dönmek için çalıştırıyoruz. Denemelerin değişiklikleri de kalıcı.
+- Yeniden çalıştırmak gereken üç durum var: föy "sıfırla" dediğinde, kapsayıcıyı silip yeniden kurduğunda ve Deney 5'te yeni tablo eklediğinde.
+
 ---
 
 ## Deney 4: Yazma işlemlerini taşımak
@@ -316,7 +334,7 @@ Yolun kuralları da aynı. Kimliğin sıfırdan büyük olması, arama metni ve 
 - Deney 2'deki üç adım burada da var: Değişikliği oturumda hazırla, `commit` ile yaz, gerekirse `refresh` ile yeniden oku.
 - Ekleme: Yeni kitabın kimliğini artık biz hesaplamıyoruz. Hafta 2'den beri kullandığımız "en büyük kimlik artı bir" döngüsü gitti; kimliği veritabanının sayacı veriyor.
 - Silme: `session.delete(book)` kitabı silinecek olarak işaretler; `commit` siler.
-- Değiştirme: Hafta 4'te kitap bir sözlüktü ve `book.update(changes)` ile değiştiriyorduk. Artık kitap bir `Book` nesnesi; aynı işi `book.sqlmodel_update(changes)` yapıyor. `PATCH` isteğinde yine Hafta 4'teki `exclude_unset=True` var; yalnızca gönderilen alanlar değişiyor.
+- Değiştirme: `changes`, istemcinin gönderdiği değişiklikleri tutan bir sözlük. Hafta 5'te kitap da bir sözlüktü; bu yüzden `book.update(changes)` yazıyorduk. Artık kitap bir `Book` nesnesi; bu yüzden `book.sqlmodel_update(changes)` yazıyoruz. Bu satır yalnızca Python'daki nesneyi değiştirir; veritabanına `commit` yazar. `PATCH` isteğinde yine Hafta 4'teki `exclude_unset=True` var; yalnızca gönderilen alanlar değişiyor.
 - Değiştirme işlemlerinde `commit` sonrasında `session.refresh(book)` gerekiyor. Yoksa yanıt hazırlanamaz ve sunucu `500` döndürür. Neden böyle olduğu föyün 4.1 tablosunda ve `08_Supplement_Refresh.md` ek notunda.
 - Yorum fonksiyonları kitabın var olup olmadığını silinen listede arıyordu. Artık bunu da `session.get(Book, book_id)` ile veritabanına soruyorlar. Yorumların kendisi şimdilik `reviews` listesinde; onları Deney 5'te taşıyacağız.
 
@@ -379,10 +397,13 @@ Excel benzetmesini hatırla: `catalog` dosyasına ikinci bir sayfa ekliyoruz.
 ### 5.2 Yorum işlemlerini taşı
 
 **Akılda kalsın:**
+- Fonksiyonları tek tek değiştiriyoruz: önce yorumları okuyan `get_reviews`, sonra yorum ekleyen `create_review`.
 - `reviews` listesi siliniyor. Yorumlar artık tablodan okunuyor ve tabloya yazılıyor.
 - Bir kitabın yorumlarını bulmak için `for` döngüsü yerine yine `where` kullanıyoruz: "`book_id` değeri bu kitap olan yorumları getir."
 - Aynı okurun ikinci yorumunu engellemek için iki koşul yazıyoruz: bu kitap **ve** bu okur. Sonuç varsa `409` dönüyoruz, Hafta 5'teki gibi.
-- Yorum yanıtları için de bir yanıt modeli ekliyoruz: `ReviewPublic`. Böylece her yorumun alanları hep aynı sırayla geliyor.
+- Yanıt modeli `ReviewPublic`, Hafta 5'teki `ReviewCreate` modelinden türüyor. Onun üç alanını ve ayarlarını alıyor, üstüne `id` ve `book_id` ekliyor. Föy önce `ReviewCreate` modelini gösteriyor; kendi dosyandakiyle karşılaştır.
+- `ReviewCreate` modelindeki sıkı ayarlar, istemciden gelen veri için. `ReviewPublic` ise sunucunun veritabanından okuyup geri gönderdiği yorumu hazırlıyor. Bu yüzden o ayarları gevşetiyoruz.
+- Model sayesinde her yorumun alanları aynı sırayla geliyor: önce okur, yorum ve puan, sonra kimlik ve kitap kimliği. Hafta 5'te başlangıçtaki yorum kimlikle, sonradan eklenen yorum okurla başlıyordu.
 - Fonksiyonun başındaki "kitap var mı?" kontrolü kalıyor. Veritabanı da olmayan bir kitaba yorumu reddeder, ama istemci o zaman anlamlı bir `404` yerine `500` alır.
 
 ### 5.3 İstemciyle dene
@@ -405,9 +426,15 @@ Excel benzetmesini hatırla: `catalog` dosyasına ikinci bir sayfa ekliyoruz.
 **Akılda kalsın:**
 - İki yorum da silinmiş. Bizim `delete_book` fonksiyonumuz yorumlara hiç dokunmadı. Onları `ondelete="CASCADE"` kuralıyla veritabanı kendisi sildi.
 - Ters yön de korunuyor: Olmayan 999 numaralı kitaba yorum eklemek istedik; veritabanı reddetti. psql gibi sunucumuzu kullanmayan bir program bile bu kuralı aşamıyor.
-- Hafta 5'te "Bir kuralı nereye yazmalıyım?" diye sormuştuk. Artık üç yer var. Değerle ilgili kurallar istek modelinde; FastAPI kontrol eder ve `422` döner. Veriye bakan kurallar fonksiyonun içinde; `404` ya da `409` döner. Kayıtlar arasındaki bağ ise tablo modelinde; veritabanı her yazmada kontrol eder. Bu son kat, son güvencemiz.
 
 Denemeden sonra `python reset_db.py` ile sıfırla.
+
+**Bir kuralı nereye yazmalıyım?** Hafta 5'te iki yer bulmuştuk. Artık üç yer var:
+- **İstek modeli ve parametre:** Değerin kendisine bakan kurallar. Örneğin boş ad ya da aralık dışı puan. FastAPI fonksiyondan önce kontrol eder ve `422` döner.
+- **Fonksiyonun içi:** Veriye bakmayı gerektiren kurallar. Kitap var mı, bu okur daha önce yorum yazmış mı? Fonksiyonumuz `404` ya da `409` döner.
+- **Tablo modeli:** Kayıtlar arasındaki bağ: `primary_key`, `foreign_key` ve `ondelete`. Veritabanı her yazmada kontrol eder. Kurala uymayan kayıt yazılmaz; sunucu yakalamazsa istemci `500` alır.
+
+Veritabanındaki kurallar son güvencemiz. Her yerin kodu föyün 5.4 bölümünde.
 
 **Deney 5'in özeti:** Yorumlar ikinci bir tabloda. Yabancı anahtar her yorumu kitabına bağlıyor. Kitap silinince yorumlarını veritabanı siliyor; bunu bir kez tabloya yazdık, her silmede kodumuzun hatırlaması gerekmiyor.
 
@@ -433,6 +460,21 @@ Denemeden sonra `python reset_db.py` ile sıfırla.
 Föydeki tabloyu `PATCH` ve `DELETE` için sen tamamla. Cevaplar föyün 9.1 bölümünün sonunda. Bitirince `echo=True` ayarını kaldır.
 
 **Kısaca:** SQLModel, oturumda yaptığımız her işi SQL'e çeviriyor. Biz Python yazıyoruz; veritabanı SQL okuyor.
+
+---
+
+## Bir soru: Sunucuyu ne zaman yeniden başlatmak gerekir?
+
+**Neredeydik?** Bu hafta iki tür değişiklik yaptık. Kodu değiştirdik: `server.py` ve `database.py`. Veriyi de değiştirdik: `reset_db.py` ve psql.
+
+**Soru:** Hangisinden sonra sunucuyu yeniden başlatmak gerekir? `--reload` ile başlatsaydık ne değişirdi?
+
+**Kısa cevap:**
+- Kod değişince evet, çünkü sunucu kodu yalnızca başlarken okur.
+- Veri değişince hayır, çünkü sunucu her istekte veritabanına soruyor.
+- `--reload`, kod değişince yeniden başlatmayı bizim yerimize yapar. Ama veriyle ilgili hiçbir şey yapmaz; tablo kurmak için yine `reset_db.py` gerekir.
+
+Ayrıntılar `11_Supplement_Reload.md` ek notunda.
 
 ---
 
