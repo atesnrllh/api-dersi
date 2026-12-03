@@ -1175,23 +1175,72 @@ DETAIL:  Key (book_id)=(999) is not present in table "book".
 
 Yabancı anahtar kuralı ihlal edildi: `book` tablosunda kimliği `999` olan bir kayıt yok.
 
-Hafta 5'te "Bir kuralı nereye yazmalıyım?" diye sormuştuk. Artık üçüncü bir yer var:
-
-| Kural | Nereye yazdık? | Kim kontrol ediyor? | İhlal edilirse |
-|---|---|---|---|
-| Kitabın adı boş olamaz, puan 0 ile 5 arasında, kitap kimliği 0'dan büyük | İstek modeline (`BookCreate`, `BookUpdate`) ya da parametreye (`Path(gt=0)`) | FastAPI (Pydantic ile), fonksiyondan önce | `422` |
-| Kitap yoksa yorum eklenemez, aynı okur ikinci yorumu yazamaz | Fonksiyonun içine | Bizim fonksiyonumuz | `404`, `409` |
-| İki kaydın kimliği aynı olamaz, her yorumun kitabı olmalı, kitap silinince yorumları silinir | Tablo modeline: `primary_key`, `foreign_key`, `ondelete` | Veritabanı, her yazma işleminde | Kayıt yazılmaz; sunucuda yakalanmazsa `500` |
-
-Hafta 5'teki tabloda tür kontrolüyle değer kontrolü ayrı satırlardaydı. İkisi de fonksiyondan önce yapıldığı ve `422` döndürdüğü için burada tek satırda topladık.
-
-Veritabanındaki kurallar son güvencedir: psql gibi sunucumuzu kullanmayan bir program bile onları aşamaz. Ama istemciye anlamlı bir yanıt vermek için aynı durumu fonksiyonda da kontrol ediyoruz.
-
 Veritabanını sıfırla:
 
 ```bash
 python reset_db.py
 ```
+
+#### Bir kuralı nereye yazmalıyım?
+
+Hafta 5'te bu soruyu sormuştuk ve iki yer bulmuştuk: istek modeli ve fonksiyon. Artık üçüncü bir yer var: tablo modeli.
+
+**1. İstek modeli ve parametre: Değerin kendisine bakan kurallar**
+
+`server.py` içinde:
+
+```python
+class BookCreate(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    title: str = Field(min_length=1)
+    ...
+    rating: float | None = Field(default=None, ge=0, le=5)
+```
+
+```python
+def get_book(book_id: int = Path(gt=0)):
+```
+
+Kitabın adı boş olamaz, puan 0 ile 5 arasında olmalı, kitap kimliği 0'dan büyük olmalı. Bu kuralları FastAPI, fonksiyon çalışmadan önce kontrol eder. Kurala uymayan istek `422` alır.
+
+**2. Fonksiyonun içi: Veriye bakmayı gerektiren kurallar**
+
+`server.py` içindeki `create_review` fonksiyonunda:
+
+```python
+        if session.get(Book, book_id) is None:
+            raise HTTPException(status_code=404, detail="Book not found")
+
+        statement = select(Review).where(Review.book_id == book_id).where(Review.reader == review_data.reader)
+        if session.exec(statement).first() is not None:
+            raise HTTPException(status_code=409, detail="This reader has already reviewed this book")
+```
+
+Kitap yoksa yorum eklenemez. Aynı okur bir kitaba ikinci yorumu yazamaz. Bunu bilmek için veritabanına bakmak gerekir. Bu yüzden kuralı bizim fonksiyonumuz kontrol eder ve `404` ya da `409` döndürür.
+
+**3. Tablo modeli: Kayıtlar arasındaki bağ**
+
+`database.py` içinde:
+
+```python
+class Review(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    book_id: int = Field(foreign_key="book.id", ondelete="CASCADE")
+    ...
+```
+
+İki kaydın kimliği aynı olamaz (`primary_key`). Her yorumun bir kitabı olmalı (`foreign_key`). Kitap silinince yorumları da silinir (`ondelete`). Bu kuralları veritabanı her yazma işleminde kontrol eder. Kurala uymayan kayıt yazılmaz. Sunucu bu hatayı yakalamazsa istemci `500` alır.
+
+**Kısaca:**
+
+| Nereye yazdık? | Kim kontrol ediyor? | İhlal edilirse |
+|---|---|---|
+| İstek modeli ve parametre | FastAPI, fonksiyondan önce | `422` |
+| Fonksiyonun içi | Bizim fonksiyonumuz | `404`, `409` |
+| Tablo modeli | Veritabanı, her yazmada | Kayıt yazılmaz; yakalanmazsa `500` |
+
+Veritabanındaki kurallar son güvencedir: psql gibi sunucumuzu kullanmayan bir program bile onları aşamaz. Ama istemciye anlamlı bir yanıt vermek için aynı durumu fonksiyonda da kontrol ediyoruz.
 
 > **Ana fikir:** Yabancı anahtar, bir tablodaki kaydı başka bir tablodaki kayda bağlar. Veritabanı bu bağı her yazma işleminde korur: Olmayan bir kitaba yorum yazdırmaz ve `ondelete="CASCADE"` ile kitap silinince yorumlarını da siler. Bu kuralı bir kez tabloya yazdık; her silmede kodumuzun hatırlaması gerekmiyor.
 
