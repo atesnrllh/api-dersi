@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1230" viewBox="0 0 1800 1230">
+<rect width="1800" height="1230" fill="#F5F7FB"/>
+<defs>
+<marker id="arrow-teal" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M 1 1 L 11 6 L 1 11 Z" fill="#087E74"/></marker>
+<marker id="arrow-gray" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" refX="16" refY="10" orient="auto"><path d="M 2 2 L 18 10 L 2 18 Z" fill="#8A97AD"/></marker>
+</defs>
+
+<text x="60" y="76" font-family="Segoe UI, Arial, sans-serif" font-size="46" font-weight="700" fill="#172B4D">Eski kodda veri nerede?</text>
+<text x="60" y="126" font-family="Segoe UI, Arial, sans-serif" font-size="28" fill="#4D5D77">Hafta 5: GET /books?search=Python isteği geldiğinde get_books fonksiyonu adım adım.</text>
+
+<!-- 1. İstek gelir -->
+<rect x="100" y="180" width="1040" height="100" rx="15" fill="white" stroke="#D8E0ED" stroke-width="2"/>
+<circle cx="140" cy="230" r="24" fill="#1D5AD7"/>
+<text x="140" y="239" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="700" fill="white" text-anchor="middle">1</text>
+<text x="180" y="221" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="600" fill="#172B4D">İstek gelir</text>
+<text x="180" y="259" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">İstemci GET /books?search=Python gönderir.</text>
+<line x1="140" y1="282" x2="140" y2="316" stroke="#8A97AD" stroke-width="3" marker-end="url(#arrow-gray)"/>
+
+<!-- 2. Boş liste -->
+<rect x="100" y="320" width="1040" height="110" rx="15" fill="white" stroke="#D8E0ED" stroke-width="2"/>
+<circle cx="140" cy="365" r="24" fill="#1D5AD7"/>
+<text x="140" y="374" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="700" fill="white" text-anchor="middle">2</text>
+<text x="180" y="374" font-family="Consolas, monospace" font-size="25" font-weight="700" fill="#172B4D">results = []</text>
+<text x="180" y="412" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">Uyan kitaplar için boş bir liste açılır.</text>
+<line x1="140" y1="432" x2="140" y2="466" stroke="#8A97AD" stroke-width="3" marker-end="url(#arrow-gray)"/>
+
+<!-- 3. Döngü: veri zaten burada -->
+<rect x="100" y="470" width="1040" height="150" rx="15" fill="#EAF7F3" stroke="#087E74" stroke-width="3"/>
+<circle cx="140" cy="515" r="24" fill="#087E74"/>
+<text x="140" y="524" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="700" fill="white" text-anchor="middle">3</text>
+<text x="180" y="524" font-family="Consolas, monospace" font-size="25" font-weight="700" fill="#172B4D">for book in books:</text>
+<rect x="490" y="494" width="300" height="42" rx="21" fill="#087E74"/>
+<text x="640" y="523" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700" fill="white" text-anchor="middle">Veri zaten burada</text>
+<text x="180" y="565" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">Liste kitap kitap gezilir.</text>
+<text x="180" y="600" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">4. ve 5. adım her kitap için tekrarlanır.</text>
+<line x1="140" y1="622" x2="140" y2="656" stroke="#8A97AD" stroke-width="3" marker-end="url(#arrow-gray)"/>
+
+<!-- 4. Koşullar -->
+<rect x="100" y="660" width="1040" height="110" rx="15" fill="white" stroke="#D8E0ED" stroke-width="2"/>
+<circle cx="140" cy="705" r="24" fill="#1D5AD7"/>
+<text x="140" y="714" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="700" fill="white" text-anchor="middle">4</text>
+<text x="180" y="714" font-family="Consolas, monospace" font-size="25" font-weight="700" fill="#172B4D">if title_matches and availability_matches:</text>
+<text x="180" y="752" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">Python her kitabın adına ve ödünç durumuna bakar.</text>
+<line x1="140" y1="772" x2="140" y2="806" stroke="#8A97AD" stroke-width="3" marker-end="url(#arrow-gray)"/>
+
+<!-- 5. Ekle -->
+<rect x="100" y="810" width="1040" height="130" rx="15" fill="white" stroke="#D8E0ED" stroke-width="2"/>
+<circle cx="140" cy="855" r="24" fill="#1D5AD7"/>
+<text x="140" y="864" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="700" fill="white" text-anchor="middle">5</text>
+<text x="180" y="864" font-family="Consolas, monospace" font-size="25" font-weight="700" fill="#172B4D">results.append(book)</text>
+<text x="180" y="903" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">Uyan kitap listeye eklenir.</text>
+<line x1="140" y1="942" x2="140" y2="976" stroke="#8A97AD" stroke-width="3" marker-end="url(#arrow-gray)"/>
+
+<!-- Döngünün geri dönüşü: 5'ten 3'e -->
+<path d="M 100 875 H 76 V 545 H 94" fill="none" stroke="#8A97AD" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#arrow-gray)"/>
+
+<!-- 6. Yanıt -->
+<rect x="100" y="980" width="1040" height="100" rx="15" fill="white" stroke="#D8E0ED" stroke-width="2"/>
+<circle cx="140" cy="1030" r="24" fill="#1D5AD7"/>
+<text x="140" y="1039" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="700" fill="white" text-anchor="middle">6</text>
+<text x="180" y="1021" font-family="Consolas, monospace" font-size="25" font-weight="700" fill="#172B4D">return results</text>
+<text x="180" y="1059" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">Kitaplar JSON yanıtı olarak istemciye döner.</text>
+
+<!-- Sağ panel: bellekteki liste -->
+<rect x="1300" y="180" width="440" height="900" rx="22" fill="#F4EEFB" stroke="#D5C2EC" stroke-width="2"/>
+<text x="1330" y="237" font-family="Consolas, monospace" font-size="32" font-weight="700" fill="#172B4D">server.py</text>
+<text x="1330" y="273" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">Python'ın belleğinde</text>
+
+<text x="1330" y="370" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">Sunucu her açıldığında</text>
+<text x="1330" y="402" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">bu üç kitapla başlar.</text>
+
+<text x="1325" y="470" font-family="Consolas, monospace" font-size="25" font-weight="700" fill="#172B4D">books listesi</text>
+<rect x="1325" y="490" width="390" height="200" rx="8" fill="white" stroke="#D5C2EC" stroke-width="2"/>
+<rect x="1325" y="490" width="390" height="50" rx="8" fill="#E9DDF7"/>
+<rect x="1326" y="641" width="388" height="48" fill="#D7F0E9"/>
+<line x1="1385" y1="490" x2="1385" y2="690" stroke="#D5C2EC" stroke-width="2"/>
+<line x1="1625" y1="490" x2="1625" y2="690" stroke="#D5C2EC" stroke-width="2"/>
+<line x1="1325" y1="540" x2="1715" y2="540" stroke="#D5C2EC" stroke-width="2"/>
+<line x1="1325" y1="590" x2="1715" y2="590" stroke="#E6E0EF" stroke-width="2"/>
+<line x1="1325" y1="640" x2="1715" y2="640" stroke="#E6E0EF" stroke-width="2"/>
+<text x="1355" y="523" font-family="Consolas, monospace" font-size="20" font-weight="700" fill="#172B4D" text-anchor="middle">id</text>
+<text x="1398" y="523" font-family="Consolas, monospace" font-size="20" font-weight="700" fill="#172B4D">title</text>
+<text x="1636" y="523" font-family="Consolas, monospace" font-size="20" font-weight="700" fill="#172B4D">rating</text>
+<text x="1355" y="573" font-family="Consolas, monospace" font-size="20" fill="#8A97AD" text-anchor="middle">42</text>
+<text x="1398" y="573" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#8A97AD">API Yolculuğu</text>
+<text x="1355" y="623" font-family="Consolas, monospace" font-size="20" fill="#8A97AD" text-anchor="middle">57</text>
+<text x="1398" y="623" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#8A97AD">Veriyle İlk Adımlar</text>
+<text x="1636" y="623" font-family="Consolas, monospace" font-size="20" fill="#8A97AD">0</text>
+<text x="1355" y="673" font-family="Consolas, monospace" font-size="20" font-weight="700" fill="#087E74" text-anchor="middle">73</text>
+<text x="1398" y="673" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#087E74">Python ile Web API</text>
+<text x="1636" y="673" font-family="Consolas, monospace" font-size="20" font-weight="700" fill="#087E74">4.5</text>
+
+<text x="1325" y="750" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="600" fill="#087E74">Koşula uyan kitabı</text>
+<text x="1325" y="782" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="600" fill="#087E74">Python kendisi bulur.</text>
+
+<text x="1330" y="960" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">Sunucu kapanınca</text>
+<text x="1330" y="992" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#4D5D77">liste de gider.</text>
+
+<!-- Döngü → liste -->
+<line x1="1145" y1="545" x2="1315" y2="545" stroke="#087E74" stroke-width="5" marker-end="url(#arrow-teal)"/>
+<text x="1225" y="530" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="600" fill="#087E74" text-anchor="middle">gezer</text>
+
+<!-- Alt özet -->
+<rect x="60" y="1110" width="1680" height="90" rx="22" fill="white" stroke="#D8E0ED" stroke-width="2"/>
+<text x="91" y="1166" font-family="Segoe UI, Arial, sans-serif" font-size="26" fill="#172B4D">Veri zaten server.py'nin içinde, bellekte. Hiçbir yere gidip gelinmiyor; aramayı ve seçmeyi Python yapıyor.</text>
+</svg>

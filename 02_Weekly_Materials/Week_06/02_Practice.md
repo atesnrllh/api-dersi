@@ -400,6 +400,8 @@ def get_books(search: str = "", available: bool | None = None):
     return results
 ```
 
+![Eski get_books: Kitaplar server.py içindeki books listesinde, bellekte duruyor. for döngüsü listeyi gezer, Python her kitabın koşullarına bakar ve uyanları results listesine ekler. Hiçbir yere gidip gelinmez.](Gorseller/01_eski_get_books.svg)
+
 **`get_books` — Yeni: veritabanından okur**
 
 ```python
@@ -414,6 +416,8 @@ def get_books(search: str = "", available: bool | None = None):
 
         return session.exec(statement).all()
 ```
+
+![Yeni get_books: Kitaplar Docker'daki veritabanında, book tablosunda duruyor. statement satırı yalnızca sipariş fişini yazar ve henüz veri yoktur. session.exec fişi veritabanına gönderir ve uyan kitaplar bu satırda geri gelir; .all() onları bir Python listesine koyar.](Gorseller/02_yeni_get_books.svg)
 
 **`get_book` — Eski (Hafta 5): listeden okur**
 
@@ -579,6 +583,10 @@ python reset_db.py
 > **Ana fikir:** Okuma işlemleri artık her istekte veritabanına bir SQL komutu gönderiyor: `session.get` kimliğe göre tek kaydı, `select` ve `where` koşula uyan kayıtları getiriyor. Veritabanı sıra garantisi vermez; sıra gerekiyorsa `order_by` yazılır. Yanıtı yine `response_model` hazırladığı için istemci farkı görmüyor.
 
 ### Ara not: Veritabanı bağlantısı nerelerden geçiyor?
+
+Önce büyük resme bakalım:
+
+![Proje klasöründeki database.py adresi bilir; reset_db.py ve server.py adresi ondan alır. reset_db.py, Docker'daki book-db kapsayıcısında duran catalog veritabanının book tablosuna kitapları bir kez yazar; server.py her istekte bu tabloya sorar ve kitapları alır.](Gorseller/03_veritabani_baglantisi.svg)
 
 Veritabanı bağlantısıyla ilgili satırlar dört yerde. Aşağıda her yerden yalnızca bağlantıyı kuran satırlar var; diğer satırlar `...` ile kısaltıldı.
 
