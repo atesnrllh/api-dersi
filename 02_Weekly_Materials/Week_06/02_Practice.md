@@ -578,6 +578,95 @@ python reset_db.py
 
 > **Ana fikir:** Okuma işlemleri artık her istekte veritabanına bir SQL komutu gönderiyor: `session.get` kimliğe göre tek kaydı, `select` ve `where` koşula uyan kayıtları getiriyor. Veritabanı sıra garantisi vermez; sıra gerekiyorsa `order_by` yazılır. Yanıtı yine `response_model` hazırladığı için istemci farkı görmüyor.
 
+### Ara not: Veritabanı bağlantısı nerelerden geçiyor?
+
+Veritabanı bağlantısıyla ilgili satırlar dört yerde. Aşağıda her yerden yalnızca bağlantıyı kuran satırlar var; diğer satırlar `...` ile kısaltıldı.
+
+**1. Kurulum: Veritabanı oluşuyor**
+
+Kurulum notundaki `docker run` komutu:
+
+```bash
+docker run --name book-db -e POSTGRES_USER=student -e POSTGRES_PASSWORD=secret -e POSTGRES_DB=catalog -p 5432:5432 -d postgres:16
+#                         ①                       ②                          ③                       ④
+```
+
+① Kullanıcı adı: `student`
+② Parola: `secret`
+③ Veritabanının adı: `catalog`
+④ Kapı numarası, yani port: `5432`
+
+Bu dört bilgi bir sonraki adımda adresin içinde yeniden karşımıza çıkıyor.
+
+**2. `database.py`: Adres ve tablo tanımı**
+
+```python
+DATABASE_URL = "postgresql+psycopg://student:secret@localhost:5432/catalog"
+#                                    ①       ②             ④     ③
+
+engine = create_engine(DATABASE_URL)     # ⑤ Adresi bilen bağlantı aracı
+
+
+class Book(SQLModel, table=True):        # ⑥ Veritabanındaki "book" tablosunu temsil eder
+    id: int | None = Field(default=None, primary_key=True)
+    title: str
+    ...
+```
+
+- Adresteki bilgilerin hepsi 1. adımdaki `docker run` komutundan geliyor. `localhost`, "bu bilgisayar" demek.
+- ⑤ `engine` bağlantıyı hemen kurmaz. Yalnızca adresi aklında tutar. Bağlantıyı ilk iş gelince kurar.
+- ⑥ `table=True`, "bu sınıf bir tablodur" demek. Tablonun adı sınıfın adından geliyor: `Book` sınıfı, `book` tablosu.
+
+**3. `reset_db.py`: Tabloyu oluşturup içini dolduruyor**
+
+```python
+from database import Book, engine                # ⑤ ve ⑥ buraya geliyor
+
+SQLModel.metadata.create_all(engine)             # ⑦ Book sınıfına bakıp "book" tablosunu oluşturur
+
+with Session(engine) as session:                 # ⑧ Veritabanıyla bir oturum açar
+    session.add(Book(id=42, title="API Yolculuğu", ...))   # ⑨ Kitabı eklenecekler listesine koyar
+    ...
+    session.commit()                             # ⑩ Eklenenleri veritabanına kalıcı olarak yazar
+```
+
+Bu programı bir kez çalıştırıyoruz. Bittiğinde `catalog` veritabanında, `book` tablosunun içinde üç kitap duruyor.
+
+**4. `server.py`: Her istekte veritabanına soruyor**
+
+```python
+from database import Book, engine                # ⑤ ve ⑥ burada da kullanılıyor
+
+
+@app.get("/books", response_model=list[BookPublic])
+def get_books(search: str = "", available: bool | None = None):
+    with Session(engine) as session:             # ⑧ İstek gelince oturum açılır
+        statement = select(Book).where(...)      # ⑪ Sipariş fişi yazılır; henüz hiçbir şey gönderilmez
+        ...
+        return session.exec(statement).all()     # ⑫ Fiş veritabanına gider, kitaplar geri gelir
+
+
+@app.get("/books/{book_id}", response_model=BookPublic)
+def get_book(book_id: int = Path(gt=0)):
+    with Session(engine) as session:             # ⑧ Yine oturum açılır
+        book = session.get(Book, book_id)        # ⑫ "Bu kimlikteki kitabı ver" diye hemen sorar
+        ...
+```
+
+**Bağlantı zinciri**
+
+```text
+docker run           →  student, secret, catalog, 5432
+       ↓
+database.py          →  bu bilgilerle DATABASE_URL  →  engine
+                         Book sınıfı  =  "book" tablosu
+       ↓ (from database import Book, engine)
+reset_db.py          →  tabloyu oluşturur, 3 kitap yazar   (bir kez)
+server.py            →  her istekte: Session(engine) → select / get → exec → kitaplar
+```
+
+**Kısaca:** Veritabanının adresi tek bir yerde yazılı: `database.py`. Öbür iki dosya, `reset_db.py` ve `server.py`, adresi ve tabloyu `from database import Book, engine` satırıyla oradan alıyor. Yukarıdaki satırlardan veritabanına gerçekten gidenler yalnızca `create_all`, `commit`, `exec` ve `get` satırları. Diğer satırlar hazırlık yapıyor.
+
 ### Ara not: `reset_db.py` ne zaman çalıştırılır?
 
 Deney 3'te `reset_db.py` dosyasını iki kez çalıştırdın: 3.2'de istemciden önce, 3.3'te denemeden sonra. Bu, sunucunun her seferinde ona ihtiyaç duyduğu anlamına gelmiyor.
