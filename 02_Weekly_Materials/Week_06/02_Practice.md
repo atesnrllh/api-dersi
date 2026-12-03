@@ -450,7 +450,7 @@ def get_book(book_id: int = Path(gt=0)):
 | Kod | Ne yapar? |
 |---|---|
 | `with Session(engine) as session:` | Her istek kendi oturumunu açar; fonksiyon bitince oturum kapanır. |
-| `.where(Book.title.icontains(search, autoescape=True))` | Komuta bir koşul ekler: "Adında `search` metni geçen kitaplar." `Book.title` burada bir kitabın adı değil, `title` sütununun kendisi: Veritabanı koşulu her kayıt için bu sütuna bakarak dener. `icontains`, büyük ve küçük harfi ayırmaz; Hafta 1'deki `casefold()` karşılaştırmasının yerini alıyor. `search` boşsa her ad boş metni içerir, yani bütün kitaplar gelir. |
+| `.where(Book.title.icontains(search, autoescape=True))` | Komuta bir koşul ekler: "Adında `search` metni geçen kitaplar." `Book.title` burada bir kitabın adı değil, `title` sütununun kendisi: Veritabanı koşulu her kayıt için bu sütuna bakarak dener. `icontains`, büyük ve küçük harfi ayırmaz; eski koddaki `casefold()` karşılaştırmasının yerini alıyor. `search` boşsa her ad boş metni içerir, yani bütün kitaplar gelir. |
 | `autoescape=True` | Aranan metindeki `%` ve `_` işaretlerini de sıradan harf gibi arar. SQL'de bu iki işaretin özel bir anlamı var; bu ayar olmasaydı `?search=_` bütün kitapları getirirdi. Ayrıntısı [ek notta](07_Supplement_Search_Differences.md). |
 | `statement = statement.where(Book.available == available)` | `available` gönderildiyse ikinci bir koşul ekler. `Book.available == available` burada `True` ya da `False` vermez, veritabanına gidecek bir koşul hazırlar. İki `where` birlikte "ikisi birden" demektir. |
 | `statement = statement.order_by(Book.id)` | Kitapları kimliğe göre sıralar. Neden gerektiğini 3.3'te göreceğiz. |
@@ -779,7 +779,7 @@ def update_book(book_data: BookUpdate, book_id: int = Path(gt=0)):
 | `book.sqlmodel_update(changes)` | `changes`, istemcinin gönderdiği değişiklikleri tutan bir sözlük; örneğin testteki `{"rating": 3}`. Bu satır, o değişiklikleri Python'daki kitap nesnesine yazar. Veritabanına henüz yazılmaz; onu sonraki satırdaki `session.commit()` yapar.<br>**Eskiden (Hafta 5):** Kitap bir sözlüktü. Bu yüzden `book.update(changes)` yazıyorduk.<br>**Şimdi:** Kitap bir `Book` nesnesi. Bu yüzden `book.sqlmodel_update(changes)` yazıyoruz. |
 | `replace_book` içindeki `book_data.model_dump()` | `PUT` isteğinde bütün alanlar gönderildiği için hepsi yazılır. |
 | `update_book` içindeki `exclude_unset=True` | `PATCH` isteğinde yalnızca gönderilen alanlar yazılır (Hafta 4). |
-| `replace_book` ve `update_book` içindeki `session.refresh(book)` | Değişikliği veritabanına yazdıktan sonra kitabı yeniden okur. `commit` sonrasında oturum nesnedeki değerleri unutur; FastAPI ise yanıtı fonksiyon bittikten, oturum kapandıktan sonra hazırlar. Değerleri oturum kapanmadan yeniden okumazsak yanıt hazırlanamaz. Deney 3'teki `get_book` fonksiyonunda bu satıra gerek yoktu, çünkü orada `commit` yok; oturum değerleri unutmadı. Bu satır unutulunca ne olduğunu [ek notta](08_Supplement_Refresh.md) görebilirsin. |
+| `replace_book` ve `update_book` içindeki `session.refresh(book)` | Değişikliği veritabanına yazdıktan sonra kitabı yeniden okur. `commit` sonrasında oturum nesnedeki değerleri unutur; FastAPI ise yanıtı fonksiyon bittikten, oturum kapandıktan sonra hazırlar. Değerleri oturum kapanmadan yeniden okumazsak yanıt hazırlanamaz. Bu satır unutulunca ne olduğunu [ek notta](08_Supplement_Refresh.md) görebilirsin. |
 
 Yorum fonksiyonları, kitabın var olup olmadığını hâlâ silinen `books` listesinde arıyor. `get_reviews` ve `create_review` fonksiyonlarının ikisinde de şu satırları:
 
@@ -1060,7 +1060,7 @@ def get_reviews(book_id: int = Path(gt=0)):
 |---|---|
 | `if session.get(Book, book_id) is None:` | Kitabı veritabanında arar; yoksa `404` döner. Hafta 5'te `books` listesini gezen `for` döngüsünün yerini alıyor. |
 | `.where(Review.book_id == book_id)` | Yalnızca bu kitaba ait yorumlar. Hafta 5'te `reviews` listesini gezen `for` döngüsünün ve `if` koşulunun yerini alıyor. |
-| `response_model=list[ReviewPublic]` | Yorum yanıtları artık bir modelle hazırlanıyor. Böylece her yorumun alanları aynı sırayla gelir. Hafta 5'teki sunucuda başlangıçtaki yorumla sonradan eklenen yorumun alanları farklı sırayla geliyordu: Başlangıçtaki yorum `id` alanıyla başlıyordu (Hafta 3'teki `README.md` örneği), sonradan eklenen yorum ise `reader` alanıyla (Hafta 5, Deney 5.3). |
+| `response_model=list[ReviewPublic]` | Yorum yanıtları artık bir modelle hazırlanıyor. Böylece her yorumun alanları aynı sırayla gelir. Hafta 5'te başlangıçtaki yorumlarla sonradan eklenen yorumların alanları farklı sırayla geliyordu. |
 
 **Sonra `create_review`: Yeni yorumu veritabanına yazar.**
 
