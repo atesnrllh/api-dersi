@@ -894,7 +894,7 @@ Status: 200
 73 Python ile Web API - rating: 4.5
 ```
 
-Hafta 2'nin Deney 6'sındaki gibi: Sunucu yeniden başlayınca liste `server.py` dosyasındaki hâline dönerdi.
+Neden? Hafta 5'te kitaplar `server.py` içindeki `books` listesindeydi ve yapılan değişiklikler yalnızca sunucunun belleğinde duruyordu. Sunucu yeniden başlayınca liste, kodda yazdığımız üç kitapla baştan kurulurdu. Eklenen, değiştirilen ve silinen kitapların hepsi kaybolurdu. Bunu Hafta 2'nin Deney 6'sında görmüştük: Eklediğimiz kitap, sunucu yeniden başlayınca kaybolmuştu. Artık kitaplar sunucudan ayrı, veritabanında duruyor; bu yüzden sunucuyu yeniden başlatmak onları etkilemiyor.
 
 ### 4.4 Başlangıç hâline dönmek
 
