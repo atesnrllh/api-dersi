@@ -1060,7 +1060,7 @@ def get_reviews(book_id: int = Path(gt=0)):
 |---|---|
 | `if session.get(Book, book_id) is None:` | Kitabı veritabanında arar; yoksa `404` döner. Hafta 5'te `books` listesini gezen `for` döngüsünün yerini alıyor. |
 | `.where(Review.book_id == book_id)` | Yalnızca bu kitaba ait yorumlar. Hafta 5'te `reviews` listesini gezen `for` döngüsünün ve `if` koşulunun yerini alıyor. |
-| `response_model=list[ReviewPublic]` | Yorum yanıtları artık bir modelle hazırlanıyor. Böylece her yorumun alanları aynı sırayla gelir. Hafta 5'te başlangıçtaki yorumlarla sonradan eklenen yorumların alanları farklı sırayla geliyordu. |
+| `response_model=list[ReviewPublic]` | Yorum yanıtları artık `ReviewPublic` modeline göre hazırlanıyor. Model alanları her yorumda aynı sırayla yazar: önce `reader`, `comment`, `score`, sonra `id` ve `book_id`.<br>Hafta 5'te böyle bir model yoktu; her yorum listede nasıl yazıldıysa öyle dönüyordu. Başlangıçtaki yorum `id` ile başlıyordu: `{"id": 1, "book_id": 42, "reader": "Ece", ...}`. Sonradan eklenen yorum ise `reader` ile başlıyordu: `{"reader": "Can", ..., "id": 2, "book_id": 42}`. İçerik doğruydu, yalnızca sıra karışıktı. |
 
 **Sonra `create_review`: Yeni yorumu veritabanına yazar.**
 
