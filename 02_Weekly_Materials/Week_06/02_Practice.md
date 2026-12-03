@@ -1058,7 +1058,7 @@ def get_reviews(book_id: int = Path(gt=0)):
 
 | Kod | Ne yapar? |
 |---|---|
-| `if session.get(Book, book_id) is None:` | Kitabı veritabanında arar; yoksa `404` döner. Hafta 5'te `books` listesini gezen `for` döngüsünün yerini alıyor. Deney 3'teki `get_book` fonksiyonunda da aynı satırı kullanmıştık. |
+| `if session.get(Book, book_id) is None:` | Kitabı veritabanında arar; yoksa `404` döner. Hafta 5'te `books` listesini gezen `for` döngüsünün yerini alıyor. |
 | `.where(Review.book_id == book_id)` | Yalnızca bu kitaba ait yorumlar. Hafta 5'te `reviews` listesini gezen `for` döngüsünün ve `if` koşulunun yerini alıyor. |
 | `response_model=list[ReviewPublic]` | Yorum yanıtları artık bir modelle hazırlanıyor. Böylece her yorumun alanları aynı sırayla gelir. Hafta 5'teki sunucuda başlangıçtaki yorumla sonradan eklenen yorumun alanları farklı sırayla geliyordu: Başlangıçtaki yorum `id` alanıyla başlıyordu (Hafta 3'teki `README.md` örneği), sonradan eklenen yorum ise `reader` alanıyla (Hafta 5, Deney 5.3). |
 
