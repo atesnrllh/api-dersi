@@ -1011,7 +1011,20 @@ Son satır, `Review` sınıfında yazdığımız kuralın veritabanındaki hâli
 |---|---|
 | `from database import Book, engine` | `from database import Book, Review, engine` |
 
-`reviews = [...]` listesinin tamamını sil. `ReviewCreate` modelinin altına bir yanıt modeli ekle:
+`reviews = [...]` listesinin tamamını sil.
+
+`server.py` dosyasında Hafta 5'ten kalan `ReviewCreate` modeli şöyle olmalı. Bu modele dokunmuyoruz:
+
+```python
+class ReviewCreate(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    reader: str = Field(min_length=1)
+    comment: str = Field(min_length=1)
+    score: int = Field(ge=1, le=5)
+```
+
+Bu modelin hemen altına bir yanıt modeli ekle:
 
 ```python
 class ReviewPublic(ReviewCreate):
@@ -1021,7 +1034,11 @@ class ReviewPublic(ReviewCreate):
     book_id: int
 ```
 
-Hafta 5'teki kural burada da geçerli: `ReviewPublic`, `ReviewCreate` modelinden türediği için onun sıkı modunu ve fazla alanları reddetme ayarını da alır. Yanıt modelinde ikisine de gerek yok.
+`ReviewPublic(ReviewCreate)` yazınca `ReviewPublic`, `ReviewCreate` modelinin üç alanını ve `model_config` ayarlarını alır. Üstüne kendi alanlarını ekler: `id` ve `book_id`.
+
+`ReviewCreate` modelindeki iki ayar, istemcinin gönderdiği veriyi sıkı kontrol eder. `strict=True` türler arasında çeviri yapmaz. `extra="forbid"` modelde olmayan bir alanı reddeder.
+
+Yanıt modeli ise sunucunun kendi verisini kontrol ediyor; orada bu sıkılığa gerek yok. Bu yüzden `ReviewPublic` içinde iki ayarı yeniden yazıp gevşetiyoruz. Hafta 5'te `BookPublic` için de aynısını yapmıştık.
 
 `get_reviews` ve `create_review` fonksiyonlarını şöyle değiştir:
 
