@@ -28,36 +28,17 @@ Hafta 6'nın sonundaki dosyalarla başla:
 
 Kendi dosyalarından emin değilsen bu haftanın başlangıç dosyalarını kullan: [server.py](Starting_Code/server.py), [database.py](Starting_Code/database.py), [reset_db.py](Starting_Code/reset_db.py). Föydeki çıktılar bu dosyalarla alındı.
 
+Hafta 6'nın Deney 6'sında `database.py` dosyasına eklediğin `echo=True` ayarını kaldırdığından emin ol. Ayar kalırsa kalan bir testin çıktısı yüzlerce SQL satırıyla dolar.
+
 Bu hafta `client.py` dosyasını kullanmayacağız; istekleri testler gönderecek. Yeni dosyamız `test_server.py` olacak.
 
-### 0.2 Veritabanını başlat ve paketleri kur
+### 0.2 Kurulum
 
-Testler veritabanını kullanıyor; Hafta 6'daki kapsayıcının çalıştığından emin ol:
+Bu hafta iki yeni Python paketi kuruyoruz: pytest ve httpx2. Föye başlamadan önce [kurulum ek notundaki](03_Supplement_Setup.md) adımları izle; bunu yalnızca bir kez yapacaksın.
 
-```bash
-docker start book-db
-```
+Testler Hafta 6'daki veritabanını kullanıyor; `book-db` kapsayıcısı çalışıyor olmalı. Bilgisayarını kapatıp açtıysan Hafta 6'nın [yeniden başlatma ek notundaki](../Week_06/04_Supplement_Restart.md) dört adımı izle.
 
-Sanal ortam etkinken iki paket kur:
-
-```bash
-uv pip install pytest httpx2
-```
-
-| Paket | Görevi |
-|---|---|
-| **pytest** | Test fonksiyonlarını bulur, çalıştırır ve sonuçları raporlar. |
-| **httpx2** | FastAPI'nin test aracı `TestClient`, istekleri göndermek için bu paketi kullanır. `httpx2`, Hafta 1'den beri kullandığımız HTTPX'in devamıdır: Pydantic ekibi HTTPX'in bakımını bu adla sürdürüyor ve kullanımı aynı. Kurulmazsa testler eski `httpx` ile yine çalışır, ama her çalıştırmada `install httpx2 instead` diyen bir uyarı görünür. |
-
-Kurulumu kontrol et:
-
-```bash
-python -m pytest --version
-```
-
-Çıktı `pytest 9.2.0` gibi bir sürüm göstermeli. Föydeki çıktılar pytest 9.2.0 ile alındı.
-
-> **Sunucuyu başlatmana gerek yok:** Bu hafta testleri çalıştırırken `uvicorn` ile sunucu başlatmıyoruz. Nedenini Deney 1'de göreceğiz. Veritabanı ise çalışıyor olmalı.
+> **Sunucuyu başlatmana gerek yok:** Bu hafta testleri çalıştırırken `uvicorn` ile sunucu başlatmıyoruz. Nedenini Deney 1'de göreceğiz.
 
 ---
 
@@ -206,6 +187,8 @@ test_server.py .                                                         [100%]
 | `collected 1 item` | Bir test buldu. |
 | `test_server.py .` | Dosyadaki her test için bir işaret: `.` geçen bir test demektir. |
 | `1 passed in 1.43s` | Sonuç: Bir test geçti. Süre her çalıştırmada biraz farklı olur. |
+
+> **Sende `1 passed, 1 warning` yazıyorsa:** Sonucun üstünde `warnings summary` başlıklı bir bölüm ve içinde `DeprecationWarning: The opentelemetry._logs module is deprecated` satırı görünür. Uyarı bizim kodumuzdan değil, FastAPI'nin kullandığı `opentelemetry-api` paketinin yeni sürümünden geliyor. Zararsız; testler yine çalışır. Föydeki çıktılarda bu uyarı yok.
 
 ### 1.3 Testi bilerek boz
 
@@ -498,7 +481,7 @@ Testlerden sildiğin `reset_database()` satırları silinmiş olarak kalsın. Te
 
 Sıfırlama artık tek yerde ve hiçbir test onu unutamaz.
 
-> **Testler veritabanını sıfırlar:** Testleri çalıştırdığında `catalog` veritabanı başlangıç hâline döner; elle eklediğin kitaplar silinir. Föy boyunca zaten böyle çalışıyoruz. Gerçek projelerde testler ayrı bir veritabanı kullanır; bunun bir yolunu [ek notta](03_Supplement_Test_Database.md) görebilirsin.
+> **Testler veritabanını sıfırlar:** Testleri çalıştırdığında `catalog` veritabanı başlangıç hâline döner; elle eklediğin kitaplar silinir. Föy boyunca zaten böyle çalışıyoruz. Gerçek projelerde testler ayrı bir veritabanı kullanır; bunun bir yolunu [ek notta](04_Supplement_Test_Database.md) görebilirsin.
 
 > **Ana fikir:** Önceki haftalarda gözle kontrol ettiğimiz davranışların her biri artık bir test: İstek ve beklenen sonuç kodda yazılı. Veritabanı kalıcı olduğu için bir testin bıraktığı veri ötekileri etkileyebilir; `autouse=True` olan bir hazırlık fonksiyonu her testi aynı başlangıç hâliyle başlatır.
 
@@ -559,9 +542,11 @@ FAILED test_server.py::test_patch_rating - sqlalchemy.exc.IntegrityError: (ps...
 | 2. Kendi dosyalarımızın satırları | `test_server.py:84: in test_patch_rating` ve `server.py:133: in update_book` | **Nerede oldu?** Testin 84. satırındaki istek, `server.py` dosyasının 133. satırında, `update_book` fonksiyonundaki `session.commit()` satırında hataya yol açtı. Kütüphanelerin satırlarını atlayıp yalnızca bizim dosyalarımızın adını arıyoruz. |
 | 3. `[SQL: ...]` ve `[parameters: ...]` satırları | `UPDATE book SET title=..., author=..., available=..., tags=..., rating=...` | **Neden oldu?** `PATCH` yalnızca puanı göndermişti, ama `UPDATE` komutu beş sütunun hepsini yazmaya çalışıyor; dördünün değeri `None`. |
 
-Hafta 6'nın Deney 6'sında aynı `PATCH` isteğinin `UPDATE` komutunu görmüştük: `UPDATE book SET rating=%(rating)s WHERE ...`. Orada yalnızca `rating` vardı. `exclude_unset=True` olmadan `model_dump()`, gönderilmeyen alanları da varsayılan değerleri olan `None` ile verir (Hafta 5, Deney 4). `sqlmodel_update` hepsini kitaba yazar ve veritabanı adı boş bir kitabı kabul etmez.
+Hafta 6'nın Deney 6.4 bölümündeki tabloda aynı `PATCH` isteğinin `UPDATE` komutunu görmüştük: `UPDATE book SET rating=%(rating)s WHERE ...`. Orada yalnızca `rating` vardı. `exclude_unset=True` olmadan `model_dump()`, gönderilmeyen alanları da varsayılan değerleri olan `None` ile verir (Hafta 5, Deney 4). `sqlmodel_update` hepsini kitaba yazar ve veritabanı adı boş bir kitabı kabul etmez.
 
-Gerçek bir istemci bu hatayı yalnızca `500 Internal Server Error` olarak görürdü; ayrıntılar sunucunun terminalinde kalırdı. `TestClient` ise sunucuda çıkan hatayı teste taşır, bu yüzden hatanın kendisini test çıktısında okuyabiliyoruz. Bu davranışın nasıl değiştirileceğini [ek notta](04_Supplement_Server_Exceptions.md) görebilirsin.
+Hata neden `sqlmodel_update` satırında değil de `session.commit()` satırında çıktı? Hafta 6'nın Deney 6'sında gördüğümüz gibi `sqlmodel_update` yalnızca Python'daki kitabı değiştirir; `UPDATE` komutu `session.commit()` çalışınca gönderilir. Veritabanı komutu o anda reddetti.
+
+Gerçek bir istemci bu hatayı yalnızca `500 Internal Server Error` olarak görürdü; ayrıntılar sunucunun terminalinde kalırdı. `TestClient` ise sunucuda çıkan hatayı teste taşır, bu yüzden hatanın kendisini test çıktısında okuyabiliyoruz. Bu davranışın nasıl değiştirileceğini [ek notta](05_Supplement_Server_Exceptions.md) görebilirsin.
 
 ### 3.3 Düzelt ve tekrar çalıştır
 
@@ -695,7 +680,7 @@ Bu deneyde izlediğimiz yol, hata ayıklamanın genel yoludur:
 | 4. Tahmin et ve dene | "Arama harf büyüklüğüne bakıyor" dedik; `"API"` ile denedik. |
 | 5. Düzelt ve bütün testleri çalıştır | `icontains` yazımına döndük; dokuz test geçti. |
 
-Deney 3'teki gibi bir hata izi olsaydı 3. adımda nereye bakacağımızı o gösterirdi. Burada yoktu; ipucunu kendimiz topladık. pytest'in kullandığımız seçeneklerini ve birkaç yenisini [ek notta](05_Supplement_Pytest_Options.md) bir arada bulabilirsin.
+Deney 3'teki gibi bir hata izi olsaydı 3. adımda nereye bakacağımızı o gösterirdi. Burada yoktu; ipucunu kendimiz topladık. pytest'in kullandığımız seçeneklerini ve birkaç yenisini [ek notta](06_Supplement_Pytest_Options.md) bir arada bulabilirsin.
 
 > **Ana fikir:** Bir değişiklik hata vermeden yanlış sonuç da üretebilir; onu yalnızca beklenen sonucu bilen bir test yakalar. Hatanın yerini bulmak için önce daraltırız (`-k`), sonra bakarız (`print`), sonra bir tahmini deneriz. Düzelttikten sonra yalnızca o testi değil, bütün testleri çalıştırırız.
 
@@ -965,7 +950,7 @@ Yorum işlemlerinin yalnızca bir durumu test ediliyor: ikinci yorumun `409` alm
 **İstenenler:** `test_server.py` dosyasına dört test ekle:
 
 1. `test_get_reviews`: 42 numaralı kitabın yorumları `200` ile gelir; listede tek yorum vardır ve okuru Ece'dir.
-2. `test_create_review`: 42 numaralı kitaba Can'in yorumu `201` ile eklenir; yorumun kimliği `2`, kitabı `42` olur.
+2. `test_create_review`: 42 numaralı kitaba Can'ın yorumu `201` ile eklenir; yorumun kimliği `2`, kitabı `42` olur.
 3. `test_review_for_missing_book`: 43 numaralı kitaba yorum `404` alır.
 4. `test_search_turkish_letters`: `ilk` araması yalnızca 57 numaralı kitabı bulur.
 
@@ -973,7 +958,7 @@ Yorum işlemlerinin yalnızca bir durumu test ediliyor: ikinci yorumun `409` alm
 
 **Kontrol et:** Testleri çalıştır. Sonuç `14 passed` olmalı.
 
-Kodunu yazıp denedikten sonra [ek nottaki cevapla](06_Supplement_Exercise_7_2_Answer.md) karşılaştır.
+Kodunu yazıp denedikten sonra [ek nottaki cevapla](07_Supplement_Exercise_7_2_Answer.md) karşılaştır.
 
 ### 7.3 Kendin yaz: hiçbir testin yakalamadığı hata
 
@@ -987,7 +972,7 @@ Hafta 6'nın [ek notunda](../Week_06/08_Supplement_Refresh.md) `session.refresh(
 
 **İpucu:** 1. adımda hiçbir test kalmıyorsa bir şeyi yanlış yapmış değilsin.
 
-Kodunu yazıp denedikten sonra [ek nottaki cevapla](07_Supplement_Exercise_7_3_Answer.md) karşılaştır.
+Kodunu yazıp denedikten sonra [ek nottaki cevapla](08_Supplement_Exercise_7_3_Answer.md) karşılaştır.
 
 ---
 
@@ -1015,7 +1000,7 @@ Kodunu yazıp denedikten sonra [ek nottaki cevapla](07_Supplement_Exercise_7_3_A
 
 ## 9. Resmî belgeler
 
-- [FastAPI — Testing](https://fastapi.tiangolo.com/tutorial/testing/): Belgeler `TestClient` için `httpx` kurulmasını söylüyor; 0.2'deki uyarı nedeniyle biz `httpx2` kurduk.
+- [FastAPI — Testing](https://fastapi.tiangolo.com/tutorial/testing/): Belgeler `TestClient` için `httpx` kurulmasını söylüyor; [kurulum ek notundaki](03_Supplement_Setup.md) uyarı nedeniyle biz `httpx2` kurduk.
 - [Starlette — Test Client](https://starlette.dev/testclient/): `raise_server_exceptions` ayarı bu sayfada.
 - [pytest — Get Started](https://docs.pytest.org/en/stable/getting-started.html)
 - [pytest — How to write and report assertions in tests](https://docs.pytest.org/en/stable/how-to/assert.html)
