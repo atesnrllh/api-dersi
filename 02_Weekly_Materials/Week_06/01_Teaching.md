@@ -448,18 +448,45 @@ Veritabanındaki kurallar son güvencemiz. Her yerin kodu föyün 5.4 bölümün
 
 **Neredeydik?** Sunucu bütün işlerini veritabanında yapıyor. Ama biz hiç SQL yazmadık; yalnızca `reset_db.py` içinde bir satır vardı. Peki veritabanına ne gidiyor?
 
-**Ne yapıyoruz?** `database.py` dosyasında motoru oluşturan satıra `echo=True` ekliyoruz. Böylece motor, veritabanına gönderdiği her komutu sunucunun terminaline yazıyor. Sonra Deney 4.2'deki istemciyi çalıştırıyoruz.
+**Ne yapıyoruz?** Motorun veritabanına gönderdiği her komutu terminalde görünür yapıyoruz. Sonra Deney 4.2'deki istemciyi çalıştırıyoruz: yeni kitap, puan değiştirme, silme. Her isteğin komutlarını, onu karşılayan sunucu fonksiyonunun satırlarıyla eşleştiriyoruz.
 
 **Neden?** SQLModel'in bizim için ne yaptığını görmek için. Bir hata çıktığında da bu komutlara bakmak işimize yarayacak.
 
+### 6.1 Komutları görünür yap
+
 **Akılda kalsın:**
-- Ekleme `INSERT`, okuma `SELECT`, değiştirme `UPDATE`, silme `DELETE` komutuna dönüşüyor.
-- HTTP metotlarıyla SQL komutları arasında böyle bir eşleşme var, ama bire bir değil. Örneğin tek bir `PATCH` isteği önce kitabı okumak için bir `SELECT`, sonra değiştirmek için bir `UPDATE` gönderiyor.
-- `session.commit()` terminalde `COMMIT` olarak görünüyor. Deney 2'deki sepetin kasadan geçtiği an bu.
+- `database.py` dosyasında motoru oluşturan satıra `echo=True` ekliyoruz.
+- Bu bir kod değişikliği. Sunucu yeniden başlamadan ayar çalışmaz.
 
-Föydeki tabloyu `PATCH` ve `DELETE` için sen tamamla. Cevaplar föyün 9.1 bölümünün sonunda. Bitirince `echo=True` ayarını kaldır.
+### 6.2 İstemciyi hazırla
 
-**Kısaca:** SQLModel, oturumda yaptığımız her işi SQL'e çeviriyor. Biz Python yazıyoruz; veritabanı SQL okuyor.
+**Akılda kalsın:**
+- `client.py` 5.3'te yorum istemcisi olmuştu. Deney 4.2'deki istemciyi yeniden yapıştırıyoruz.
+- `reset_db.py` de aynı motoru kullanıyor; o da terminale SQL yazar. Onlara bakmamız gerekmiyor.
+- Komutlar istemcinin değil, sunucunun terminalinde çıkıyor. Her isteğin komutları, o isteğin `INFO` satırının hemen üstünde.
+- İlk istekte en üstte üç komut daha var, örneğin `select pg_catalog.version()`. Motor ilk bağlanırken PostgreSQL'i tanıyor; bizim kodumuzla ilgisi yok.
+
+### 6.3 `create_book` hangi komutları gönderdi?
+
+**Ne yapıyoruz?** Föyde `create_book` fonksiyonunun tamamı ve terminaldeki komutlar var. Komutları sırayla okuyup her birini, onu isteyen Python satırıyla eşleştiriyoruz.
+
+**Akılda kalsın:**
+- Bir komutu hangi satırın istediği ile ne zaman gönderildiği ayrı şeyler.
+- Deney 2'deki sepet benzetmesi burada görünüyor: `session.add` kitabı sepete koyar ve hiçbir komut göndermez. `session.commit` çalışınca sepet kasadan geçer: Önce bekleyen `INSERT`, sonra `COMMIT` gider.
+- `BEGIN` hiçbir satırdan gelmiyor. SQLModel ilk komuttan önce kendiliğinden bir iş başlatıyor; yanındaki `(implicit)` bunu söylüyor.
+- `INSERT` komutunda `id` sütunu yok. Kimliği veritabanı veriyor; `RETURNING book.id` onu geri gönderiyor.
+- Değerler komutun içine yazılmıyor, bir alt satırda ayrı gönderiliyor.
+- `session.refresh` bir `SELECT` gönderiyor. Sondaki `ROLLBACK` bir hata değil: Yalnızca okuma yapılan iş kapanıyor, veritabanında bir şey değişmiyor.
+
+### 6.4 Soru: `PATCH` ve `DELETE` hangi komutları gönderdi?
+
+**Ne yapıyoruz?** Föyde `update_book` ve `delete_book` fonksiyonları ayrı ayrı, terminaldeki komutlar da tam hâliyle var. Her komutun yanına onu isteyen Python satırını sen yazıyorsun.
+
+İpucu: 6.3'teki kuralı hatırla. Değişikliği isteyen satır komutu hemen göndermez.
+
+Cevaplar föyün 9.1 bölümünün sonunda. Bitirince `echo=True` ayarını kaldır.
+
+**Kısaca:** SQLModel, oturumdaki her işi SQL'e çeviriyor. Okuma satırları (`session.get`, `session.refresh`) hemen bir `SELECT` gönderiyor. Değişiklik satırları (`session.add`, `sqlmodel_update`, `session.delete`) bekliyor; `commit` ile `INSERT`, `UPDATE` ya da `DELETE` olarak gidiyor. Bu yüzden tek bir HTTP isteği birden çok SQL komutu gönderebiliyor.
 
 ---
 
