@@ -1242,6 +1242,17 @@ class Review(SQLModel, table=True):
 
 Veritabanındaki kurallar son güvencedir: psql gibi sunucumuzu kullanmayan bir program bile onları aşamaz. Ama istemciye anlamlı bir yanıt vermek için aynı durumu fonksiyonda da kontrol ediyoruz.
 
+**Neden "son güvence"?** Veritabanına yalnızca sunucumuz yazmıyor; bu hafta `reset_db.py` ve psql de yazdı. Fonksiyondaki kontrol yalnızca sunucumuza gelen istekleri korur; psql fonksiyonumuzdan hiç geçmez. Tablodaki kural ise veritabanına kim yazarsa yazsın çalışır. Yukarıda psql ile 999 numaralı kitaba yorum eklemeyi denedik. Sunucumuz işin içinde değildi, ama veritabanı reddetti.
+
+**Fonksiyondaki kontrol neden yine gerekli?** Kural ihlal edilince veritabanı yalnızca kaydı yazmaz ve bir hata verir. Sunucu bu hatayı yakalamazsa istemci `500 Internal Server Error` alır. Bu yanıt istemciye neyin yanlış olduğunu söylemez. Fonksiyondaki kontrol aynı durumu veritabanına gitmeden yakalar ve `404 Book not found` döndürür. Böylece istemci hatanın nedenini anlar.
+
+**Kural yalnızca fonksiyondaysa ne olur?** Her kural iki yerde yazılı değil. "Aynı okur bir kitaba ikinci yorumu yazamaz" kuralı yalnızca `create_review` fonksiyonunda var; `Review` tablosunda böyle bir kural yok. Bunun sonucu şu:
+
+- Can, sunucu üzerinden 42 numaralı kitaba ikinci kez yorum göndermek isterse `create_review` fonksiyonu bunu yakalar ve `409` döndürür. Bunu 5.3'te gördük.
+- Ama aynı yorumu psql ile eklersek fonksiyon devreye girmez. Tabloda da bir kural olmadığı için veritabanı yorumu kabul eder. Can'ın 42 numaralı kitapta iki yorumu olur.
+
+Yani fonksiyondaki kural yalnızca sunucuya gelen istekleri korur. Bir kuralın psql gibi başka yollardan da aşılmamasını istiyorsak onu tabloya da yazmamız gerekir. Bu hafta bunu yalnızca kitapla yorum arasındaki bağ için yaptık.
+
 > **Ana fikir:** Yabancı anahtar, bir tablodaki kaydı başka bir tablodaki kayda bağlar. Veritabanı bu bağı her yazma işleminde korur: Olmayan bir kitaba yorum yazdırmaz ve `ondelete="CASCADE"` ile kitap silinince yorumlarını da siler. Bu kuralı bir kez tabloya yazdık; her silmede kodumuzun hatırlaması gerekmiyor.
 
 ---
