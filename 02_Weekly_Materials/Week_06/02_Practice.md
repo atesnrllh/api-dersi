@@ -1259,11 +1259,15 @@ Yani fonksiyondaki kural yalnızca sunucuya gelen istekleri korur. Bir kuralın 
 
 ## Deney 6 — SQLModel'in yazdığı SQL komutlarını görmek
 
-**Amaç:** Her HTTP isteğinin veritabanına hangi SQL komutlarını gönderdiğini görmek.
+**Amaç:** Sunucu kodundaki her satırın veritabanına hangi SQL komutunu gönderdiğini görmek.
 
 Bu deney ödev: Derste zaman kalmazsa evde yap.
 
-Python kodumuzda yalnızca `reset_db.py` dosyasında bir SQL komutu yazdık. Geri kalan her şeyi SQLModel bizim yerimize SQL'e çeviriyor. `database.py` dosyasında motoru oluşturan satırı şöyle değiştir:
+Python kodumuzda yalnızca `reset_db.py` dosyasında bir SQL komutu yazdık. Geri kalan her şeyi SQLModel bizim yerimize SQL'e çeviriyor. Bu deneyde bu komutları göreceğiz.
+
+### 6.1 Komutları görünür yap
+
+`database.py` dosyasında motoru oluşturan satırı şöyle değiştir:
 
 | Eski satır | Yeni satır |
 |---|---|
@@ -1271,7 +1275,45 @@ Python kodumuzda yalnızca `reset_db.py` dosyasında bir SQL komutu yazdık. Ger
 
 `echo=True`, motorun veritabanına gönderdiği her komutu terminale yazmasını sağlar.
 
-Veritabanını sıfırla (`python reset_db.py`), sunucuyu yeniden başlat ve Deney 4.2'deki istemciyi çalıştır. İstemcinin çıktısı aynı:
+### 6.2 İstemciyi hazırla
+
+Deney 4.2'deki istemciyi yeniden kullanıyoruz. `client.py` dosyasının içeriğini şununla değiştir:
+
+```python
+import httpx
+
+base_url = "http://127.0.0.1:8000"
+
+new_book = {
+    "title": "Veritabanı Defteri",
+    "author": {
+        "first_name": "Ada",
+        "last_name": "Yıldız"
+    },
+    "available": True,
+    "tags": ["database"],
+    "rating": None
+}
+
+try:
+    # Yeni kitap: kimliğini artık veritabanı veriyor.
+    response = httpx.post(base_url + "/books", json=new_book)
+    print("Create:   ", response.status_code, response.headers["Location"])
+
+    # 57 numaralı kitabın puanını değiştir.
+    response = httpx.patch(base_url + "/books/57", json={"rating": 3})
+    print("Patch 57: ", response.status_code, "rating:", response.json()["rating"])
+
+    # 73 numaralı kitabı sil.
+    response = httpx.delete(base_url + "/books/73")
+    print("Delete 73:", response.status_code)
+except httpx.ConnectError:
+    print("Connection failed: Check that the server is running.")
+```
+
+Veritabanını sıfırla (`python reset_db.py`), sunucuyu yeniden başlat ve istemciyi çalıştır. `reset_db.py` de aynı motoru kullanıyor. Bu yüzden o da terminale SQL komutları yazar; onlara bakmamız gerekmiyor.
+
+İstemcinin çıktısı Deney 4.2'deki gibi:
 
 ```text
 Create:    201 /books/74
@@ -1279,7 +1321,29 @@ Patch 57:  200 rating: 3.0
 Delete 73: 204
 ```
 
-Sunucunun terminalinde ise her isteğin komutları görünür. Aşağıda her satırın başındaki tarih, saat ve `INFO sqlalchemy.engine.Engine` yazısı kısaltıldı, yalnızca `POST` isteğinin komutları alındı. Köşeli parantezdeki süreler senin terminalinde farklı olacak:
+SQL komutları sunucunun terminalinde görünür. Her isteğin komutları, o isteğin `INFO: ... "POST /books HTTP/1.1" 201 Created` gibi satırının hemen üstündedir.
+
+İlk isteğin en üstünde üç komut daha görürsün: `select pg_catalog.version()`, `select current_schema()` ve `show standard_conforming_strings`. Motor veritabanına ilk kez bağlanırken bunları PostgreSQL'i tanımak için gönderir. Bizim kodumuzla ilgileri yok.
+
+### 6.3 Yeni kitap: `create_book` hangi komutları gönderdi?
+
+İstemcinin ilk isteği, `POST /books`, `server.py` dosyasındaki şu fonksiyona gelir. Bu fonksiyonu Deney 4'te yazdık; burada değiştirmiyoruz, yalnızca okuyoruz:
+
+```python
+# Yeni kitap: veritabanına ekler, 201 ve Location döner.
+@app.post("/books", status_code=201, response_model=BookPublic)
+def create_book(book_data: BookCreate, response: Response):
+    with Session(engine) as session:
+        book = Book.model_validate(book_data.model_dump())
+        session.add(book)
+        session.commit()
+        session.refresh(book)
+
+        response.headers["Location"] = f"/books/{book.id}"
+        return book
+```
+
+Sunucunun terminalinde bu istek için şu komutlar görünür. Her satırın başındaki tarih, saat ve `INFO sqlalchemy.engine.Engine` yazısını kısalttık. Köşeli parantezdeki süreler senin terminalinde farklı olacak:
 
 ```text
 BEGIN (implicit)
@@ -1294,28 +1358,85 @@ WHERE book.id = %(pk_1)s::INTEGER
 ROLLBACK
 ```
 
-| Satır | Python'daki karşılığı |
+Her komutu hangi Python satırı istedi ve komut ne yapıyor:
+
+| Python satırı | Terminaldeki komut | Komut ne yapar? | Ne zaman gönderildi? |
+|---|---|---|---|
+| Hiçbiri. SQLModel kendiliğinden gönderir. | `BEGIN (implicit)` | Veritabanında yeni bir iş başlatır. Sonraki komutlar bu işin parçasıdır. | `session.commit()` çalışınca, `INSERT` komutundan hemen önce |
+| `session.add(book)` | `INSERT INTO book (title, author, available, tags, rating, internal_note) VALUES (%(title)s::VARCHAR, %(author)s::JSONB, %(available)s, %(tags)s::JSONB, %(rating)s, %(internal_note)s::VARCHAR) RETURNING book.id` | `book` tablosuna yeni kitabı ekler. Komutta `id` sütunu yok, çünkü kimliği veritabanı verir. `RETURNING book.id`, verilen kimliği sunucuya geri gönderir. | `session.commit()` çalışınca |
+| `session.commit()` | `COMMIT` | İşi onaylar. Yeni kitap artık kalıcı olarak veritabanında. | Hemen |
+| Hiçbiri. SQLModel kendiliğinden gönderir. | `BEGIN (implicit)` | Yeni bir iş başlatır. | `session.refresh(book)` çalışınca, `SELECT` komutundan hemen önce |
+| `session.refresh(book)` | `SELECT book.id, book.title, book.author, book.available, book.tags, book.rating, book.internal_note FROM book WHERE book.id = %(pk_1)s::INTEGER` | 74 numaralı kitabı veritabanından okur. Okunan değerler Python'daki `book` nesnesine yazılır. | Hemen |
+| `with` bloğunun sonu | `ROLLBACK` | Açık işi kapatır. Bu işte yalnızca okuma yapıldı, geri alınacak bir değişiklik yok. Veritabanında hiçbir şey değişmez. | Fonksiyon biterken |
+
+İki şeye dikkat et:
+
+- **`session.add` komutu hemen göndermez.** `INSERT` bekler ve `commit` ile birlikte gider.
+- **Değerler komutun içinde değil.** Komuttaki `%(title)s` gibi yerler boş bırakılır. Değerler bir alt satırda ayrı gönderilir.
+
+### 6.4 Soru: `PATCH` ve `DELETE` hangi komutları gönderdi?
+
+İstemcinin diğer iki isteği için tabloları sen dolduracaksın. Her komutun yanına, onu hangi Python satırının istediğini yaz.
+
+**1. `PATCH /books/57`** isteği, `server.py` dosyasındaki şu fonksiyona gelir:
+
+```python
+# Kitabın bir kısmını değiştirme: yalnızca gönderilen alanlar değişir; kitap yoksa 404.
+@app.patch("/books/{book_id}", response_model=BookPublic)
+def update_book(book_data: BookUpdate, book_id: int = Path(gt=0)):
+    with Session(engine) as session:
+        book = session.get(Book, book_id)
+
+        if book is None:
+            raise HTTPException(status_code=404, detail="Book not found")
+
+        changes = book_data.model_dump(exclude_unset=True)
+        book.sqlmodel_update(changes)
+        session.commit()
+        session.refresh(book)
+        return book
+```
+
+| Python satırı | Terminaldeki komut |
 |---|---|
-| `BEGIN (implicit)` | Oturum veritabanıyla bir iş başlattı. |
-| `INSERT INTO book (...) VALUES (...) RETURNING book.id` | `session.add(book)` ve `session.commit()`: Kaydı ekle ve veritabanının verdiği kimliği geri gönder. |
-| `{'title': 'Veritabanı Defteri', ...}` | Komuttaki `%(title)s` gibi yerlerin değerleri. Değerler komutun içine yazılmıyor, ayrı gönderiliyor. |
-| `COMMIT` | `session.commit()` |
-| `SELECT ... FROM book WHERE book.id = ...` | `session.refresh(book)`: Kaydı yeniden oku. |
-| `ROLLBACK` | Oturum kapandı. Okumadan sonra kaydedilecek bir değişiklik yoktu; açık iş geri alınarak kapatıldı. Veritabanında bir şey değişmedi. |
+| ? | `BEGIN (implicit)` |
+| ? | `SELECT book.id AS book_id, book.title AS book_title, book.author AS book_author, book.available AS book_available, book.tags AS book_tags, book.rating AS book_rating, book.internal_note AS book_internal_note FROM book WHERE book.id = %(pk_1)s::INTEGER` |
+| ? | `UPDATE book SET rating=%(rating)s WHERE book.id = %(book_id)s::INTEGER` |
+| ? | `COMMIT` |
+| ? | `BEGIN (implicit)` |
+| ? | `SELECT book.id, book.title, book.author, book.available, book.tags, book.rating, book.internal_note FROM book WHERE book.id = %(pk_1)s::INTEGER` |
+| ? | `ROLLBACK` |
 
-Terminalde `PATCH` ve `DELETE` isteklerinin komutlarını kendin bul ve şu tabloyu tamamla:
+İpucu: `UPDATE` komutunda yalnızca bir sütun değişiyor. Hangisi, neden?
 
-| İstemcideki satır | HTTP isteği | Değişikliği yapan SQL komutu |
-|---|---|---|
-| `Create` | `POST /books` | `INSERT INTO book ...` |
-| `Patch 57` | `PATCH /books/57` | ? |
-| `Delete 73` | `DELETE /books/73` | ? |
+**2. `DELETE /books/73`** isteği, `server.py` dosyasındaki şu fonksiyona gelir:
 
-İpucu: `PATCH` isteğinin komutunda yalnızca bir sütun değişiyor. Hangisi, neden?
+```python
+# Kitabı silme: veritabanından siler, 204 döner; kitap yoksa 404.
+@app.delete("/books/{book_id}", status_code=204)
+def delete_book(book_id: int = Path(gt=0)):
+    with Session(engine) as session:
+        book = session.get(Book, book_id)
+
+        if book is None:
+            raise HTTPException(status_code=404, detail="Book not found")
+
+        session.delete(book)
+        session.commit()
+```
+
+| Python satırı | Terminaldeki komut |
+|---|---|
+| ? | `BEGIN (implicit)` |
+| ? | `SELECT book.id AS book_id, book.title AS book_title, book.author AS book_author, book.available AS book_available, book.tags AS book_tags, book.rating AS book_rating, book.internal_note AS book_internal_note FROM book WHERE book.id = %(pk_1)s::INTEGER` |
+| ? | `DELETE FROM book WHERE book.id = %(id)s::INTEGER` |
+| ? | `COMMIT` |
+
+İpucu: Bu istekte sonda bir `ROLLBACK` yok. Neden?
 
 Bitirince `echo=True` ayarını kaldır; föyün geri kalanında terminal bu komutlarla dolmasın. Cevaplar 9.1'in sonunda.
 
-> **Ana fikir:** SQLModel, oturumda yaptığımız her işi SQL komutlarına çevirir: ekleme `INSERT`, okuma `SELECT`, değiştirme `UPDATE`, silme `DELETE` olur. HTTP metotlarıyla SQL komutları arasında böyle bir eşleşme vardır, ama bire bir değildir: Tek bir `PATCH` isteği önce bir `SELECT`, sonra bir `UPDATE` gönderir.
+> **Ana fikir:** SQLModel, oturumdaki her işi SQL'e çevirir. `session.get` ve `session.refresh` birer `SELECT` gönderir. `session.add`, `sqlmodel_update` ve `session.delete` hemen bir şey göndermez; değişiklik `commit` ile `INSERT`, `UPDATE` ya da `DELETE` olarak gider. Bu yüzden bir HTTP isteği her zaman tek bir SQL komutu değildir: Tek bir `PATCH` isteği önce bir `SELECT`, sonra bir `UPDATE` gönderir.
 
 ### Bir soru: Sunucuyu ne zaman yeniden başlatmak gerekir?
 
@@ -1689,15 +1810,32 @@ Kodunu yazıp denedikten sonra [ek nottaki cevapla](10_Supplement_Exercise_8_3_A
 6. Veritabanı. `Review` tablosundaki `book_id` sütunu `book` tablosuna bir yabancı anahtarla bağlı ve `ondelete="CASCADE"` kuralı var; kitap silinince veritabanı yorumlarını da siler. Hafta 4'teki sunucuda `delete_book` yalnızca `books` listesinden kitabı çıkarıyordu, yorumlar `reviews` listesinde kalıyordu.
 7. `python reset_db.py` ile: Program tabloları silip yeniden oluşturur ve başlangıçtaki kitapları ve yorumu yazar. Sunucuyu yeniden başlatmak yetmez, çünkü kayıtlar artık sunucunun belleğinde değil, veritabanında; sunucu yeniden başlayınca veritabanındaki kayıtları olduğu gibi okur.
 
-**Deney 6'daki tablonun cevapları:**
+**Deney 6.4'teki tabloların cevapları:**
 
-| İstemcideki satır | HTTP isteği | Değişikliği yapan SQL komutu |
-|---|---|---|
-| `Create` | `POST /books` | `INSERT INTO book ...` |
-| `Patch 57` | `PATCH /books/57` | `UPDATE book SET rating=%(rating)s WHERE book.id = ...` |
-| `Delete 73` | `DELETE /books/73` | `DELETE FROM book WHERE book.id = ...` |
+`PATCH /books/57`:
 
-`UPDATE` komutunda yalnızca `rating` sütunu var, çünkü `exclude_unset=True` ile yalnızca gönderilen alan kitaba yazıldı; SQLModel de yalnızca değişen sütunu güncelledi. İki istekte de değişiklikten önce bir `SELECT` var: `session.get` kitabı kimliğine göre okuyor.
+| Python satırı | Terminaldeki komut |
+|---|---|
+| Hiçbiri. SQLModel kendiliğinden gönderir; `session.get` çalışınca. | `BEGIN (implicit)` |
+| `session.get(Book, book_id)` | `SELECT book.id AS book_id, book.title AS book_title, book.author AS book_author, book.available AS book_available, book.tags AS book_tags, book.rating AS book_rating, book.internal_note AS book_internal_note FROM book WHERE book.id = %(pk_1)s::INTEGER` |
+| `book.sqlmodel_update(changes)`; `session.commit()` çalışınca gönderildi. | `UPDATE book SET rating=%(rating)s WHERE book.id = %(book_id)s::INTEGER` |
+| `session.commit()` | `COMMIT` |
+| Hiçbiri. SQLModel kendiliğinden gönderir; `session.refresh` çalışınca. | `BEGIN (implicit)` |
+| `session.refresh(book)` | `SELECT book.id, book.title, book.author, book.available, book.tags, book.rating, book.internal_note FROM book WHERE book.id = %(pk_1)s::INTEGER` |
+| `with` bloğunun sonu | `ROLLBACK` |
+
+`UPDATE` komutunda yalnızca `rating` sütunu var. `exclude_unset=True` yalnızca gönderilen alanı bıraktı; SQLModel de yalnızca değişen sütunu güncelledi.
+
+`DELETE /books/73`:
+
+| Python satırı | Terminaldeki komut |
+|---|---|
+| Hiçbiri. SQLModel kendiliğinden gönderir; `session.get` çalışınca. | `BEGIN (implicit)` |
+| `session.get(Book, book_id)` | `SELECT book.id AS book_id, book.title AS book_title, book.author AS book_author, book.available AS book_available, book.tags AS book_tags, book.rating AS book_rating, book.internal_note AS book_internal_note FROM book WHERE book.id = %(pk_1)s::INTEGER` |
+| `session.delete(book)`; `session.commit()` çalışınca gönderildi. | `DELETE FROM book WHERE book.id = %(id)s::INTEGER` |
+| `session.commit()` | `COMMIT` |
+
+Sonda `ROLLBACK` yok, çünkü `commit` işi zaten bitirdi. Ondan sonra `refresh` olmadığı için yeni bir iş de başlamadı.
 
 ---
 
