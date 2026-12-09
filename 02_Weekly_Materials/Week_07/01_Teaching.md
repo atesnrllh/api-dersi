@@ -28,7 +28,7 @@ Hafta 6'da kitapları veritabanına taşıdık. API'nin bozulmadığından emin 
 Bu hafta birkaç yeni kelime göreceğiz. Hepsini burada bir kez tanıyalım:
 
 - **Test:** Bir istek gönderen ve yanıtın beklediğimiz gibi olup olmadığını kendisi kontrol eden küçük bir Python fonksiyonu.
-- **pytest:** Testleri bulan, çalıştıran ve sonucu raporlayan araç. Her test için "geçti" ya da "kaldı" der.
+- **pytest:** Testleri bulan, çalıştıran ve sonucu raporlayan araç. Her test için "geçti" (*passed*) ya da "kaldı" (*failed*) der.
 - **`assert`:** Python'un "bu doğru olmalı" demesi. Koşul doğruysa hiçbir şey olmaz. Yanlışsa test orada durur ve **kalır**.
 - **`TestClient`:** FastAPI'nin test istemcisi. `httpx` gibi istek gönderir, ama isteği ağa değil, doğrudan uygulamaya verir.
 - **Hazırlık fonksiyonu (fixture):** Her testten önce ortamı hazırlayan fonksiyon. Bizde işi, veritabanını sıfırlamak.
@@ -52,7 +52,7 @@ Sonra testleri kullanarak hata arayacağız:
 
 **Ne yapıyoruz?** Hafta 6'nın sonundaki üç dosyayla başlıyoruz: `server.py`, `database.py` ve `reset_db.py`. Emin değilsen haftanın başlangıç dosyalarını kullan.
 
-**Dikkat:** Hafta 6'nın Deney 6'sında `database.py` dosyasına `echo=True` eklemiştik. Bu ayar kaldırılmış olmalı. Kalırsa, kalan bir testin çıktısı yüzlerce SQL satırıyla dolar ve asıl hatayı bulmak zorlaşır.
+**Dikkat:** Hafta 6'nın Deney 6'sında `database.py` dosyasına `echo=True` eklemiştik. Bu ayar kaldırılmış olmalı. Ayar dururken bir test kalırsa, çıktısı yüzlerce SQL satırıyla dolar ve asıl hatayı bulmak zorlaşır.
 
 ### 0.2 Kurulum
 
@@ -100,6 +100,9 @@ print("Database reset: 3 books, 1 review")
 **Ne yapıyoruz?** İlk testi yazıyoruz. Test, 42 numaralı kitabı istiyor ve iki şeyi kontrol ediyor: durum kodunu ve kitabın adını.
 
 ```python
+client = TestClient(app)
+
+
 def test_get_book():
     reset_database()
 
@@ -110,6 +113,7 @@ def test_get_book():
 ```
 
 **Akılda kalsın:**
+- `client = TestClient(app)` satırı, `server.py` dosyasındaki `app` uygulamasına istek gönderecek istemciyi oluşturuyor. Testlerdeki `client` bu.
 - Testin üç bölümü var ve aralarında boş satır var:
   1. **Hazırlık:** `reset_database()` veritabanını sıfırlıyor.
   2. **İstek:** `client.get(...)` isteği gönderiyor.
@@ -117,6 +121,7 @@ def test_get_book():
 - `client.get("/books/42")`, Hafta 1'deki `httpx.get(...)` gibi. Yanıtı da aynı biçimde okuyoruz: `status_code` ve `json()`.
 - Adresin başını, yani `http://127.0.0.1:8000` kısmını yazmıyoruz. Çünkü `TestClient` isteği ağa göndermiyor, doğrudan `server.py` dosyasındaki `app` uygulamasına veriyor.
 - Bu yüzden `uvicorn` ile sunucu başlatmaya gerek yok. Test, uygulamayı kendi içinde çalıştırıyor.
+- Telefon benzetmesi: Şimdiye kadar sunucuya telefonla ulaşıyorduk. Arama ağdan geçiyordu ve karşı tarafın telefonu açması gerekiyordu. `TestClient` ise aynı odada yüz yüze konuşmak gibi: Arada ağ yok, sunucuyu ayrıca başlatmaya gerek yok.
 - pytest, testleri kendisi buluyor. Kural basit: Dosyanın adı `test_` ile başlamalı, fonksiyonun adı da `test_` ile başlamalı.
 - Testi `python -m pytest` komutuyla çalıştırıyoruz. Sonuç: `1 passed`.
 
@@ -161,6 +166,20 @@ Sonunda adı düzeltiyoruz ve testin yeniden geçtiğini görüyoruz.
 **Neden?** Şimdiye kadar sunucunun ne yapması gerektiği yalnızca föyde yazılıydı. Testlerle bu bilgi kodun içine yazılıyor. Sunucuyu her değiştirdiğimizde bu davranışların hepsini iki saniyede kontrol edebiliyoruz.
 
 ### 2.1 Sekiz test daha
+
+**Bir örnek:** Olmayan kitabın testi:
+
+```python
+def test_get_missing_book():
+    reset_database()
+
+    response = client.get("/books/43")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Book not found"}
+```
+
+Aynı üç bölüm var. Bu kez beklenen durum kodu `200` değil `404`; ikinci `assert` de hatanın açıklamasını kontrol ediyor.
 
 **Akılda kalsın:**
 - Testler yalnızca başarılı istekleri değil, hatalı istekleri de kontrol ediyor. Hatalı bir isteğin doğru hata koduyla reddedilmesi de sunucunun doğru davranışı:
@@ -207,6 +226,7 @@ def fresh_database():
 **Akılda kalsın:**
 - `@pytest.fixture` bir dekoratör. `@app.get(...)` satırlarımız altındaki fonksiyonu FastAPI'ye tanıtıyordu. Bu satır da altındaki fonksiyonu pytest'e tanıtıyor: "Bu bir hazırlık fonksiyonu."
 - `autouse=True`, "her testten önce kendiliğinden çalıştır" demek. Testlerin onu ayrıca çağırması gerekmiyor.
+- Tahta benzetmesi: Her dersten önce tahtayı silmek gibi. Her test, bir önceki testin tahtada bıraktıklarını görmeden başlıyor.
 - Testlerdeki `reset_database()` satırları silinmiş olarak kalıyor. Sıfırlama artık tek yerde ve hiçbir test onu unutamaz.
 - Testleri yine iki kez çalıştırıyoruz. İki seferde de `9 passed`.
 
@@ -364,7 +384,11 @@ def test_delete_book_deletes_reviews():
 - Tablo modelini değiştirdik, ama `reset_db.py` çalıştırmamız gerekmedi. Hazırlık fonksiyonu her testten önce tabloları modellere göre yeniden kuruyor.
 - Sonunda `ondelete="CASCADE"` ayarını geri koyuyoruz ve testler yine geçiyor.
 
-**Kısaca:** Bir test yalnızca API yanıtına değil, veritabanına da bakabilir. Bir kuralı kaldırıp testin kaldığını görmek, testin o kuralı gerçekten kontrol ettiğini gösterir.
+**Deney 5'in özeti:** Bir test yalnızca API yanıtına değil, veritabanına da bakabilir. Bir kuralı kaldırıp testin kaldığını görmek, testin o kuralı gerçekten kontrol ettiğini gösterir.
+
+**Şimdi ne yapacağız?** Ödevin geri kalanı 7. bölümde: Kendi testlerini yazacaksın.
+
+**Kendine sor:** 5.2'de `CASCADE` kuralını kaldırınca test yine geçseydi, bu bize ne söylerdi?
 
 ---
 
@@ -405,3 +429,5 @@ Kısa cevap şu:
 - **Hata izi yoksa** adım adım ilerleriz: daralt, bak, tahmin et ve dene.
 - **Düzelttikten sonra** bütün testleri yeniden çalıştırırız.
 - **Unutma:** Testler yalnızca kontrol ettikleri davranışları korur.
+
+Hafta 8'de yeni bir araç yok. Yedi haftada kurduğumuz kataloğu baştan sona birlikte düşüneceğiz: Bir istek sunucuda hangi adımlardan geçiyor ve testlerimiz bu adımların hangilerini koruyor?
