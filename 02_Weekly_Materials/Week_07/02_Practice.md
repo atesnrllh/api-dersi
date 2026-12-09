@@ -4,7 +4,7 @@
 
 Şimdiye kadar her deneyde aynı şeyi yaptık: Sunucuyu başlattık, bir istemci çalıştırdık ve çıktıyı föydekiyle gözle karşılaştırdık. Hafta 6'da kitapları veritabanına taşıdıktan sonra API'nin bozulmadığından emin olmak için Hafta 5'in yedi istemcisini tek tek yeniden çalıştırmak gerekirdi.
 
-Bu yolun iki zayıf yanı var: Yavaş, ve uzun bir çıktıda bir sayının değiştiğini gözden kaçırmak kolay. Bu hafta bu kontrolü koda yazacağız. Bir **test**, bir istek gönderen ve yanıtın beklediğimiz gibi olup olmadığını kendisi kontrol eden küçük bir fonksiyondur. Testleri **pytest** adlı araç çalıştırır ve hangilerinin geçip hangilerinin kaldığını söyler.
+Bu yolun iki zayıf yanı var: Yavaş, ve uzun bir çıktıda bir sayının değiştiğini gözden kaçırmak kolay. Bu hafta bu kontrolü koda yazacağız. Bir **test**, bir istek gönderen ve yanıtın beklediğimiz gibi olup olmadığını kendisi kontrol eden küçük bir fonksiyondur. Beklediğimiz sonuç gelirse test **geçer** (*passed*), gelmezse **kalır** (*failed*). Testleri **pytest** adlı araç çalıştırır ve hangilerinin geçip hangilerinin kaldığını söyler.
 
 Haftanın sonunda şu soruya cevap verebileceksin: **Kodda yaptığım bir değişikliğin bir şeyi bozup bozmadığını nasıl anlarım; bozduysa hatanın yerini nasıl bulurum?**
 
@@ -28,7 +28,7 @@ Hafta 6'nın sonundaki dosyalarla başla:
 
 Kendi dosyalarından emin değilsen bu haftanın başlangıç dosyalarını kullan: [server.py](Starting_Code/server.py), [database.py](Starting_Code/database.py), [reset_db.py](Starting_Code/reset_db.py). Föydeki çıktılar bu dosyalarla alındı.
 
-Hafta 6'nın Deney 6'sında `database.py` dosyasına eklediğin `echo=True` ayarını kaldırdığından emin ol. Ayar kalırsa kalan bir testin çıktısı yüzlerce SQL satırıyla dolar.
+Hafta 6'nın Deney 6'sında `database.py` dosyasına eklediğin `echo=True` ayarını kaldırdığından emin ol. Bu ayar dururken bir test kalırsa, çıktısı yüzlerce SQL satırıyla dolar.
 
 Bu hafta `client.py` dosyasını kullanmayacağız; istekleri testler gönderecek. Yeni dosyamız `test_server.py` olacak.
 
@@ -56,6 +56,8 @@ Hafta 6'da her deneyden önce `python reset_db.py` ile veritabanını başlangı
 |---|---|
 | `from sqlalchemy import Column` | `from sqlalchemy import Column, text` |
 | `from sqlmodel import Field, SQLModel, create_engine` | `from sqlmodel import Field, Session, SQLModel, create_engine` |
+
+Eklenen iki ad, `text` ve `Session`, Hafta 6'da `reset_db.py` dosyasının başındaydı. Sıfırlama kodu `database.py` dosyasına taşınınca onlar da taşınıyor.
 
 `database.py` dosyasının sonuna şu fonksiyonu ekle. İçeriği, `reset_db.py` dosyasındaki kodun bir fonksiyonun içine taşınmış hâlidir:
 
@@ -188,6 +190,8 @@ test_server.py .                                                         [100%]
 | `test_server.py .` | Dosyadaki her test için bir işaret: `.` geçen bir test demektir. |
 | `1 passed in 1.43s` | Sonuç: Bir test geçti. Süre her çalıştırmada biraz farklı olur. |
 
+> **Klasörde `.pytest_cache` belirdi:** pytest'in kendi kayıtları için oluşturduğu bir klasör. Dokunmana gerek yok; silersen bir sonraki çalıştırmada yeniden oluşur.
+
 > **Sende `1 passed, 1 warning` yazıyorsa:** Sonucun üstünde `warnings summary` başlıklı bir bölüm ve içinde `DeprecationWarning: The opentelemetry._logs module is deprecated` satırı görünür. Uyarı bizim kodumuzdan değil, FastAPI'nin kullandığı `opentelemetry-api` paketinin yeni sürümünden geliyor. Zararsız; testler yine çalışır. Föydeki çıktılarda bu uyarı yok.
 
 ### 1.3 Testi bilerek boz
@@ -232,7 +236,7 @@ FAILED test_server.py::test_get_book - AssertionError: assert 'API Yolculuğu'..
 | `FAILURES` ve altındaki `test_get_book` | Kalan her testin ayrıntısı. pytest testin kodunu gösterir. |
 | `>` ile başlayan satır | Testin kaldığı satır: Bu `assert` doğru değildi. |
 | `E   AssertionError: assert 'API Yolculuğu' == 'API Yolculugu'` | `E` ile başlayan satırlar hatayı anlatır. pytest, karşılaştırmanın iki yanındaki gerçek değerleri yazar: Solda yanıttan gelen ad, sağda bizim beklediğimiz ad. |
-| `- API Yolculugu` ve `+ API Yolculuğu` | İki değerin farkı: `-` satırı karşılaştırmanın sağındaki, yani beklediğimiz değer; `+` satırı solundaki, yani gerçekte gelen değer. `^` işareti farklı olan harfi gösterir. |
+| `- API Yolculugu` ve `+ API Yolculuğu` | İki değerin farkı: `-` satırı karşılaştırmanın sağındaki, yani beklediğimiz değer; `+` satırı solundaki, yani gerçekte gelen değer. `?` ile başlayan satırlar yalnızca `^` işaretini taşır; `^` farklı olan harfi gösterir. |
 | `test_server.py:16: AssertionError` | Hatanın dosyası ve satır numarası: `test_server.py` dosyasının 16. satırı |
 | `FAILED test_server.py::test_get_book - ...` | Kalan testlerin kısa listesi. Çok sayıda test olduğunda önce buraya bakılır. |
 | `1 failed` | Sonuç: Bir test kaldı. |
@@ -499,7 +503,7 @@ Bir arkadaşın `update_book` fonksiyonunu okuyor ve `exclude_unset=True` yazım
 |---|---|
 | `changes = book_data.model_dump(exclude_unset=True)` | `changes = book_data.model_dump()` |
 
-Sunucuyu başlatıp elle denemek yerine testleri çalıştır. Bu kez `--tb=short` seçeneğiyle: Hata izi kısaltılmış olarak gösterilir.
+Sunucuyu başlatıp elle denemek yerine testleri çalıştır. Bu kez `--tb=short` seçeneğiyle. **Hata izini (traceback)** Hafta 1'den tanıyoruz: Python'un, programın hangi noktada hatayla durduğunu gösteren satırları. `tb` bu kelimenin kısaltması; `--tb=short`, hata izini kısaltılmış olarak gösterir.
 
 ```bash
 python -m pytest --tb=short
@@ -515,7 +519,7 @@ Yedinci test kaldı: `test_patch_rating`. Değişiklik yalnızca `PATCH` işlemi
 
 ### 3.2 Uzun hata çıktısını okumak
 
-Çıktının geri kalanı uzun: Kısaltılmış hâliyle bile yüz elli satıra yakın. Satırların çoğu FastAPI, SQLAlchemy ve psycopg gibi kütüphanelerin kendi dosyalarından geliyor. Böyle bir **hata izinde (traceback)** üç yere bak. Aşağıda yalnızca bu yerler alındı; aradaki satırlar `...` ile kısaltıldı:
+Çıktının geri kalanı uzun: Kısaltılmış hâliyle bile yüz elli satıra yakın. Satırların çoğu FastAPI, SQLAlchemy ve psycopg gibi kütüphanelerin kendi dosyalarından geliyor. Böyle bir hata izinde üç yere bak. Aşağıda yalnızca bu yerler alındı; aradaki satırlar `...` ile kısaltıldı:
 
 ```text
 ______________________________ test_patch_rating _______________________________
@@ -608,7 +612,7 @@ FAILED test_server.py::test_search_books - assert [] == [42, 73]
 ========================= 1 failed, 8 passed in 1.92s ==========================
 ```
 
-Bu kez hata izinde `server.py` yok; kalan şey testin kendi `assert` satırı. Arama boş liste döndürdü: `[]`. `Right contains 2 more items`, sağdaki listede, yani beklediğimizde iki öğe fazla olduğunu söylüyor. Sunucu bir hata vermedi, `200` ile yanıt verdi; ama yanıt yanlış.
+Bu kez hata izinde `server.py` yok; kalan şey testin kendi `assert` satırı. Arama boş liste döndürdü: `[]`. `Right contains 2 more items`, sağdaki listede, yani beklediğimizde iki öğe fazla olduğunu söylüyor. `Use -v to get more diff` satırı, `-v` seçeneğiyle farkın daha ayrıntılı gösterileceğini söylüyor; buradaki listeler kısa olduğu için gerek yok. Sunucu bir hata vermedi, `200` ile yanıt verdi; ama yanıt yanlış.
 
 Hatanın yerini bulmak, yani **hata ayıklamak (debugging)** için adım adım ilerleyelim.
 
@@ -639,7 +643,7 @@ test_server.py::test_search_books FAILED                                 [100%]
     print("Response:", response.status_code, response.json())
 ```
 
-Aynı komutu `-v` olmadan çalıştır: `python -m pytest -k search`. Kalan bir testin `print` çıktısını pytest ayrı bir bölümde gösterir:
+Aynı komutu, çıktı kısa kalsın diye `-v` olmadan çalıştır: `python -m pytest -k search`. Kalan bir testin `print` çıktısını pytest ayrı bir bölümde gösterir:
 
 ```text
 ----------------------------- Captured stdout call -----------------------------
@@ -741,9 +745,9 @@ test_server.py::test_delete_book_deletes_reviews PASSED                  [100%]
 ============================== 10 passed in 1.88s ==============================
 ```
 
-### 5.2 Kuralı kaldırınca
+### 5.2 `CASCADE` kuralını kaldırınca
 
-Test gerçekten veritabanındaki kuralı mı kontrol ediyor? `database.py` dosyasında `Review` modelindeki kuralı geçici olarak kaldır:
+Test gerçekten veritabanındaki kuralı mı kontrol ediyor? `database.py` dosyasında, `Review` modelindeki `ondelete="CASCADE"` ayarını geçici olarak kaldır. Yabancı anahtar (`foreign_key`) yerinde kalıyor:
 
 | Eski satır | Yeni satır |
 |---|---|
@@ -762,11 +766,11 @@ E   sqlalchemy.exc.IntegrityError: (psycopg.errors.ForeignKeyViolation) update o
 E   DETAIL:  Key (id)=(42) is still referenced from table "review".
 ```
 
-Kural olmadan veritabanı, yorumu olan kitabın silinmesini reddetti: `Key (id)=(42) is still referenced from table "review"`, 42 numaralı kitaba hâlâ bir yorumun bağlı olduğunu söylüyor. Bu, Hafta 4'teki [ek notta](../Week_04/04_Supplement_Deleted_Book_Reviews.md) tartıştığımız 3. seçenek: "Yorumu olan kitap silinemez." Yabancı anahtarın varsayılan davranışı bu; `ondelete="CASCADE"` onu "yorumları da sil" olarak değiştiriyordu.
+`CASCADE` kuralı olmadan veritabanı, yorumu olan kitabın silinmesini reddetti: `Key (id)=(42) is still referenced from table "review"`, 42 numaralı kitaba hâlâ bir yorumun bağlı olduğunu söylüyor. Bu, Hafta 4'teki [ek notta](../Week_04/04_Supplement_Deleted_Book_Reviews.md) tartıştığımız 3. seçenek: "Yorumu olan kitap silinemez." Yabancı anahtarın varsayılan davranışı bu; `ondelete="CASCADE"` onu "yorumları da sil" olarak değiştiriyordu.
 
 Hafta 6'nın 8.3 alıştırmasında tablo modelini değiştirdikten sonra `reset_db.py` çalıştırmak gerekmişti. Burada gerekmedi: Hazırlık fonksiyonu her testten önce `reset_database()` ile tabloları modellere göre yeniden oluşturuyor.
 
-Kuralı geri koy ve testlerin yeniden geçtiğini gör.
+`ondelete="CASCADE"` ayarını geri koy ve testlerin yeniden geçtiğini gör.
 
 > **Ana fikir:** Bir test yalnızca API yanıtına değil, veritabanına da bakabilir. Böylece API'nin göstermediği sonuçlar, örneğin silinen kitabın yorumları, de kontrol edilir. Bir kuralı kaldırıp testin kaldığını görmek, testin o kuralı gerçekten kontrol ettiğini gösterir.
 
@@ -945,7 +949,7 @@ Testler her testten önce veritabanını başlangıç hâline getirir; veritaban
 
 ### 7.2 Kendin yaz: yorum ve arama testleri
 
-Yorum işlemlerinin yalnızca bir durumu test ediliyor: ikinci yorumun `409` alması. Hafta 6'nın [arama ek notunda](../Week_06/07_Supplement_Search_Differences.md) gördüğümüz davranışın da bir testi yok.
+Yorum işlemlerinin yalnızca bir durumu test ediliyor: ikinci yorumun `409` alması. Hafta 6'nın [arama ek notunda](../Week_06/07_Supplement_Search_Differences.md) gördüğümüz davranışın da bir testi yok: PostgreSQL'deki arama, `ilk` yazınca "Veriyle İlk Adımlar" kitabını buluyor; Hafta 5'teki Python araması bulamıyordu.
 
 **İstenenler:** `test_server.py` dosyasına dört test ekle:
 
@@ -954,7 +958,7 @@ Yorum işlemlerinin yalnızca bir durumu test ediliyor: ikinci yorumun `409` alm
 3. `test_review_for_missing_book`: 43 numaralı kitaba yorum `404` alır.
 4. `test_search_turkish_letters`: `ilk` araması yalnızca 57 numaralı kitabı bulur.
 
-**İpucu:** Bir listenin öğe sayısını `len(...)` verir. Arama testinde `test_search_books` testindeki kimlik listesini kullanabilirsin.
+**İpucu:** Yorumların metnini ve puanını sen seç. Bir listenin öğe sayısını `len(...)` verir. Arama testinde `test_search_books` testindeki kimlik listesini kullanabilirsin.
 
 **Kontrol et:** Testleri çalıştır. Sonuç `14 passed` olmalı.
 
@@ -994,7 +998,7 @@ Kodunu yazıp denedikten sonra [ek nottaki cevapla](08_Supplement_Exercise_7_3_A
 4. Her testten önce kendiliğinden çalışır ve veritabanını sıfırlar. Böylece her test aynı başlangıç hâliyle başlar, testler birbirini ve önceki çalıştırmaları etkilemez; sıfırlama satırını da her teste ayrı ayrı yazmak gerekmez.
 5. Önce en alttaki `E` satırlarına bakarız: Hatanın türü ve açıklaması orada. Sonra kütüphanelerin satırlarını atlayıp kendi dosyalarımızın adının geçtiği satırları ararız: `test_server.py:84` ve `server.py:133: in update_book` gibi. Bunlar hatanın kodumuzun neresinde çıktığını söyler.
 6. Kodda bir hata çıkmadı; sunucu `200` ile yanıt verdi, ama yanıt yanlıştı. Yalnızca testteki `assert` kaldı. Yerini bulmak için önce `-k search` ile daralttık, sonra `print` ile yanıtın tamamına baktık, sonra "arama harf büyüklüğüne bakıyor" tahminini `"API"` ile denedik ve sonunda `contains` yazımını bulduk.
-7. Göstermez. Testler yalnızca kontrol ettikleri davranışları korur. 7.3'te `replace_book` fonksiyonu bozukken on testin hepsi geçti, çünkü hiçbiri `PUT` isteği göndermiyordu. Hatayı ancak `PUT` için bir test yazınca gördük.
+7. Göstermez. Testler yalnızca kontrol ettikleri davranışları korur. 7.3'te `replace_book` fonksiyonu bozukken bütün testler geçti, çünkü hiçbiri `PUT` isteği göndermiyordu. Hatayı ancak `PUT` için bir test yazınca gördük.
 
 ---
 

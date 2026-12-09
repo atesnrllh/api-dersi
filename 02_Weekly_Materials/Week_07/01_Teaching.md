@@ -352,9 +352,9 @@ def test_delete_book_deletes_reviews():
 - Beklenen sonuç boş liste: Kitap silinince yorumları da silinmiş olmalı.
 - Testleri çalıştırınca `10 passed`.
 
-### 5.2 Kuralı kaldırınca
+### 5.2 `CASCADE` kuralını kaldırınca
 
-**Ne yapıyoruz?** `database.py` dosyasında `Review` modelinden `ondelete="CASCADE"` kuralını geçici olarak kaldırıyoruz.
+**Ne yapıyoruz?** `database.py` dosyasında `Review` modelinden `ondelete="CASCADE"` kuralını geçici olarak kaldırıyoruz. Yabancı anahtar (`foreign_key`) yerinde kalıyor.
 
 **Neden?** Testin gerçekten bu kuralı kontrol ettiğinden emin olmak için. Kural yokken de geçen bir test hiçbir şeyi kontrol etmiyor demektir.
 
@@ -362,7 +362,7 @@ def test_delete_book_deletes_reviews():
 - Test kaldı. Veritabanı, yorumu olan kitabın silinmesini reddetti: `Key (id)=(42) is still referenced`. 42 numaralı kitaba hâlâ bir yorum bağlı.
 - Yabancı anahtarın varsayılan davranışı bu: "Yorumu olan kitap silinemez." Hafta 4'teki ek notta tartıştığımız seçeneklerden biri. `ondelete="CASCADE"` bunu "yorumları da sil" olarak değiştiriyordu.
 - Tablo modelini değiştirdik, ama `reset_db.py` çalıştırmamız gerekmedi. Hazırlık fonksiyonu her testten önce tabloları modellere göre yeniden kuruyor.
-- Sonunda kuralı geri koyuyoruz ve testler yine geçiyor.
+- Sonunda `ondelete="CASCADE"` ayarını geri koyuyoruz ve testler yine geçiyor.
 
 **Kısaca:** Bir test yalnızca API yanıtına değil, veritabanına da bakabilir. Bir kuralı kaldırıp testin kaldığını görmek, testin o kuralı gerçekten kontrol ettiğini gösterir.
 

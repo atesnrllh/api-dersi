@@ -12,7 +12,7 @@ Bu not, föydeki 7.3 alıştırmasının bir cevabını veriyor. Kendi kodunu ya
 ============================== 10 passed in 1.84s ==============================
 ```
 
-Hiçbir test kalmadı. Ama `PUT /books/73` isteği artık `500` alıyor; Hafta 6'daki ek notta `PATCH` için gördüğümüz hatanın aynısı. Testlerin hiçbiri `PUT` isteği göndermediği için hatayı yakalayan da yok.
+Hiçbir test kalmadı. 7.2'deki dört testi de eklediysen sende `14 passed` yazar. Ama `PUT /books/73` isteği artık `500` alıyor; Hafta 6'daki ek notta `PATCH` için gördüğümüz hatanın aynısı. Testlerin hiçbiri `PUT` isteği göndermediği için hatayı yakalayan da yok.
 
 ---
 
@@ -46,7 +46,7 @@ E       PUT /books/{book_id}
 
 Hata, yanıtı hazırlarken çıktı (`loc` alanının ilk öğesi `response`; Hafta 5, Deney 3). FastAPI, hatanın hangi fonksiyonda ve hangi işlemde çıktığını da yazıyor: `server.py` dosyasının 108. satırı, `replace_book`, `PUT /books/{book_id}`.
 
-Satırı geri koyunca:
+Satırı geri koyunca bütün testler geçti. 7.2'yi yaptıysan sende `15 passed` yazar:
 
 ```text
 ============================== 11 passed in 1.89s ==============================
