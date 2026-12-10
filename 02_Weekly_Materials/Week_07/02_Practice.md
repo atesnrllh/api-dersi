@@ -503,6 +503,17 @@ Bir arkadaşın `update_book` fonksiyonunu okuyor ve `exclude_unset=True` yazım
 |---|---|
 | `changes = book_data.model_dump(exclude_unset=True)` | `changes = book_data.model_dump()` |
 
+Testleri çalıştırmadan önce bu değişikliğin ne anlama geldiğine bakalım. `update_book` fonksiyonunda istek gövdesi önce `BookUpdate` modeline dönüşür (`book_data`). `BookUpdate` modelinde bütün alanlar isteğe bağlıdır: İstemci bir alanı göndermezse o alan varsayılan değeri olan `None` ile doldurulur. `model_dump()` bu modelden bir sözlük üretir. `exclude_unset=True` ise "yalnızca istemcinin gövdede gönderdiği alanları sözlüğe koy" demektir.
+
+Deney 2'deki `test_patch_rating` testinin isteği yalnızca puanı gönderiyor: `{"rating": 3}`. Aynı `book_data` iki yazımla şu sözlükleri üretir:
+
+| Satır | `changes` sözlüğü | Kitaba ne olur? |
+|---|---|---|
+| `book_data.model_dump(exclude_unset=True)` | `{'rating': 3.0}` | Yalnızca puan değişir; diğer bilgiler olduğu gibi kalır. |
+| `book_data.model_dump()` | `{'title': None, 'author': None, 'available': None, 'tags': None, 'rating': 3.0}` | Gönderilmeyen dört alan `None` olarak gelir; kitabın adı, yazarı, durumu ve etiketleri silinmek istenir. |
+
+Arkadaşının "Nasılsa yalnızca gönderilen alanlar gelir" düşüncesi bu yüzden yanlış: Model, gönderilmeyen alanları da `None` ile doldurur; onları ayıklayan `exclude_unset=True` yazımıdır. Bu sözlük kitaba yazılınca ne olacağını testler gösterecek.
+
 Sunucuyu başlatıp elle denemek yerine testleri çalıştır. Bu kez `--tb=short` seçeneğiyle. **Hata izini (traceback)** Hafta 1'den tanıyoruz: Python'un, programın hangi noktada hatayla durduğunu gösteren satırları. `tb` bu kelimenin kısaltması; `--tb=short`, hata izini kısaltılmış olarak gösterir.
 
 ```bash
@@ -546,16 +557,7 @@ FAILED test_server.py::test_patch_rating - sqlalchemy.exc.IntegrityError: (ps...
 | 2. Kendi dosyalarımızın satırları | `test_server.py:84: in test_patch_rating` ve `server.py:133: in update_book` | **Nerede oldu?** Testin 84. satırındaki istek, `server.py` dosyasının 133. satırında, `update_book` fonksiyonundaki `session.commit()` satırında hataya yol açtı. Kütüphanelerin satırlarını atlayıp yalnızca bizim dosyalarımızın adını arıyoruz. |
 | 3. `[SQL: ...]` ve `[parameters: ...]` satırları | `UPDATE book SET title=..., author=..., available=..., tags=..., rating=...` | **Neden oldu?** `PATCH` yalnızca puanı göndermişti, ama `UPDATE` komutu beş sütunun hepsini yazmaya çalışıyor; dördünün değeri `None`. |
 
-Beş sütunun neden yazıldığını, silinen `exclude_unset=True` açıklıyor. `update_book` fonksiyonunda istek gövdesi önce `BookUpdate` modeline dönüşür (`book_data`). `BookUpdate` modelinde bütün alanlar isteğe bağlıdır: İstemci bir alanı göndermezse o alan varsayılan değeri olan `None` ile doldurulur. `model_dump()` bu modelden bir sözlük üretir. `exclude_unset=True` ise "yalnızca istemcinin gövdede gönderdiği alanları sözlüğe koy" demektir.
-
-Testteki istek yalnızca puanı gönderiyor: `{"rating": 3}`. Aynı `book_data` iki yazımla şu sözlükleri üretir:
-
-| Satır | `changes` sözlüğü | Kitaba ne olur? |
-|---|---|---|
-| `book_data.model_dump(exclude_unset=True)` | `{'rating': 3.0}` | Yalnızca puan değişir; diğer bilgiler olduğu gibi kalır. |
-| `book_data.model_dump()` | `{'title': None, 'author': None, 'available': None, 'tags': None, 'rating': 3.0}` | Gönderilmeyen dört alan `None` olarak gelir; kitabın adı, yazarı, durumu ve etiketleri silinmek istenir. |
-
-Arkadaşının "Nasılsa yalnızca gönderilen alanlar gelir" düşüncesi bu yüzden yanlış: Model, gönderilmeyen alanları da `None` ile doldurur; onları ayıklayan `exclude_unset=True` yazımıdır. Sonraki satırdaki `sqlmodel_update(changes)`, sözlükteki her alanı kitaba yazar. Sözlükte beş alan olunca `UPDATE` komutu da beş sütun yazar ve veritabanı adı boş bir kitabı kabul etmez. Hafta 6'nın Deney 6.4 bölümündeki tabloda aynı isteğin `UPDATE` komutunda yalnızca `rating` vardı: `UPDATE book SET rating=%(rating)s WHERE ...`.
+`[parameters: ...]` satırındaki dört `None`, 3.1'deki tablonun ikinci satırındaki sözlükten geliyor. `update_book` fonksiyonunda sonraki satır olan `sqlmodel_update(changes)`, sözlükteki her alanı kitaba yazar. Sözlükte beş alan olunca `UPDATE` komutu da beş sütun yazar ve veritabanı adı boş bir kitabı kabul etmez. Hafta 6'nın Deney 6.4 bölümündeki tabloda aynı isteğin `UPDATE` komutunda yalnızca `rating` vardı: `UPDATE book SET rating=%(rating)s WHERE ...`.
 
 Hata neden `sqlmodel_update` satırında değil de `session.commit()` satırında çıktı? Hafta 6'nın Deney 6'sında gördüğümüz gibi `sqlmodel_update` yalnızca Python'daki kitabı değiştirir; `UPDATE` komutu `session.commit()` çalışınca gönderilir. Veritabanı komutu o anda reddetti.
 
