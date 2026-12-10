@@ -674,14 +674,37 @@ def test_search_books():
     assert ids == [42, 73]
 ```
 
-Aynı komutu bu kez `-v` olmadan çalıştır: `python -m pytest -k search`. `-v` (ayrıntılı) her testi ayrı satırda gösterir ve `assert` farkını daha uzun yazar; burada yalnızca `print` çıktısına bakacağımız için çıktı kısa kalsın diye onu kullanmıyoruz. Kalan bir testin `print` çıktısını pytest ayrı bir bölümde gösterir:
+Testi çalıştır. Bu kez `-v` olmadan: `-v` her testi ayrı satırda gösterir ve `assert` farkını daha uzun yazar; burada yalnızca `print` satırının yazdığına bakacağız.
 
-```text
------------------------------ Captured stdout call -----------------------------
-Response: 200 []
+```bash
+python -m pytest -k search
 ```
 
-*Captured stdout*, "yakalanan çıktı" demek: pytest, testin ekrana yazdıklarını saklar ve yalnızca test kalırsa gösterir. Yanıt `200` ve gerçekten boş bir liste. Demek ki arama hiçbir kitabın adında `api` bulamadı.
+Çıktı 4.1'deki hatanın aynısı; tek fark, en alttaki özetin hemen üstünde yeni bir bölüm olması. Çıktının sonu:
+
+```text
+>       assert ids == [42, 73]
+E       assert [] == [42, 73]
+E         
+E         Right contains 2 more items, first extra item: 42
+E         Use -v to get more diff
+
+test_server.py:61: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Response: 200 []
+=========================== short test summary info ============================
+FAILED test_server.py::test_search_books - assert [] == [42, 73]
+======================= 1 failed, 8 deselected in 0.60s ========================
+```
+
+`print` satırının yazdığı `Response: 200 []`, `Captured stdout call` başlığının altında. *Captured stdout* "yakalanan çıktı" demek: pytest, testin ekrana yazdıklarını saklar ve **yalnızca test kalırsa** gösterir. Yanıt `200` ve gerçekten boş bir liste. Demek ki arama hiçbir kitabın adında `api` bulamadı.
+
+Bu bölümü göremiyorsan iki şeye bak:
+
+| Ne görüyorsun? | Nedeni | Ne yap? |
+|---|---|---|
+| `1 passed` ve `Response:` satırı yok | Test geçti; pytest geçen testin `print` çıktısını göstermez. 4.1'deki `contains` değişikliği `server.py` dosyasında değil. | 4.1'deki satırı `contains` yap ve tekrar çalıştır. |
+| `Captured stdout setup`, `Captured log` bölümleri ve yüzlerce `INFO sqlalchemy.engine` satırı | `database.py` dosyasında Hafta 6, Deney 6'daki `echo=True` ayarı duruyor; veritabanına giden her komut çıktıya yazılıyor. | `engine = create_engine(DATABASE_URL)` yaz, yani `echo=True` ayarını kaldır. `Response: 200 []` satırı bu kalabalığın içinde, `Captured stdout call` bölümünün sonundadır. |
 
 ### 4.4 Tahmin et ve dene
 
