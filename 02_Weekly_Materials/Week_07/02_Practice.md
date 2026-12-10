@@ -555,11 +555,9 @@ FAILED test_server.py::test_patch_rating - sqlalchemy.exc.IntegrityError: (ps...
 |---|---|---|
 | 1. En alttaki `E` satırları | `NotNullViolation: null value in column "title" ...` | **Ne oldu?** Veritabanı, adı boş (`null`) olan bir kaydı reddetti. `Failing row` satırı yazılmak istenen kaydı gösteriyor: Kimlik ve puan dışındaki her sütun `null`. |
 | 2. Kendi dosyalarımızın satırları | `test_server.py:84: in test_patch_rating` ve `server.py:133: in update_book` | **Nerede oldu?** Testin 84. satırındaki istek, `server.py` dosyasının 133. satırında, `update_book` fonksiyonundaki `session.commit()` satırında hataya yol açtı. Kütüphanelerin satırlarını atlayıp yalnızca bizim dosyalarımızın adını arıyoruz. |
-| 3. `[SQL: ...]` ve `[parameters: ...]` satırları | `UPDATE book SET title=..., author=..., available=..., tags=..., rating=...` | **Neden oldu?** `PATCH` yalnızca puanı göndermişti, ama `UPDATE` komutu beş sütunun hepsini yazmaya çalışıyor; dördünün değeri `None`. |
+| 3. `[SQL: ...]` ve `[parameters: ...]` satırları | `UPDATE book SET title=..., author=..., available=..., tags=..., rating=...` | **Neden oldu?** `PATCH` yalnızca puanı göndermişti, ama `UPDATE` komutu beş sütunun hepsini yazmaya çalışıyor; dördünün değeri `None`. Bunlar, 3.1'deki tabloda `exclude_unset=True` olmadan üretilen sözlüğün dört `None` değeri. |
 
-`[parameters: ...]` satırındaki dört `None`, 3.1'deki tablonun ikinci satırındaki sözlükten geliyor. `update_book` fonksiyonunda sonraki satır olan `sqlmodel_update(changes)`, sözlükteki her alanı kitaba yazar. Sözlükte beş alan olunca `UPDATE` komutu da beş sütun yazar ve veritabanı adı boş bir kitabı kabul etmez. Hafta 6'nın Deney 6.4 bölümündeki tabloda aynı isteğin `UPDATE` komutunda yalnızca `rating` vardı: `UPDATE book SET rating=%(rating)s WHERE ...`.
-
-Hata neden `sqlmodel_update` satırında değil de `session.commit()` satırında çıktı? Hafta 6'nın Deney 6'sında gördüğümüz gibi `sqlmodel_update` yalnızca Python'daki kitabı değiştirir; `UPDATE` komutu `session.commit()` çalışınca gönderilir. Veritabanı komutu o anda reddetti.
+Hata neden `sqlmodel_update` satırında değil de `session.commit()` satırında çıktı? `sqlmodel_update(changes)`, sözlükteki beş alanın hepsini kitaba yazar, ama yalnızca Python'daki kitabı değiştirir (Hafta 6, Deney 6). `UPDATE` komutu `session.commit()` çalışınca gönderilir; veritabanı adı boş kitabı o anda reddetti.
 
 Gerçek bir istemci bu hatayı yalnızca `500 Internal Server Error` olarak görürdü; ayrıntılar sunucunun terminalinde kalırdı. `TestClient` ise sunucuda çıkan hatayı teste taşır, bu yüzden hatanın kendisini test çıktısında okuyabiliyoruz. Bu davranışın nasıl değiştirileceğini [ek notta](05_Supplement_Server_Exceptions.md) görebilirsin.
 
