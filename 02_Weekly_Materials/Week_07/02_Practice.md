@@ -198,6 +198,10 @@ test_server.py .                                                         [100%]
 
 Bir test ancak kalabildiği zaman işe yarar. Ne olduğunu görmek için beklenen adı bilerek yanlış yazalım. Son satırdaki `"API Yolculuğu"` yazımını `"API Yolculugu"` yap (ğ yerine g) ve testi tekrar çalıştır:
 
+```bash
+python -m pytest
+```
+
 ```text
 ============================= test session starts ==============================
 platform linux -- Python 3.10.12, pytest-9.2.0, pluggy-1.7.0
@@ -571,6 +575,10 @@ Satırı eski hâline getir:
 
 Testleri yeniden çalıştır:
 
+```bash
+python -m pytest
+```
+
 ```text
 ============================== 9 passed in 1.80s ===============================
 ```
@@ -605,6 +613,10 @@ Deney 3'teki değişiklik bir hataya yol açtı ve hata izi bize yeri gösterdi.
 Yani `contains` hatalı bir yazım değil; ama Hafta 6'da aramanın büyük ve küçük harfi ayırmamasını istedik ve testimiz bunu bekliyor. Bu değişiklik hiçbir hata vermez, yalnızca sonucu değiştirir. Aşağıda testin bunu nasıl yakaladığını ve nedeni bilmeseydik yerini adım adım nasıl bulacağımızı göreceğiz.
 
 Testleri çalıştır:
+
+```bash
+python -m pytest
+```
 
 ```text
 test_server.py ...F.....                                                 [100%]
@@ -710,6 +722,10 @@ Bu bölümü göremiyorsan iki şeye bak:
 
 Kitapların adlarında `api` yok, ama `API` var. Bir tahmin: Arama artık büyük ve küçük harfi ayırıyor olabilir. Tahmini denemek için testteki `"api"` yazımını geçici olarak `"API"` yap ve testi tekrar çalıştır:
 
+```bash
+python -m pytest -k search
+```
+
 ```text
 ======================= 1 passed, 8 deselected in 1.44s ========================
 ```
@@ -723,6 +739,10 @@ Büyük harfle arama çalışıyor; tahmin doğru. Şimdi aramayı yapan koda ba
 3. `print` satırını sil.
 
 Bütün testleri çalıştır:
+
+```bash
+python -m pytest
+```
 
 ```text
 ============================== 9 passed in 1.83s ===============================
@@ -811,6 +831,10 @@ Test iki parçadan oluşuyor: Önce kitabı API üzerinden siliyor, sonra yorum 
 
 Testleri `-v` ile çalıştır:
 
+```bash
+python -m pytest -v
+```
+
 ```text
 collecting ... collected 10 items
 
@@ -836,7 +860,13 @@ Test gerçekten veritabanındaki kuralı mı kontrol ediyor? `database.py` dosya
 |---|---|
 | `book_id: int = Field(foreign_key="book.id", ondelete="CASCADE")` | `book_id: int = Field(foreign_key="book.id")` |
 
-Testleri `--tb=short` ile çalıştır. Uzun çıktının üç yeri:
+Testleri `--tb=short` ile çalıştır:
+
+```bash
+python -m pytest --tb=short
+```
+
+Uzun çıktının üç yeri:
 
 ```text
 test_server.py .........F                                                [100%]
