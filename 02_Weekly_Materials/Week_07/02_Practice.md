@@ -376,7 +376,7 @@ Her test, önceki haftalarda bir istemciyle denediğimiz bir davranışı kontro
 | `test_patch_null_title` | Python'daki `None`, istekte `null` olarak gider. Adı `null` yapmak isteyen `PATCH` isteği `422` ile reddedilir. Hafta 5'ten önce bu istek kitabın adını bozuk bırakıyordu. Testin ikinci isteği kitabı yeniden okuyarak bunun tekrar olmadığını kontrol ediyor. | Hafta 5 |
 | `test_second_review_conflict` | Ece, başlangıç verisinde 42 numaralı kitaba zaten bir yorum yazmış. Testteki yorum onun ikinci yorumu olduğu için `409 Conflict` alır. | Hafta 5 |
 
-Testleri çalıştır. Bu kez `-v` seçeneğiyle: Her testin adı ayrı bir satırda görünür.
+Testleri çalıştır. Bu kez `-v` seçeneğiyle (*verbose*: ayrıntılı): Noktalar yerine her testin adı ve sonucu ayrı bir satırda görünür.
 
 ```bash
 python -m pytest -v
@@ -661,7 +661,7 @@ test_server.py::test_search_books FAILED                                 [100%]
     print("Response:", response.status_code, response.json())
 ```
 
-Aynı komutu, çıktı kısa kalsın diye `-v` olmadan çalıştır: `python -m pytest -k search`. Kalan bir testin `print` çıktısını pytest ayrı bir bölümde gösterir:
+Aynı komutu bu kez `-v` olmadan çalıştır: `python -m pytest -k search`. `-v` (ayrıntılı) her testi ayrı satırda gösterir ve `assert` farkını daha uzun yazar; burada yalnızca `print` çıktısına bakacağımız için çıktı kısa kalsın diye onu kullanmıyoruz. Kalan bir testin `print` çıktısını pytest ayrı bir bölümde gösterir:
 
 ```text
 ----------------------------- Captured stdout call -----------------------------
