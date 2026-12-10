@@ -754,7 +754,23 @@ Hafta 6'nın Deney 5'inde 42 numaralı kitabı sildik ve yorumlarının da silin
 
 ### 5.1 Testi yaz
 
-`test_server.py` dosyasının başındaki import satırlarını şöyle değiştir: SQLModel'den iki ad, `database.py` dosyasından da iki ad daha alıyoruz.
+Bu test, yanıta değil veritabanına bakacak. Bunun için `test_server.py` dosyasına dört yeni adı içeri aktarmamız (*import*) gerekiyor. Dosyanın başındaki import satırlarını değiştir:
+
+| Eski satır | Yeni satır |
+|---|---|
+| *(yok)* | `from sqlmodel import Session, select` |
+| `from database import reset_database` | `from database import Review, engine, reset_database` |
+
+İçeri aktarılan dört yeni ad ve testte ne işe yaradıkları:
+
+| Ad | Nereden içeri aktarılıyor? | Testte ne işe yarar? |
+|---|---|---|
+| `Session` | SQLModel | Veritabanıyla bir oturum açar; Hafta 6'da sunucudaki her fonksiyonda kullandık. |
+| `select` | SQLModel | Okuma komutunu kurar: "42 numaralı kitabın yorumlarını getir." |
+| `Review` | `database.py` | Yorum tablosunun modeli. |
+| `engine` | `database.py` | Sunucunun kullandığı veritabanı bağlantısı. Test de aynı veritabanına bakar. |
+
+Import satırlarının yeni hâli:
 
 ```python
 import pytest
