@@ -595,6 +595,15 @@ Deney 3'teki değişiklik bir hataya yol açtı ve hata izi bize yeri gösterdi.
 |---|---|
 | `statement = select(Book).where(Book.title.icontains(search, autoescape=True))` | `statement = select(Book).where(Book.title.contains(search, autoescape=True))` |
 
+İki yazım da geçerli ve aynı işi yapar: "Adında `search` metni geçen kitapları getir." Tek fark harf büyüklüğü. Baştaki `i`, İngilizcede *ignore case*, yani "harf büyüklüğüne bakma" demek. İkisi veritabanına farklı birer koşul gönderir:
+
+| Yazım | Veritabanına giden koşul (kısaltılmış) | Büyük ve küçük harfi | `search=api` ile gelen kitaplar |
+|---|---|---|---|
+| `icontains` | `title ILIKE '%api%'` | Ayırmaz | 42 (*API Yolculuğu*) ve 73 (*Python ile Web API*) |
+| `contains` | `title LIKE '%api%'` | Ayırır | Hiçbiri: Adlarda `api` değil, `API` var. |
+
+Yani `contains` hatalı bir yazım değil; ama Hafta 6'da aramanın büyük ve küçük harfi ayırmamasını istedik ve testimiz bunu bekliyor. Bu değişiklik hiçbir hata vermez, yalnızca sonucu değiştirir. Aşağıda testin bunu nasıl yakaladığını ve nedeni bilmeseydik yerini adım adım nasıl bulacağımızı göreceğiz.
+
 Testleri çalıştır:
 
 ```text
@@ -669,7 +678,7 @@ Kitapların adlarında `api` yok, ama `API` var. Bir tahmin: Arama artık büyü
 ======================= 1 passed, 8 deselected in 1.44s ========================
 ```
 
-Büyük harfle arama çalışıyor; tahmin doğru. Şimdi aramayı yapan koda bakıyoruz: `get_books` fonksiyonundaki `where` satırı. `contains`, büyük ve küçük harfi ayırır; `icontains` ayırmaz. Hafta 6'da `icontains` yazmıştık; baştaki `i`, İngilizcede *ignore case*, yani "harf büyüklüğüne bakma" demek. Değişiklik tek bir harfti.
+Büyük harfle arama çalışıyor; tahmin doğru. Şimdi aramayı yapan koda bakıyoruz: `get_books` fonksiyonundaki `where` satırı. Orada 4.1'deki tablonun gösterdiği fark var: `contains` büyük ve küçük harfi ayırıyor. Değişiklik tek bir harfti.
 
 Üç şeyi eski hâline getir:
 
