@@ -363,18 +363,18 @@ def test_second_review_conflict():
     assert response.status_code == 409
 ```
 
-Her test, önceki haftalarda bir istemciyle denediğimiz bir davranışı kontrol ediyor:
+Her test, önceki haftalarda bir istemciyle denediğimiz bir davranışı kontrol ediyor. Testlerdeki kimlikler başlangıç verisinden geliyor: `reset_database()`, 42, 57 ve 73 numaralı kitapları ve Ece'nin 42 numaralı kitaba yazdığı yorumu ekliyor.
 
 | Test | Neyi kontrol ediyor? | İlk gördüğümüz yer |
 |---|---|---|
-| `test_get_missing_book` | Olmayan kitap `404` alır. | Hafta 1 |
-| `test_create_book` | Yeni kitap `201` alır, `Location` başlığı kitabın adresini verir ve kitap o adresten okunur. | Hafta 2 |
-| `test_search_books` | `api` araması, adında `API` geçen iki kitabı kimlik sırasıyla bulur. | Hafta 1, Hafta 6 |
-| `test_rating_out_of_range` | Puanı 7 olan kitap `422` alır ve hatanın yeri `['body', 'rating']` olur. `new_book.copy()`, ortak kitabı bozmadan bir kopyasını değiştirir (Hafta 5, Deney 1). | Hafta 5 |
-| `test_negative_book_id` | `/books/-5` adresi `422` alır; hata yol parametresinde. | Hafta 5 |
-| `test_patch_rating` | `PATCH` yalnızca puanı değiştirir, ad olduğu gibi kalır. `3` ile `3.0` Python'da eşit sayılır. | Hafta 4 |
-| `test_patch_null_title` | Ada `null` gönderen `PATCH` reddedilir ve kitabın adı değişmez. Testin ikinci isteği, kitabın gerçekten bozulmadığını kontrol ediyor. | Hafta 5 |
-| `test_second_review_conflict` | Ece'nin 42 numaralı kitaba ikinci yorumu `409` alır. | Hafta 5 |
+| `test_get_missing_book` | 43 numaralı kitap yok. Yanıt `404` olur, açıklaması da `Book not found`. | Hafta 1 |
+| `test_create_book` | Yeni kitap `201` alır. Kimlik sayacı 73'te kaldığı için yeni kitabın kimliği 74 olur. `Location` başlığı da `/books/74` adresini verir. Testin ikinci isteği, kitabın bu adresten gerçekten okunabildiğini kontrol ediyor. | Hafta 2 |
+| `test_search_books` | `params={"search": "api"}`, adresin sonuna `?search=api` ekler. Arama büyük ve küçük harfi ayırmaz, bu yüzden adında `API` geçen iki kitap bulunur. Döngü yalnızca kitapların kimliklerini bir listeye topluyor. Bu listeyi `[42, 73]` ile karşılaştırınca hem hangi kitapların geldiğini hem de sıralarını kontrol etmiş oluyoruz. | Hafta 1, Hafta 6 |
+| `test_rating_out_of_range` | Puan 0 ile 5 arasında olmalı. Puanı 7 olan kitap `422` alır. Hata yanıtındaki `detail` bir listedir: `[0]` ilk hatayı verir, `["loc"]` o hatanın yerini. Burada hatanın yeri, gövdedeki (`body`) `rating` alanı. `new_book.copy()` ise ortak kitabı bozmadan onun bir kopyasını değiştirir (Hafta 5, Deney 1). | Hafta 5 |
+| `test_negative_book_id` | Kimlik sıfırdan büyük olmalı (`Path(gt=0)`). Bu kural fonksiyon çalışmadan önce kontrol edilir. Bu yüzden yanıt `404` değil, `422` olur. Hatanın yeri bu kez yol parametresi: `["path", "book_id"]`. | Hafta 5 |
+| `test_patch_rating` | `PATCH` yalnızca gönderilen alanı değiştirir: 57 numaralı kitabın puanı 0'dan 3'e çıkar. Üçüncü `assert`, gönderilmeyen ad alanının olduğu gibi kaldığını kontrol ediyor. Sunucu puanı `3.0` olarak döndürür; Python'da `3` ile `3.0` eşit sayılır. | Hafta 4 |
+| `test_patch_null_title` | Python'daki `None`, istekte `null` olarak gider. Adı `null` yapmak isteyen `PATCH` isteği `422` ile reddedilir. Hafta 5'ten önce bu istek kitabın adını bozuk bırakıyordu. Testin ikinci isteği kitabı yeniden okuyarak bunun tekrar olmadığını kontrol ediyor. | Hafta 5 |
+| `test_second_review_conflict` | Ece, başlangıç verisinde 42 numaralı kitaba zaten bir yorum yazmış. Testteki yorum onun ikinci yorumu olduğu için `409 Conflict` alır. | Hafta 5 |
 
 Testleri çalıştır. Bu kez `-v` seçeneğiyle: Her testin adı ayrı bir satırda görünür.
 
