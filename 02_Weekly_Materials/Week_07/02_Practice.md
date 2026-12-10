@@ -728,15 +728,15 @@ Bütün testleri çalıştır:
 ============================== 9 passed in 1.83s ===============================
 ```
 
-Bu deneyde izlediğimiz yol, hata ayıklamanın genel yoludur:
+Deney 4 boyunca, 4.1'den buraya kadar izlediğimiz yol, hata ayıklamanın genel yoludur:
 
-| Adım | Bu deneyde |
-|---|---|
-| 1. Hatayı tekrar üret | Testi çalıştırınca hata her seferinde görünüyor. |
-| 2. Daralt | `-k search` ile yalnızca ilgili testi çalıştırdık. |
-| 3. Bak | `print` ile yanıtın tamamını gördük: `200 []`. |
-| 4. Tahmin et ve dene | "Arama harf büyüklüğüne bakıyor" dedik; `"API"` ile denedik. |
-| 5. Düzelt ve bütün testleri çalıştır | `icontains` yazımına döndük; dokuz test geçti. |
+| Adım | Bölüm | Deney 4'te ne yaptık? |
+|---|---|---|
+| 1. Hatayı tekrar üret | 4.1 | Testi çalıştırınca hata her seferinde görünüyor. |
+| 2. Daralt | 4.2 | `-k search` ile yalnızca ilgili testi çalıştırdık. |
+| 3. Bak | 4.3 | `print` ile yanıtın tamamını gördük: `200 []`. |
+| 4. Tahmin et ve dene | 4.4 | "Arama harf büyüklüğüne bakıyor" dedik; `"API"` ile denedik. |
+| 5. Düzelt ve bütün testleri çalıştır | 4.4 | `icontains` yazımına döndük; dokuz test geçti. |
 
 Deney 3'teki gibi bir hata izi olsaydı 3. adımda nereye bakacağımızı o gösterirdi. Burada yoktu; ipucunu kendimiz topladık. pytest'in kullandığımız seçeneklerini ve birkaç yenisini [ek notta](06_Supplement_Pytest_Options.md) bir arada bulabilirsin.
 
