@@ -654,11 +654,24 @@ test_server.py::test_search_books FAILED                                 [100%]
 
 ### 4.3 Bak: yanıtın tamamını yazdır
 
-`assert` satırı yalnızca kimliklerin listesini gösteriyor. Yanıtın tamamını görmek için teste geçici bir `print` satırı ekle:
+`assert` satırı yalnızca kimliklerin listesini gösteriyor. Yanıtın tamamını görmek için teste geçici bir `print` satırı ekleyeceğiz. `test_server.py` dosyasında `test_search_books` fonksiyonunu bul ve isteği gönderen `response = client.get(...)` satırının hemen altına şu satırı ekle:
 
 ```python
+    print("Response:", response.status_code, response.json())
+```
+
+Fonksiyonun yeni hâli:
+
+```python
+# Arama: büyük ve küçük harfi ayırmaz, sonuçlar kimlik sırasıyla gelir.
+def test_search_books():
     response = client.get("/books", params={"search": "api"})
     print("Response:", response.status_code, response.json())
+
+    ids = []
+    for book in response.json():
+        ids.append(book["id"])
+    assert ids == [42, 73]
 ```
 
 Aynı komutu bu kez `-v` olmadan çalıştır: `python -m pytest -k search`. `-v` (ayrıntılı) her testi ayrı satırda gösterir ve `assert` farkını daha uzun yazar; burada yalnızca `print` çıktısına bakacağımız için çıktı kısa kalsın diye onu kullanmıyoruz. Kalan bir testin `print` çıktısını pytest ayrı bir bölümde gösterir:
