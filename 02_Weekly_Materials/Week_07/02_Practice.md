@@ -487,7 +487,7 @@ Sıfırlama artık tek yerde ve hiçbir test onu unutamaz.
 
 > **Testler veritabanını sıfırlar:** Testleri çalıştırdığında `catalog` veritabanı başlangıç hâline döner; elle eklediğin kitaplar silinir. Föy boyunca zaten böyle çalışıyoruz. Gerçek projelerde testler ayrı bir veritabanı kullanır; bunun bir yolunu [ek notta](04_Supplement_Test_Database.md) görebilirsin.
 
-> **Ana fikir:** Önceki haftalarda gözle kontrol ettiğimiz davranışların her biri artık bir test: İstek ve beklenen sonuç kodda yazılı. Veritabanı kalıcı olduğu için bir testin bıraktığı veri ötekileri etkileyebilir; `autouse=True` olan bir hazırlık fonksiyonu her testi aynı başlangıç hâliyle başlatır.
+> **Ana fikir:** Önceki haftalarda gözle kontrol ettiğimiz davranışların her biri artık bir test: İstek ve beklenen sonuç kodda yazılı. Bu testlerin hepsi şimdi geçiyor, çünkü beklenen sonuçları bu kodu çalıştırarak öğrendik. Test yeni bir sonuç bulmak için değil, bildiğimiz sonucun kod değiştikten sonra da gelip gelmediğini kontrol etmek için yazılır; Deney 3'te bir satırı değiştirip bunu göreceğiz. Veritabanı kalıcı olduğu için bir testin bıraktığı veri ötekileri etkileyebilir; `autouse=True` olan bir hazırlık fonksiyonu her testi aynı başlangıç hâliyle başlatır.
 
 ---
 
