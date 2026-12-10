@@ -750,11 +750,13 @@ Deney 3'teki gibi bir hata izi olsaydı 3. adımda nereye bakacağımızı o gö
 
 Bu deney ödev: Derste zaman kalmazsa evde yap.
 
-Hafta 6'nın Deney 5'inde 42 numaralı kitabı sildik ve yorumlarının da silindiğini psql ile gördük; API bize yalnızca `404` diyordu. Test, aynı kontrolü veritabanına bakarak yapabilir.
+Başlangıç verisinde 42 numaralı kitabın bir yorumu var: Ece'nin yorumu. Kitap silinince bu yorumun da silinmesini istiyoruz. Hafta 6'nın Deney 5'inde bunu `ondelete="CASCADE"` ayarıyla sağladık ve sonucu psql ile gördük.
+
+Bunu API ile kontrol edemeyiz. Kitap silindikten sonra `GET /books/42/reviews` isteği `404 Book not found` döner, çünkü `get_reviews` fonksiyonu önce kitabın var olup olmadığına bakar. Yorum veritabanında kalmış olsaydı da yanıt aynı `404` olurdu. Yani API'nin yanıtı, yorumun silinip silinmediğini söylemez. Bu yüzden bu test yanıta değil, doğrudan veritabanına bakacak.
 
 ### 5.1 Testi yaz
 
-Bu test, yanıta değil veritabanına bakacak. Bunun için `test_server.py` dosyasına dört yeni adı içeri aktarmamız (*import*) gerekiyor. Dosyanın başındaki import satırlarını değiştir:
+Veritabanına bakmak için `test_server.py` dosyasına dört yeni adı içeri aktarmamız (*import*) gerekiyor. Dosyanın başındaki import satırlarını değiştir:
 
 | Eski satır | Yeni satır |
 |---|---|
@@ -796,7 +798,18 @@ def test_delete_book_deletes_reviews():
     assert reviews == []
 ```
 
-Test, kitabı API üzerinden siliyor; yorumları ise sunucunun kullandığı veritabanından, Hafta 6'da öğrendiğimiz `select` ile okuyor. Testleri `-v` ile çalıştır:
+Test iki parçadan oluşuyor: Önce kitabı API üzerinden siliyor, sonra yorum tablosuna veritabanından bakıyor.
+
+| Satır | Ne yapar? |
+|---|---|
+| `client.delete("/books/42")` | 42 numaralı kitabı API üzerinden siler. Ece'nin yorumu bu kitaba bağlı. |
+| `assert response.status_code == 204` | Silme başarılı olmalı. |
+| `with Session(engine) as session:` | Sunucunun kullandığı veritabanıyla bir oturum açar. |
+| `select(Review).where(Review.book_id == 42)` | "Yorum tablosunda kitap numarası 42 olan kayıtları getir" komutunu kurar. |
+| `session.exec(statement).all()` | Komutu çalıştırır; bulunan yorumları bir liste olarak verir. |
+| `assert reviews == []` | Liste boş olmalı: Kitapla birlikte yorumu da silinmiş. Yorum kalmış olsaydı test burada kalırdı. |
+
+Testleri `-v` ile çalıştır:
 
 ```text
 collecting ... collected 10 items
