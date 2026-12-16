@@ -2,7 +2,7 @@
 
 ## 0. Yedi haftada ne kurduk?
 
-Bu hafta yeni bir araç ya da yeni bir kavram yok. Yedi haftada kurduğumuz kataloğu baştan sona birlikte düşüneceğiz: Bir istek sunucuya geldiğinde hangi adımlardan geçiyor, yanıtı hangi adım veriyor ve testlerimiz bu adımların hangilerini gerçekten koruyor?
+Bu hafta yeni bir araç ya da yeni bir kavram yok. Yedi haftada ayrı ayrı kurduğumuz parçaları birleştiriyoruz.
 
 Kataloğun bugünkü hâli, her haftanın eklediği bir parçadan oluşuyor:
 
@@ -16,9 +16,23 @@ Kataloğun bugünkü hâli, her haftanın eklediği bir parçadan oluşuyor:
 | 6 | Kalıcı veri: PostgreSQL ve SQLModel | `database.py`, `reset_db.py` |
 | 7 | Otomatik testler: pytest | `test_server.py` |
 
-Haftanın sonunda şu soruya cevap verebileceksin: **Bir isteğin yanıtına bakarak sunucuda hangi adımda ne olduğunu söyleyebilir miyim; söylediğimi bir testle kanıtlayabilir miyim?**
+**Bu haftanın konusu iki soru:**
 
-Bu hafta sırasıyla şunları yapacağız:
+1. **Bir yanıtı sunucunun hangi parçası verdi?** Yedi haftada her yanıta tek tek baktık. Oysa her istek sunucuda aynı sırayla birkaç adımdan geçer ve yanıtı bu adımlardan biri verir. Örneğin iki `404` yanıtı çok farklı yerlerden gelebilir: Biri "böyle bir adres yok", öteki "böyle bir kitap yok" der. Deney 1'de bu adımları ve sıralarını göreceğiz.
+2. **Testlerimiz neyi koruyor, neyi korumuyor?** Hafta 7'de on test yazdık ve hepsi geçiyor. Ama bir test yalnızca kontrol ettiği şeyi korur. Deney 2 ve 3'te, bütün testler geçtiği hâlde bozulmuş davranışlar bulacağız ve onları yakalayan testler yazacağız.
+
+**Neden bu hafta?**
+
+- Yedi hafta boyunca parçaları ayrı ayrı kurduk. Hafta 9'dan itibaren projeye yeni şeyler ekleyeceğiz. Önce elimizdekini bir bütün olarak anlamalıyız.
+- Hafta 9'da isteğin yoluna yeni bir kontrol ekleyeceğiz: "Bu isteği kim gönderdi?" Bu kontrol, fonksiyonumuz çalışmadan önce yapılacak. Yolun adımlarını bilirsen, yeni kontrolün nereye girdiğini kolayca görürsün.
+
+**Haftanın sonunda şunları yapabileceksin:**
+
+- Bir yanıtın durum koduna ve açıklamasına bakıp onu sunucuda hangi adımın verdiğini söylemek.
+- Kullanıcının bildirdiği bir hatayı bir teste çevirmek, testin kaldığını görmek ve hatayı düzeltmek.
+- Hangi işlemlerin testi olmadığını bir tabloyla bulmak ve eksik testi yazmak.
+
+Bu hafta sırasıyla şunları yapacağız. Deney 1 birinci soruya, Deney 2 ve Deney 3 ikinci soruya cevap veriyor; 4. bölümde projeni kontrol ediyorsun.
 
 - **Deney 1:** On isteğin yanıtını önce tahmin etmek, sonra görmek; yanıtı hangi adımın verdiğini bulmak
 - **Deney 2:** Bütün testleri geçen bir değişikliğin bozduğu davranışı, bir hata bildiriminden yola çıkarak bulmak
@@ -66,7 +80,7 @@ test_server.py ..........                                                [100%]
 ============================== 10 passed in 1.85s ==============================
 ```
 
-On test geçiyorsa başlamaya hazırsın. Geçmeyen bir test varsa önce onu Hafta 7'deki adımlarla düzelt: Deney 2 ve Deney 3, bütün testlerin geçtiği bir projeyle başlıyor.
+On test geçiyorsa başlamaya hazırsın. Geçmeyen bir test varsa önce onu Hafta 7'deki adımlarla düzelt. Deney 2, "testler geçiyor ama bir şey bozuk" durumunu inceliyor; bunu görebilmek için başta bütün testlerin geçmesi gerekiyor.
 
 ---
 
@@ -100,6 +114,12 @@ Tahmin ederken şimdiye kadar gördüğümüz durum kodlarını hatırla:
 | 8 | `GET /books?available=hayır` | Yok | Ödünç durumuna göre süzerken Türkçe bir değer göndermek | |
 | 9 | `DELETE /books/57` | Yok | Bir kitabı silmek | |
 | 10 | `DELETE /books/57` | Yok | Aynı kitabı ikinci kez silmek | |
+
+Bu on istek rastgele seçilmedi. Üç kurala göre seçildi:
+
+- **Her adımdan en az bir istek.** Bir istek sunucuda sırayla birkaç adımdan geçer; bu adımları 1.3'te göreceğiz. Her adımın yanıt verdiği en az bir istek var.
+- **Şimdiye kadar gördüğümüz her durum kodu.** `404`, `405`, `409`, `422` ve başarılı bir silmenin `204`'ü. Hepsini önceki haftalarda ayrı ayrı görmüştük; burada yan yana geliyorlar.
+- **Yalnızca bir yeri farklı istek çiftleri.** 4. ve 5. istekler yalnızca puanda, 6. ve 7. istekler yalnızca yorumda farklı. 9. ve 10. istekler ise tamamen aynı. Bir çiftte yanıt değişiyorsa, nedeni o tek farktır.
 
 2. istekteki tekil `/book` yolu bir yazım hatası değil; bilerek yazıldı.
 
@@ -175,7 +195,7 @@ Tahminlerini çıktıyla karşılaştır ve yanıldığın satırları işaretle
 
 ### 1.3 Kararı hangi adım verdi?
 
-Bir istek sunucuya geldiğinde FastAPI şu sırayla ilerler. Bir adım isteği reddederse sonraki adımlara hiç geçilmez:
+Bir istek sunucuya geldiğinde FastAPI şu sırayla ilerler. Bir adım isteği reddederse sonraki adımlara hiç geçilmez. Bu sırayı FastAPI belirliyor; 1.2'deki çıktı da bunu gösteriyor: 4. istek, kitap yokken bile `422` aldı.
 
 1. **Yolu ve metodu eşleştirmek:** İsteğin yolunu ve metodunu karşılayan bir fonksiyon var mı? Bu soruyu dekoratörler cevaplar: `@app.get("/books/{book_id}")` gibi.
 2. **Parametreleri ve gövdeyi kontrol etmek:** Yol parametresi, sorgu parametresi ve gövde, fonksiyonun parametrelerinde yazılı türlere ve kurallara uyuyor mu? Gövdenin kuralları, parametrenin türü olan modelde yazılı: `book_data: BookUpdate` gibi.
@@ -183,6 +203,8 @@ Bir istek sunucuya geldiğinde FastAPI şu sırayla ilerler. Bir adım isteği r
 4. **Yanıtı hazırlamak:** Fonksiyonun döndürdüğü nesne yanıt modeline göre JSON'a çevrilir ve durum koduyla gönderilir.
 
 Bu on istekte kararı 4. adım vermiyor. Bu adımda bir sorun çıkarsa yanıt `500` olur: Hafta 5'in 3.3 bölümünde `BookPublic` modeli `internal_note` alanını reddetmiş, yanıt hazırlanamamış ve istemciye `500` gitmişti.
+
+Aşağıdaki tabloyu okumadan önce, her yanıt için hangi adımın karar verdiğini kendin söylemeye çalış. Son sütun, o yanıtı ilk gördüğümüz haftayı gösteriyor; anlamadığın bir satır olursa o haftaya dön.
 
 | No | Yanıt | Kararı veren adım | Neden? | İlk gördüğümüz yer |
 |---|---|---|---|---|
@@ -197,10 +219,11 @@ Bu on istekte kararı 4. adım vermiyor. Bu adımda bir sorun çıkarsa yanıt `
 | 9 | `204` | 3. Fonksiyon | Kitap silindi. Yanıtın gövdesi yok. | Hafta 4 |
 | 10 | `404`, `Book not found` | 3. Fonksiyon | Aynı istek ikinci kez geldi; silinecek kitap artık yok. 9. ve 10. istek aynı, yanıtları farklı: Yanıt, isteğin yanında sunucudaki veriye de bağlı. | Hafta 4 |
 
-Tablodan iki sonuç çıkıyor:
+Tablodan üç sonuç çıkıyor:
 
 - **Aynı durum kodunu farklı adımlar verebilir.** 2. ve 5. isteklerin ikisi de `404` aldı. 2. istekte FastAPI "bu yol yok" dedi; 5. istekte bizim fonksiyonumuz "bu kitap yok" dedi. Açıklamaya bakmadan ikisini ayıramazsın.
 - **Bir istek iki kuralı birden çiğnediğinde önce 2. adımın kuralı yanıt verir.** 4. ve 6. isteklerde fonksiyonun kontrol edeceği kural (`404`, `409`) hiç sorulmadı. Hafta 5'te kuralları iki yere yazmıştık: Değerin kendisine bakan kurallar modele ya da parametreye, veriye bakan kurallar fonksiyona. Bu ayrım, kuralların hangi sırayla kontrol edileceğini de belirliyor.
+- **Aynı istek farklı yanıt alabilir.** 9. ve 10. istekler tamamen aynı, ama biri `204`, öteki `404` aldı. Yanıt, isteğin yanında sunucudaki veriye de bağlı.
 
 Fonksiyonun içinde de bir sıra var: `create_review` önce kitabın var olup olmadığına bakıyor; kitap yoksa okurun yorumlarına hiç bakmadan `404` döner. Kontrollerin sırasını ve bir istekte birden fazla `422` hatası olduğunda ne olduğunu [ek notta](03_Supplement_Check_Order.md) görebilirsin.
 
@@ -214,7 +237,15 @@ Fonksiyonun içinde de bir sıra var: `create_review` önce kitabın var olup ol
 
 ### 2.1 Üç "sadeleştirme"
 
-Bir ekip arkadaşın `server.py` dosyasını okuyor ve üç satırı "sadeleştirmeyi" öneriyor: ikisini kısaltmayı, birini de `update_book` fonksiyonundaki satıra benzetmeyi. Önerdiği değişiklikleri sırayla yap.
+Bir ekip arkadaşın `server.py` dosyasını okuyor ve üç satırı "sadeleştirmeyi" öneriyor: ikisini kısaltmayı, birini de `update_book` fonksiyonundaki satıra benzetmeyi.
+
+Kodu bilerek bozuyoruz, çünkü gerçek projelerde kod çoğu zaman böyle bozulur: İyi niyetli, mantıklı görünen küçük bir değişiklikle. Bu üç değişiklik üç kurala göre seçildi:
+
+- Her birinin akla yatkın bir gerekçesi var.
+- Üçü de on testi geçiyor.
+- Her biri farklı bir yoldan bulunacak: biri kullanıcının bildirimiyle (Deney 2), biri testlerin haritasıyla (Deney 3), biri ödevde (6.2).
+
+Önerilen değişiklikleri sırayla yap.
 
 **1. `get_books` fonksiyonunda.** Arkadaşının gerekçesi: "`is not None` yazmaya gerek yok."
 
@@ -295,6 +326,8 @@ def test_filter_not_available():
     assert ids == [57]
 ```
 
+Testin iki parçası da bildirimden geliyor. İstek, kütüphanecinin gönderdiği istek. Beklenen sonuç `[57]`, kütüphanecinin beklediği sonuç: 57 numaralı kitap, başlangıç veritabanında ödünçte olan tek kitap.
+
 `params={"available": False}` yazımı, Python'un `False` değerini adreste `?available=false` olarak gönderir. Kimlik listesini Hafta 7'deki `test_search_books` testindeki gibi topluyoruz.
 
 Yalnızca bu testi çalıştır:
@@ -368,7 +401,7 @@ Test hâlâ kalıyor; bu yüzden pytest, `print` satırının çıktısını da 
 available: False
 ```
 
-Parametre doğru gelmiş: `"false"` metni FastAPI tarafından `False` değerine çevrilmiş. Demek ki sorun parametrede değil, parametreyi kullanan satırda:
+Parametre doğru gelmiş: `"false"` metni FastAPI tarafından `False` değerine çevrilmiş. Demek ki sorun parametrede değil, parametreyi kullanan satırda. `get_books` fonksiyonunda `available` yalnızca bir yerde kullanılıyor:
 
 ```python
         if available:
@@ -459,7 +492,7 @@ Doldurduktan sonra şununla karşılaştır:
 | `GET /books/{book_id}/reviews` | **Yok** | **Yok** |
 | `POST /books/{book_id}/reviews` | Yok | `test_second_review_conflict` (`409`) |
 
-İki işlemin hiç testi yok: `PUT` ve yorumları okumak. `PUT`, ekip arkadaşının Deney 2'de değiştirdiği fonksiyonlardan biri ve onu hiçbir test kontrol etmiyor.
+İki işlemin hiç testi yok: `PUT` ve yorumları okumak. Önce, yakın zamanda değiştirilen koda dokunan boşluğu doldururuz. `PUT`, ekip arkadaşının Deney 2'de değiştirdiği fonksiyonlardan biri ve onu hiçbir test kontrol etmiyor. Yorumları okuma işlemine kimse dokunmadı; onun testi Hafta 7'nin 7.2 alıştırmasında.
 
 Hafta 7'nin ödevini yaptıysan senin tablon farklı: 7.2'nin testleri yorum satırlarını, 7.3'ün `test_replace_book` testi de `PUT` satırını dolduruyor. Ama bir testin var olması yetmez; neyi kontrol ettiği de önemli. 7.3'teki test yalnızca kitabın adına bakıyor. 3.2'de bunun neden yetmediğini göreceğiz.
 
@@ -547,7 +580,9 @@ Ekip arkadaşının üç değişikliğinden ikisini bulduk. Üçüncüsü, yorum
 
 ## 4. Projen tam mı?
 
-Yedi haftada kurduğun proje, dönemin geri kalanında üzerine ekleme yapacağımız temel. Aşağıdaki her maddeyi föye bakmadan yapabiliyor olmalısın. Yapamadığın bir madde varsa son sütundaki yere dön ve eksik adımı şimdi tamamla.
+Yedi haftada kurduğun proje, dönemin geri kalanında üzerine ekleme yapacağımız temel. Hafta 9 bunların üstüne kurulacak.
+
+Bu bölümde yeni bir şey yazmıyorsun. Her satır, bir haftanın ana becerisi. Her maddeyi kendi projende bir kez dene; föye bakmadan yapabiliyor olmalısın. Yapamadığın bir madde varsa son sütundaki yere dön ve eksik adımı şimdi tamamla.
 
 ### 4.1 Proje çalışıyor mu?
 
@@ -666,7 +701,7 @@ Kodunu yazıp denedikten sonra [ek nottaki cevapla](04_Supplement_Exercise_6_2_A
 
 ### 6.3 Kendin yaz: Deney 1'in testleri
 
-Deney 1'deki isteklerden üçünün sonucu hiçbir testte yok: 2. istek (`404 Not Found`), 3. istek (`405`) ve 4. istek (önce `422`).
+Deney 1'in isteklerinden birçoğunun testi yok. Bu ödevde, Deney 1'in iki ana sonucunu koruyan üçünü seçiyoruz: İlk adımın verdiği iki yanıt (2. istek, `404 Not Found`; 3. istek, `405`) ve kontrollerin sırası (4. istek, önce `422`).
 
 **İstenenler:** Bu üç davranış için birer test yaz:
 
