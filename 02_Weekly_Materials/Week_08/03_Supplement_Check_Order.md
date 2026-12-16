@@ -83,3 +83,4 @@ Bu sıra bir tercih ama keyfî değil. Olmayan bir kitap için "bu okur bu kitab
 | 1 | Yol ve metot eşleştirme | `404 Not Found`, `405 Method Not Allowed` | FastAPI |
 | 2 | Parametreler ve gövde | `422`; bütün hatalar bir listede | FastAPI |
 | 3 | Fonksiyonun kendisi | `404 Book not found`, `409` ve başarılı yanıtlar | Biz: kontrollerin koddaki sırası |
+| 4 | Yanıtı hazırlamak | `500`: döndürülen nesne yanıt modeline uymuyor (Hafta 5, 3.3) | FastAPI |

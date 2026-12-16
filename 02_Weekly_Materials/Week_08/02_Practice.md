@@ -23,22 +23,22 @@ Bu hafta sırasıyla şunları yapacağız:
 - **Deney 1:** On isteğin yanıtını önce tahmin etmek, sonra görmek; yanıtı hangi adımın verdiğini bulmak
 - **Deney 2:** Bütün testleri geçen bir değişikliğin bozduğu davranışı, bir hata bildiriminden yola çıkarak bulmak
 - **Deney 3:** Hangi işlemin testi olmadığını bulmak ve eksik testin yakaladığı hatayı düzeltmek
-- **4. bölüm:** Ara değerlendirmeden önce projendeki eksikleri tamamlamak
+- **4. bölüm:** Yedi haftanın sonunda projendeki eksikleri bulmak ve tamamlamak
 
 ### 0.1 Başlangıç dosyaları
 
 Hafta 7'nin sonundaki dosyalarla başla:
 
-| Dosya | Hafta 7 föyündeki yeri |
+| Dosya | Föydeki yeri |
 |---|---|
-| `server.py` | Hafta 6'nın 7.3 bölümü. Hafta 7'de değişmedi. |
-| `database.py` | 6.1 bölümü |
-| `reset_db.py` | 6.2 bölümü |
-| `test_server.py` | 6.3 bölümü: on test |
+| `server.py` | Hafta 6, 7.3 bölümü. Hafta 7'de değişmedi. |
+| `database.py` | Hafta 7, 6.1 bölümü |
+| `reset_db.py` | Hafta 7, 6.2 bölümü |
+| `test_server.py` | Hafta 7, 6.3 bölümü: on test |
 
 Kendi dosyalarından emin değilsen bu haftanın başlangıç dosyalarını kullan: [server.py](Starting_Code/server.py), [database.py](Starting_Code/database.py), [reset_db.py](Starting_Code/reset_db.py), [test_server.py](Starting_Code/test_server.py). Föydeki çıktılar bu dosyalarla alındı.
 
-> **Hafta 7'nin ödevini yaptıysan:** 7.2 ve 7.3 alıştırmalarında eklediğin testler dosyanda kalabilir. O zaman test sayıların föydekinden fazla olur ve satır numaraları farklı görünür. Deney 3'teki bir istisnayı orada ayrıca belirttik.
+> **Hafta 7'nin ödevini yaptıysan:** 7.2 ve 7.3 alıştırmalarında eklediğin testleri silme. O zaman test sayıların föydekinden fazla olur ve satır numaraları farklı görünür. 7.3'te yazdığın `test_replace_book` testi için Deney 3'te ayrıca bir not var.
 
 ### 0.2 Veritabanını başlat ve testleri çalıştır
 
@@ -62,7 +62,7 @@ test_server.py ..........                                                [100%]
 ============================== 10 passed in 1.85s ==============================
 ```
 
-On test geçiyorsa başlamaya hazırsın. Geçmeyen bir test varsa önce onu Hafta 7'deki adımlarla düzelt: Ara değerlendirmeye testleri geçen bir projeyle girmelisin.
+On test geçiyorsa başlamaya hazırsın. Geçmeyen bir test varsa önce onu Hafta 7'deki adımlarla düzelt: Deney 2 ve Deney 3, bütün testlerin geçtiği bir projeyle başlıyor.
 
 ---
 
@@ -86,6 +86,8 @@ Aşağıdaki on isteğin her biri için **durum kodunu** tahmin et ve tablonun s
 | 8 | `GET /books?available=hayır` | Yok | |
 | 9 | `DELETE /books/57` | Yok | |
 | 10 | `DELETE /books/57` | Yok | |
+
+2. istekteki tekil `/book` yolu bir yazım hatası değil; bilerek yazıldı.
 
 Bazı istekler iki ayrı nedenle reddedilebilir gibi görünüyor. Örneğin 4. istekte hem kitap yok hem de puan kurala uymuyor. Böyle bir istekte hangi kontrolün önce yapıldığını düşün.
 
@@ -130,7 +132,7 @@ show("10:", client.delete("/books/57"))
 |---|---|
 | `show(label, response)` | Bir yanıtı tek satırda yazar. `204` yanıtının gövdesi yoktur, bu yüzden yalnızca durum kodu yazılır. `422` yanıtının `detail` listesindeki ilk hatanın yalnızca yeri (`loc`) yazılır, çünkü hatanın tamamı uzundur. Öteki yanıtlarda gövdenin tamamı yazılır. |
 | `reset_database()` | İstekleri veritabanının başlangıç hâliyle göndermek için. Hafta 7'de testlerin başında yaptığımızın aynısı. |
-| `show("1: ", client.get(...))` | İsteği gönderir ve yanıtı hemen `show` fonksiyonuna verir. |
+| `show("1: ", client.get(...))` | İsteği gönderir ve yanıtı hemen `show` fonksiyonuna verir. `"1: "` etiketindeki boşluk, çıktıdaki sütunları `"10:"` etiketiyle hizalamak için. |
 
 Çalıştır:
 
@@ -158,9 +160,11 @@ Tahminlerini çıktıyla karşılaştır.
 Bir istek sunucuya geldiğinde FastAPI şu sırayla ilerler. Bir adım isteği reddederse sonraki adımlara hiç geçilmez:
 
 1. **Yolu ve metodu eşleştirmek:** İsteğin yolunu ve metodunu karşılayan bir fonksiyon var mı? Bu soruyu dekoratörler cevaplar: `@app.get("/books/{book_id}")` gibi.
-2. **Parametreleri ve gövdeyi kontrol etmek:** Yol parametresi, sorgu parametresi ve gövde, fonksiyonun parametrelerinde yazılı türlere ve kurallara uyuyor mu?
+2. **Parametreleri ve gövdeyi kontrol etmek:** Yol parametresi, sorgu parametresi ve gövde, fonksiyonun parametrelerinde yazılı türlere ve kurallara uyuyor mu? Gövdenin kuralları, parametrenin türü olan modelde yazılı: `book_data: BookUpdate` gibi.
 3. **Fonksiyonu çalıştırmak:** Bizim kodumuz çalışır. Kitap veritabanında var mı, bu okur bu kitaba daha önce yorum yazmış mı gibi veriye bakmayı gerektiren kurallar burada kontrol edilir.
 4. **Yanıtı hazırlamak:** Fonksiyonun döndürdüğü nesne yanıt modeline göre JSON'a çevrilir ve durum koduyla gönderilir.
+
+Bu on istekte kararı 4. adım vermiyor. Bu adımda bir sorun çıkarsa yanıt `500` olur: Hafta 5'in 3.3 bölümünde `BookPublic` modeli `internal_note` alanını reddetmiş, yanıt hazırlanamamış ve istemciye `500` gitmişti.
 
 | No | Yanıt | Kararı veren adım | Neden? | İlk gördüğümüz yer |
 |---|---|---|---|---|
@@ -171,16 +175,16 @@ Bir istek sunucuya geldiğinde FastAPI şu sırayla ilerler. Bir adım isteği r
 | 5 | `404`, `Book not found` | 3. Fonksiyon | Gövde bu kez kurallara uyuyor. Fonksiyon çalıştı, kitabı veritabanında bulamadı ve bizim `HTTPException` satırımız yanıt verdi. | Hafta 1, Hafta 6 |
 | 6 | `422`, `['body', 'comment']` | 2. Gövde | Ece'nin bu kitaba zaten yorumu var, yani istek `409` alabilirdi. Ama boş yorum, fonksiyon çalışmadan reddedildi. | Hafta 5 |
 | 7 | `409`, `This reader has ...` | 3. Fonksiyon | Gövde kurallara uyuyor. Fonksiyon, Ece'nin bu kitaba yazdığı yorumu veritabanında buldu. | Hafta 5 |
-| 8 | `422`, `['query', 'available']` | 2. Parametreler | `hayır` bir mantıksal değere (`True` ya da `False`) çevrilemez. `false`, `0` ya da `no` gönderilseydi kabul edilirdi. | Hafta 1, Hafta 6 |
+| 8 | `422`, `['query', 'available']` | 2. Parametreler | `hayır` bir mantıksal değere (`True` ya da `False`) çevrilemez. `false`, `0` ya da `no` gönderilseydi kabul edilirdi. | Hafta 1, Hafta 5 |
 | 9 | `204` | 3. Fonksiyon | Kitap silindi. Yanıtın gövdesi yok. | Hafta 4 |
 | 10 | `404`, `Book not found` | 3. Fonksiyon | Aynı istek ikinci kez geldi; silinecek kitap artık yok. 9. ve 10. istek aynı, yanıtları farklı: Yanıt, isteğin yanında sunucudaki veriye de bağlı. | Hafta 4 |
 
 Tablodan iki sonuç çıkıyor:
 
 - **Aynı durum kodunu farklı adımlar verebilir.** 2. ve 5. isteklerin ikisi de `404` aldı. 2. istekte FastAPI "bu yol yok" dedi; 5. istekte bizim fonksiyonumuz "bu kitap yok" dedi. Açıklamaya bakmadan ikisini ayıramazsın.
-- **Bir istek iki kuralı birden çiğnediğinde önce 2. adımın kuralı yanıt verir.** 4. ve 6. isteklerde fonksiyonun kontrol edeceği kural (`404`, `409`) hiç sorulmadı. Hafta 5'te kuralları iki yere yazmıştık: Değerin kendisine bakan kurallar modele, veriye bakan kurallar fonksiyona. Bu ayrım, kuralların hangi sırayla kontrol edileceğini de belirliyor.
+- **Bir istek iki kuralı birden çiğnediğinde önce 2. adımın kuralı yanıt verir.** 4. ve 6. isteklerde fonksiyonun kontrol edeceği kural (`404`, `409`) hiç sorulmadı. Hafta 5'te kuralları iki yere yazmıştık: Değerin kendisine bakan kurallar modele ya da parametreye, veriye bakan kurallar fonksiyona. Bu ayrım, kuralların hangi sırayla kontrol edileceğini de belirliyor.
 
-Fonksiyonun içinde de bir sıra var: `create_review` önce kitabın var olup olmadığına, sonra okurun yorumuna bakıyor. Bu yüzden 43 numaralı kitaba yazılan bir yorum `409` değil `404` alır. Kontrollerin sırasını ve bir istekte birden fazla `422` hatası olduğunda ne olduğunu [ek notta](03_Supplement_Check_Order.md) görebilirsin.
+Fonksiyonun içinde de bir sıra var: `create_review` önce kitabın var olup olmadığına bakıyor; kitap yoksa okurun yorumlarına hiç bakmadan `404` döner. Kontrollerin sırasını ve bir istekte birden fazla `422` hatası olduğunda ne olduğunu [ek notta](03_Supplement_Check_Order.md) görebilirsin.
 
 > **Ana fikir:** Bir istek sırasıyla yol ve metot eşleştirmesinden, parametre ve gövde kontrolünden ve fonksiyonumuzdan geçer. `404 Not Found` ve `405` ilk adımdan, `422` ikinci adımdan, `404 Book not found` ve `409` bizim fonksiyonumuzdan gelir. Bir istek birden fazla kuralı çiğnediğinde, yanıtı ilk sıradaki adım verir.
 
@@ -192,13 +196,49 @@ Fonksiyonun içinde de bir sıra var: `create_review` önce kitabın var olup ol
 
 ### 2.1 Üç "sadeleştirme"
 
-Bir ekip arkadaşın `server.py` dosyasını okuyor ve üç satırı "sadeleştirmeyi" öneriyor: ikisini kısaltmayı, birini de benzer bir fonksiyona benzetmeyi. Önerdiği değişiklikleri yap:
+Bir ekip arkadaşın `server.py` dosyasını okuyor ve üç satırı "sadeleştirmeyi" öneriyor: ikisini kısaltmayı, birini de `update_book` fonksiyonundaki satıra benzetmeyi. Önerdiği değişiklikleri sırayla yap.
 
-| Fonksiyon | Eski satır | Yeni satır | Arkadaşının gerekçesi |
-|---|---|---|---|
-| `get_books` | `if available is not None:` | `if available:` | "`is not None` yazmaya gerek yok." |
-| `replace_book` | `book.sqlmodel_update(book_data.model_dump())` | `book.sqlmodel_update(book_data.model_dump(exclude_unset=True))` | "`update_book` fonksiyonunda böyle yazdık; iki fonksiyon aynı olsun." |
-| `create_review` | `statement = select(Review).where(Review.book_id == book_id).where(Review.reader == review_data.reader)` | `statement = select(Review).where(Review.reader == review_data.reader)` | "Okurun adına bakmak yeterli." |
+**1. `get_books` fonksiyonunda.** Arkadaşının gerekçesi: "`is not None` yazmaya gerek yok."
+
+Eski satır:
+
+```python
+        if available is not None:
+```
+
+Yeni satır:
+
+```python
+        if available:
+```
+
+**2. `replace_book` fonksiyonunda.** Arkadaşının gerekçesi: "`update_book` fonksiyonunda böyle yazdık; iki fonksiyon aynı olsun."
+
+Eski satır:
+
+```python
+        book.sqlmodel_update(book_data.model_dump())
+```
+
+Yeni satır:
+
+```python
+        book.sqlmodel_update(book_data.model_dump(exclude_unset=True))
+```
+
+**3. `create_review` fonksiyonunda.** Arkadaşının gerekçesi: "Okurun adına bakmak yeterli."
+
+Eski satır:
+
+```python
+        statement = select(Review).where(Review.book_id == book_id).where(Review.reader == review_data.reader)
+```
+
+Yeni satır:
+
+```python
+        statement = select(Review).where(Review.reader == review_data.reader)
+```
 
 Hafta 7'de öğrendiğimiz gibi, değişiklikten sonra testleri çalıştır:
 
@@ -278,7 +318,7 @@ Test kaldı ve kütüphanecinin gördüğünü gösterdi:
 |---|---|
 | `assert [42, 57, 73] == [57]` | Solda yanıttan gelen kimlikler, sağda beklediğimiz. Üç kitabın üçü de geldi. |
 | `At index 0 diff: 42 != 57` | pytest listeleri öğe öğe karşılaştırır. İlk öğeler (sıra numarası 0) farklı: `42` ve `57`. |
-| `Left contains 2 more items, first extra item: 57` | Soldaki listede iki öğe fazla. pytest, sağdaki listenin uzunluğu kadar öğeyi eşleştirir, kalanları "fazla" sayar; sağda tek öğe olduğu için fazlalık soldaki ikinci öğeden, `57` değerinden başlıyor. Bu satırı "57 fazla" diye okuma: Hangi kimliklerin fazla olduğunu ilk satırdaki iki listeyi karşılaştırarak görürüz: `42` ve `73`. |
+| `Left contains 2 more items, first extra item: 57` | Soldaki listede iki öğe fazla. pytest listeleri sıra numarasıyla eşleştirir: Sağda tek öğe olduğu için soldaki `57` ve `73` değerlerini "fazla" sayar. Fazla olan kimlikler aslında `42` ve `73`; bunu ilk satırdaki iki listeyi karşılaştırarak görürüz. |
 | `Use -v to get more diff` | `-v` ile daha ayrıntılı bir karşılaştırma gösterilir. Burada ilk satır yeterli. |
 
 Hata artık her çalıştırmada tekrar üretilebiliyor.
@@ -295,7 +335,15 @@ def get_books(search: str = "", available: bool | None = None):
     with Session(engine) as session:
 ```
 
-`repr`, değeri Python'da yazıldığı gibi gösterir; Hafta 5'te boş metni `''` olarak görmek için kullanmıştık. Burada `False` değeri ile `'false'` metnini ayırmamızı sağlıyor. Testi yeniden çalıştır. Çıktının `Captured stdout call` bölümü:
+`repr`, değeri Python'da yazıldığı gibi gösterir; Hafta 5'te boş metni `''` olarak görmek için kullanmıştık. Burada `False` değeri ile `'false'` metnini ayırmamızı sağlıyor.
+
+Testi yeniden çalıştır:
+
+```bash
+python -m pytest -k not_available
+```
+
+Test hâlâ kalıyor; bu yüzden pytest, `print` satırının çıktısını da gösteriyor (Hafta 7, 4.3). Çıktının `Captured stdout call` bölümü:
 
 ```text
 ----------------------------- Captured stdout call -----------------------------
@@ -324,27 +372,34 @@ Kısa yazım, `False` ile `None` değerini ayıramıyor. `is not None`, "paramet
 1. `print` satırını sil.
 2. `if available:` satırını `if available is not None:` olarak geri al.
 
+Öteki iki değişiklik şimdilik kodda kalsın: Deney 3 ve 6.2 alıştırması onlarla ilgili.
+
 Bütün testleri çalıştır:
+
+```bash
+python -m pytest
+```
 
 ```text
 ============================== 11 passed in 2.06s ==============================
 ```
 
-On bir test geçti. Yeni test dosyada kalıyor: Bu satırı biri yine "sadeleştirirse" test kalacak.
+On bir test geçti. Yeni testi silmiyoruz: Bu satırı biri yine "sadeleştirirse" test kalacak.
 
-Bu deneyde izlediğimiz yol, Hafta 7'deki hata ayıklama yolunun başına bir adım ekliyor:
+Bu deneyde Hafta 7'nin 4.4 bölümündeki hata ayıklama yolunun beş adımını izledik ve başlarına yeni bir adım ekledik:
 
-| Adım | Bu deneyde |
-|---|---|
-| 1. Bildirimi teste çevir | Kütüphanecinin isteği ve beklediği sonuç: `test_filter_not_available` |
-| 2. Testin kaldığını gör | `assert [42, 57, 73] == [57]`: Hata tekrar üretildi. |
-| 3. Daralt ve bak | `-k not_available` ile tek test; `print` ile fonksiyona gelen değer: `False` |
-| 4. Düzelt | `if available is not None:` |
-| 5. Bütün testleri çalıştır | On bir test geçti. |
+| Adım | Bölüm | Deney 2'de ne yaptık? |
+|---|---|---|
+| 1. Bildirimi teste çevir (yeni) | 2.2 | Kütüphanecinin isteğini ve beklediği sonucu bir teste yazdık: `test_filter_not_available`. |
+| 2. Hatayı tekrar üret | 2.2 | Test kaldı: `assert [42, 57, 73] == [57]`. Kütüphanecinin gördüğünü biz de gördük. |
+| 3. Daralt | 2.2 | `-k not_available` ile yalnızca bu testi çalıştırdık. |
+| 4. Bak | 2.3 | `print` ile fonksiyona gelen değeri gördük: `False`. |
+| 5. Tahmin et ve dene | 2.3 | Parametre doğru geldiğine göre sorun onu kullanan `if available:` satırında olmalı dedik. Satırın üç değerle ne yaptığını tabloda inceledik: `False` ile `None` değerini ayırmıyor. |
+| 6. Düzelt ve bütün testleri çalıştır | 2.4 | `if available is not None:` yazımına döndük; on bir test geçti. |
 
 Hatayı önce düzeltip sonra test yazsaydık, testin bu hatayı gerçekten yakalayıp yakalamadığını hiç görmezdik. Önce kalan, düzeltmeden sonra geçen bir test, hem hatayı hem de düzeltmeyi kanıtlar.
 
-> **Ana fikir:** Bütün testlerin geçmesi, yalnızca testlerin kontrol ettiği davranışların bozulmadığını gösterir. Bir hata bildirildiğinde önce bildirimi bir teste çeviririz ve testin kaldığını görürüz; sonra hatayı düzeltiriz. Test dosyada kalır ve aynı hatanın geri dönmesini önler.
+> **Ana fikir:** Bütün testlerin geçmesi, yalnızca testlerin kontrol ettiği davranışların bozulmadığını gösterir. Bir hata bildirildiğinde önce bildirimi bir teste çeviririz ve testin kaldığını görürüz; sonra hatayı düzeltiriz. Testi silmeyiz: Aynı hata geri dönerse test yine kalır.
 
 ---
 
@@ -352,11 +407,15 @@ Hatayı önce düzeltip sonra test yazsaydık, testin bu hatayı gerçekten yaka
 
 **Amaç:** Testlerin hangi işlemleri kontrol ettiğini bir tabloda görmek, testi olmayan bir işlem için test yazmak ve bu testin bulduğu hatayı düzeltmek.
 
-Deney 2'deki hata bir kullanıcı bildirince bulundu. Daha iyisi, hatayı kullanıcıdan önce bulmak. Bunun için önce hangi davranışların hiç testi olmadığını görmemiz gerekiyor.
+Deney 2'deki hata bir kullanıcı bildirince bulundu. Daha iyisi, hatayı kullanıcıdan önce bulmak. Bunun için önce hangi davranışların hiç testi olmadığını görmemiz gerekiyor. Testlerin kodun ne kadarını kontrol ettiğine **kapsam (coverage)** denir; bu adı Hafta 7'nin 7.3 alıştırmasının ek notunda görmüştük.
 
 ### 3.1 Testlerin haritası
 
-`test_server.py` dosyasındaki on bir testin her birini oku. Her test için aşağıdaki tabloda ilgili işlemin satırını bul ve testin adını başarılı ya da hatalı istek sütununa yaz.
+`test_server.py` dosyasındaki on bir testin her birini oku. Her test için aşağıdaki tabloda ilgili işlemin satırını bul ve testin adını başarılı ya da hatalı istek sütununa yaz:
+
+- **Başarılı istek:** Test, `2` ile başlayan bir durum kodu bekliyor (`200`, `201`, `204`).
+- **Hatalı istek:** Test, `4` ile başlayan bir durum kodu bekliyor (`404`, `409`, `422`).
+- Bir test birden fazla istek gönderiyorsa, kontrol ettiği asıl işlemin satırına yaz. Örneğin `test_create_book` sonda bir de `GET` isteği gönderiyor, ama asıl kontrol ettiği işlem `POST`.
 
 | İşlem | Başarılı istek | Hatalı istek |
 |---|---|---|
@@ -382,11 +441,15 @@ Doldurduktan sonra şununla karşılaştır:
 | `GET /books/{book_id}/reviews` | **Yok** | **Yok** |
 | `POST /books/{book_id}/reviews` | Yok | `test_second_review_conflict` (`409`) |
 
-İki işlemin hiç testi yok: `PUT` ve yorumları okumak. Hafta 7'nin 7.2 alıştırmasını yaptıysan yorum işlemlerinin testleri sende var. `PUT` ise ekip arkadaşının Deney 2'de değiştirdiği fonksiyonlardan biri, ve onu hiçbir test kontrol etmiyor.
+İki işlemin hiç testi yok: `PUT` ve yorumları okumak. `PUT`, ekip arkadaşının Deney 2'de değiştirdiği fonksiyonlardan biri ve onu hiçbir test kontrol etmiyor.
+
+Hafta 7'nin ödevini yaptıysan senin tablon farklı: 7.2'nin testleri yorum satırlarını, 7.3'ün `test_replace_book` testi de `PUT` satırını dolduruyor. Ama bir testin var olması yetmez; neyi kontrol ettiği de önemli. 7.3'teki test yalnızca kitabın adına bakıyor. 3.2'de bunun neden yetmediğini göreceğiz.
 
 ### 3.2 `PUT` için bir test
 
-Hafta 4'te `PUT` isteğinin kuralını şöyle yazmıştık: `PUT` kitabın tamamını gövdede gönderilen hâliyle değiştirir. Gönderilmeyen alan eski değerini korumaz; varsayılan değeri varsa o değer yazılır. 73 numaralı kitabın puanı `4.5`; `new_book` sözlüğünde puan yok.
+Hafta 4'te `PUT` isteğinin kuralını şöyle yazmıştık: `PUT` kitabın tamamını gövdede gönderilen hâliyle değiştirir. Gönderilmeyen alan eski değerini korumaz: Zorunluysa istek reddedilir (`422`), varsayılan değeri varsa o değer yazılır.
+
+`BookCreate` modelinde varsayılan değeri olan tek alan `rating`. Öteki alanlar zorunlu, yani her `PUT` isteğinde gönderiliyor. Bu yüzden Deney 2'deki değişiklik yalnızca puan gönderilmediğinde fark yaratır ve aşağıdaki testimiz tam da puana bakıyor. 73 numaralı kitabın puanı `4.5`; `new_book` sözlüğünde puan yok.
 
 `test_server.py` dosyasının sonuna şu testi ekle:
 
@@ -405,6 +468,10 @@ Son satırdaki `is None`, değerin `None` olup olmadığını kontrol eder. Yan�
 > **Hafta 7'nin 7.3 alıştırmasını yaptıysan:** Dosyanda zaten `test_replace_book` adlı bir test var. Aynı adla ikinci bir fonksiyon yazma: Python'da aynı adlı ikinci fonksiyon birincinin yerine geçer ve pytest yalnızca birini çalıştırır. Bunun yerine, var olan testine son `assert` satırını ekle. O testin Deney 2'deki değişiklikten sonra neden geçtiğini de düşün: Yalnızca adı kontrol ediyordu.
 
 Testleri çalıştır:
+
+```bash
+python -m pytest
+```
 
 ```text
 collected 12 items
@@ -428,11 +495,11 @@ FAILED test_server.py::test_replace_book - assert 4.5 is None
 ========================= 1 failed, 11 passed in 2.04s =========================
 ```
 
-Kitabın adı değişti, ama puanı `4.5` olarak kaldı. Kalan satırı ve yanıtı birlikte düşünelim:
+Kitabın adı değişti, ama puanı hâlâ `4.5`. Testin kaldığı satırı ve yanıtı birlikte düşünelim:
 
 - İstek gövdesinde `rating` yok.
-- `exclude_unset=True` ile `model_dump()`, gönderilmeyen alanları sözlüğe koymaz (Hafta 5, Deney 4).
-- `sqlmodel_update`, yalnızca sözlükteki alanları kitaba yazar. Sözlükte `rating` olmadığı için kitabın puanı dokunulmadan kalır.
+- `exclude_unset=True` ile `model_dump()`, gönderilmeyen alanları sözlüğe koymaz (Hafta 4, Deney 3).
+- `sqlmodel_update`, yalnızca sözlükteki alanları kitaba yazar. Sözlükte `rating` olmadığı için kitabın puanı değişmez.
 
 `PATCH` için doğru olan bu davranış, `PUT` için yanlış. Ekip arkadaşının "iki fonksiyon aynı olsun" gerekçesi, iki işlemin farkını gözden kaçırıyor: `PATCH` "yalnızca gönderdiğimi değiştir", `PUT` ise "kitap artık tam olarak bu olsun" der.
 
@@ -446,39 +513,43 @@ Kitabın adı değişti, ama puanı `4.5` olarak kaldı. Kalan satırı ve yanı
 
 Testleri çalıştır:
 
+```bash
+python -m pytest
+```
+
 ```text
 ============================== 12 passed in 1.88s ==============================
 ```
 
 Ekip arkadaşının üç değişikliğinden ikisini bulduk. Üçüncüsü, yorumlardaki değişiklik, hâlâ kodda. Hiçbir test onu yakalamıyor ve henüz kimse bildirmedi. Onu ödevde bulacaksın (6.2).
 
-> **Ana fikir:** Testlerin her işlemi ve her önemli durumu kontrol edip etmediğini görmek için işlemleri ve testleri bir tabloda eşleştiririz. Boş kalan hücreler, hiçbir testin korumadığı davranışlardır. Bir test, kontrol etmediği alandaki hatayı yakalamaz: Yalnızca adı kontrol eden bir `PUT` testi, puandaki hatayı görmez.
+> **Ana fikir:** Testlerin kapsamını, yani her işlemi ve her önemli durumu kontrol edip etmediklerini görmek için işlemleri ve testleri bir tabloda eşleştiririz. Boş kalan hücreler, hiçbir testin korumadığı davranışlardır. Bir test, kontrol etmediği alandaki hatayı yakalamaz: Yalnızca adı kontrol eden bir `PUT` testi, puandaki hatayı görmez.
 
 ---
 
-## 4. Ara değerlendirmeye hazır mısın?
+## 4. Projen tam mı?
 
-Ara değerlendirmede kendi bilgisayarında, kendi projen üzerinde çalışacaksın. Aşağıdaki her maddeyi föye bakmadan yapabiliyor olmalısın. Yapamadığın bir madde varsa son sütundaki yere dön ve eksik adımı şimdi tamamla.
+Yedi haftada kurduğun proje, dönemin geri kalanında üzerine ekleme yapacağımız temel. Aşağıdaki her maddeyi föye bakmadan yapabiliyor olmalısın. Yapamadığın bir madde varsa son sütundaki yere dön ve eksik adımı şimdi tamamla.
 
 ### 4.1 Proje çalışıyor mu?
 
 | Kontrol | Nasıl? | Eksikse |
 |---|---|---|
-| Veritabanı çalışıyor ve sıfırlanabiliyor. | `docker start book-db`, sonra `python reset_db.py`: `Database reset: 3 books, 1 review` | Hafta 6, 0.2 ve 1.2 |
-| Sunucu başlıyor. | `python -m uvicorn server:app`, sonra tarayıcıda `http://127.0.0.1:8000/docs` | Hafta 1, Hafta 4 |
+| Veritabanı çalışıyor ve sıfırlanabiliyor. | `docker start book-db`, sonra `python reset_db.py`: `Database reset: 3 books, 1 review` | Hafta 6: yeniden başlatma ek notu, 1.2 ve 5.1 |
+| Sunucu başlıyor. | `python -m uvicorn server:app`, sonra tarayıcıda `http://127.0.0.1:8000/docs` | Hafta 1; `/docs` sayfası: Hafta 3, 8.2 |
 | Bütün testler geçiyor. | `python -m pytest` | Hafta 7 |
-| Sunucu yeniden başlayınca eklenen kitap kalıyor. | Bir kitap ekle, sunucuyu durdurup başlat, kitabı oku. | Hafta 6, 4.3 |
+| Sunucu yeniden başlayınca eklenen kitap silinmiyor. | Bir kitap ekle, sunucuyu durdurup başlat, kitabı oku. | Hafta 6, 4.3 |
 
 ### 4.2 İstek ve yanıtı açıklayabiliyor musun?
 
 | Yapabilmen gereken | Örnek | Eksikse |
 |---|---|---|
 | Bir isteğin metodunu, yolunu, sorgu parametrelerini ve gövdesini ayırmak | `GET /books?search=api` ve gövdesi `{"rating": 3}` olan `PATCH /books/57`: Yol, sorgu parametresi ve gövde hangisi? | Hafta 1, Hafta 2, Hafta 3 |
-| Bir isteği curl ile göndermek ve yanıtın başlıklarını görmek | `curl -i -X DELETE http://127.0.0.1:8000/books/57` | Hafta 4, 5.1 |
+| Bir isteği curl ile göndermek ve yanıtın başlıklarını görmek | Sunucu çalışırken `curl -i -X DELETE http://127.0.0.1:8000/books/57`. Bu istek 57 numaralı kitabı siler; sonra `python reset_db.py` çalıştır. | Hafta 4, 5.1 |
 | Bir yanıtın durum kodunu ve gövdesini, onu hangi adımın verdiğiyle birlikte açıklamak | Deney 1'in on isteği | Bu hafta, Deney 1 |
 | `PUT` ile `PATCH` arasındaki farkı bir örnekle göstermek | Deney 3 | Hafta 4 |
 | Bir `422` yanıtında hatanın yerini (`loc`) ve nedenini (`msg`) okumak | `['body', 'rating']` | Hafta 5 |
-| Bir kuralın modele mi, fonksiyona mı yazılacağına karar vermek | `score` 1 ile 5 arasında; okur bir kitaba bir yorum | Hafta 5, Deney 5 |
+| Bir kuralın modele mi, fonksiyona mı yazılacağına karar vermek | `score` 1 ile 5 arasında olmalı; bir okur bir kitaba yalnızca bir yorum yazabilir. | Hafta 5, Deney 5 |
 
 ### 4.3 Kodu değiştirip kontrol edebiliyor musun?
 
@@ -500,7 +571,7 @@ Ara değerlendirmede kendi bilgisayarında, kendi projen üzerinde çalışacaks
 | `## Alan kuralları` | Hafta 5, 8.2 |
 | `## Veritabanı` | Hafta 6, 8.1 |
 | `## Testler` | Hafta 7, 7.1 |
-| `## Hata yanıtları` | Bu hafta, 6.1 |
+| `## Hata yanıtları` | Bu haftanın ödevi, 6.1 |
 
 Belgedeki her örnek isteği bir kez gönder ve yanıtın belgedeki gibi olduğunu kontrol et. Belge ile kod arasındaki fark da bir hatadır: Belgeyi okuyup istek gönderen biri, yazanı değil kodun yaptığını görür.
 
@@ -508,7 +579,7 @@ Belgedeki her örnek isteği bir kez gönder ve yanıtın belgedeki gibi olduğu
 
 ## 5. Bu haftanın sonundaki dosyalar
 
-`server.py`, `database.py` ve `reset_db.py` bu hafta değişmedi; Hafta 7'nin sonundaki hâlleriyle kalıyor. Deney 2'de ve Deney 3'te yaptığın değişiklikleri geri aldın. 6.2 alıştırmasında üçüncü değişikliği de geri alacaksın. `journey.py` dosyasını Hafta 9'da kullanmayacağız.
+`database.py` ve `reset_db.py` bu hafta değişmedi. `server.py` da haftanın sonunda Hafta 7'nin sonundaki hâline döner: Ekip arkadaşının iki değişikliğini Deney 2 ve Deney 3'te geri aldın, üçüncüsünü 6.2 alıştırmasında geri alacaksın. `journey.py` dosyasını Hafta 9'da kullanmayacağız.
 
 `test_server.py` dosyasının sonunda, Hafta 7'nin on testinin altında bu haftanın iki testi var:
 
@@ -536,7 +607,7 @@ Hafta 9'a bu dosyalarla ve 6.2 alıştırmasında düzelttiğin `server.py` ile 
 
 ---
 
-## 6. Ödev: belge ve bildirilen hata
+## 6. Ödev: belge, bildirilen hata ve Deney 1'in testleri
 
 ### 6.1 `README.md` belgesine hata yanıtlarını eklemek
 
@@ -553,7 +624,7 @@ Deney 1'de aynı durum kodunun farklı nedenlerle gelebildiğini gördük. API'y
 | `409` | `This reader has already reviewed this book` | Bu okur bu kitaba daha önce yorum yazmış. |
 | `422` | Hata listesi | İstek alan kurallarına uymuyor. Bkz. "Alan kuralları". |
 
-Bir istek birden fazla kurala uymuyorsa önce `422` döner: Gövde ve parametreler, kitabın var olup olmadığına bakılmadan kontrol edilir.
+Yol ve metot doğru, ama istek birden fazla kurala uymuyorsa önce `422` döner: Gövde ve parametreler, kitabın var olup olmadığına bakılmadan kontrol edilir.
 ```
 
 ### 6.2 Kendin yaz: bildirilen ikinci hata
@@ -567,9 +638,9 @@ Ekip arkadaşının üçüncü değişikliği hâlâ kodda. Bir okur şunu bildi
 1. Bildirimi bir teste çevir: `test_review_other_book`. Test, Ece'nin 73 numaralı kitaba yorumunu göndersin; yanıtın `201` olduğunu ve yorumun kitabının `73` olduğunu kontrol etsin.
 2. Testin kaldığını gör. Hata izindeki değerler bildirimle aynı mı?
 3. Hatanın yerini bul ve düzelt. Bütün testleri çalıştır.
-4. Hafta 7'nin 7.2 alıştırmasındaki `test_create_review` testi (Can'in 42 numaralı kitaba yorumu) bu hatayı neden yakalamadı? Bir cümleyle açıkla.
+4. Hafta 7'nin 7.2 alıştırmasındaki `test_create_review` testi (Can'ın 42 numaralı kitaba yorumu) bu hatayı neden yakalamadı? Bir cümleyle açıkla.
 
-**İpucu:** `409` yanıtını yalnızca bir satır veriyor. O satıra hangi koşulda gelindiğini oku: Sorgu, Ece'nin yorumlarından hangilerini buluyor?
+**İpucu:** Yorumun kitabı, yanıttaki `book_id` alanında. `409` yanıtını yalnızca bir satır veriyor. O satıra hangi koşulda gelindiğini oku: Sorgu, Ece'nin yorumlarından hangilerini buluyor?
 
 **Kontrol et:** Düzeltmeden sonra sonuç `13 passed` olmalı (7.2 ve 7.3 testlerin varsa daha fazla).
 
@@ -610,8 +681,8 @@ Kodunu yazıp denedikten sonra [ek nottaki cevapla](05_Supplement_Exercise_6_3_A
 3. Gövde, fonksiyon çağrılmadan önce kontrol edilir. Puan 5'ten büyük olduğu için istek bu adımda `422` ile reddedilir. Kitabın var olup olmadığına bakan kod fonksiyonun içinde olduğu için hiç çalışmaz.
 4. Yanıt, isteğin yanında sunucudaki veriye de bağlıdır. 9. istek 57 numaralı kitabı sildi ve `204` aldı. 10. istek geldiğinde kitap artık yoktu; fonksiyon onu bulamadı ve `404` döndü.
 5. `GET /books?available=false` isteğinde. `available` değeri `False` olur. `if available:` satırı `False` ile `None` değerini ayırmaz; ikisinde de süzme satırını atlar ve bütün kitaplar gelir. `is not None` ise yalnızca parametrenin hiç gönderilmediği durumda süzmeyi atlar.
-6. Kalan bir test, bildirilen hatayı tekrar ürettiğimizi gösterir. Düzeltmeden sonra aynı testin geçmesi, düzeltmenin o hatayı gerçekten giderdiğini kanıtlar. Önce düzeltseydik testin bu hatayı yakalayıp yakalamadığını hiç görmezdik. Test dosyada kaldığı için hata geri dönerse yine kalır.
-7. Göstermez. Testler yalnızca kontrol ettikleri davranışları korur. Tabloda `PUT` işleminin hiç testi yoktu; `GET /books` için `available` süzmesinin ve başka bir kitaba yorum yazmanın da. Değişikliklerin üçü de tam bu boş hücrelerdeki davranışları bozdu.
+6. Kalan bir test, bildirilen hatayı tekrar ürettiğimizi gösterir. Düzeltmeden sonra aynı testin geçmesi, düzeltmenin o hatayı gerçekten giderdiğini kanıtlar. Önce düzeltseydik testin bu hatayı yakalayıp yakalamadığını hiç görmezdik. Testi silmediğimiz için hata geri dönerse test yine kalır.
+7. Göstermez. Testler yalnızca kontrol ettikleri davranışları korur. Değişiklikler yapıldığında üç davranışın hiç testi yoktu: `PUT`, `available=false` süzmesi ve başka bir kitaba yorum yazmak. Değişikliklerin üçü de tam bu davranışları bozdu. Deney 3'teki tabloda `PUT` satırı boştu; süzmenin testini Deney 2'de ekledik, yorumunkini 6.2'de ekleyeceksin.
 
 ---
 

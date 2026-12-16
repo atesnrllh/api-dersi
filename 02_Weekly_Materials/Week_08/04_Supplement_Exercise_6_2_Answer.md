@@ -78,6 +78,6 @@ Testler:
 
 ## 4. `test_create_review` neden yakalamadı?
 
-Hafta 7'nin 7.2 alıştırmasındaki test, **Can**'in 42 numaralı kitaba yorumunu gönderiyordu. Başlangıç veritabanında Can'in hiç yorumu yok. Hatalı sorgu da Can için bir yorum bulamaz ve yorum `201` ile eklenir. Hata ancak daha önce **başka bir kitaba** yorum yazmış bir okurla görünür; o durumu kuran bir test yoktu.
+Hafta 7'nin 7.2 alıştırmasındaki test, **Can**'ın 42 numaralı kitaba yorumunu gönderiyordu. Başlangıç veritabanında Can'ın hiç yorumu yok. Hatalı sorgu da Can için bir yorum bulamaz ve yorum `201` ile eklenir. Hata ancak daha önce **başka bir kitaba** yorum yazmış bir okurla görünür; o durumu kuran bir test yoktu.
 
 Bir davranışı test ederken yalnızca "çalışıyor mu?" değil, "kural hangi durumları ayırıyor?" diye de sormak gerekir. Bu kural iki durumu ayırıyordu: aynı kitap (`409`) ve başka kitap (`201`). Hafta 7'de yalnızca birincinin testi vardı.
