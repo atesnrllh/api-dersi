@@ -38,9 +38,13 @@ Hafta 7'nin sonundaki dosyalarla başla:
 
 Kendi dosyalarından emin değilsen bu haftanın başlangıç dosyalarını kullan: [server.py](Starting_Code/server.py), [database.py](Starting_Code/database.py), [reset_db.py](Starting_Code/reset_db.py), [test_server.py](Starting_Code/test_server.py). Föydeki çıktılar bu dosyalarla alındı.
 
+Hafta 6'nın Deney 6'sında `database.py` dosyasına eklediğin `echo=True` ayarını kaldırdığından emin ol. Bu ayar dururken Deney 2'de bir test kalırsa, aradığın satır yüzlerce SQL satırının arasında kaybolur.
+
 > **Hafta 7'nin ödevini yaptıysan:** 7.2 ve 7.3 alıştırmalarında eklediğin testleri silme. O zaman test sayıların föydekinden fazla olur ve satır numaraları farklı görünür. 7.3'te yazdığın `test_replace_book` testi için Deney 3'te ayrıca bir not var.
 
 ### 0.2 Veritabanını başlat ve testleri çalıştır
+
+Testler Hafta 6'daki veritabanını kullanıyor; `book-db` kapsayıcısı çalışıyor olmalı. Bilgisayarını kapatıp açtıysan Hafta 6'nın [yeniden başlatma ek notundaki](../Week_06/04_Supplement_Restart.md) dört adımı izle.
 
 ```bash
 docker start book-db
@@ -72,28 +76,42 @@ On test geçiyorsa başlamaya hazırsın. Geçmeyen bir test varsa önce onu Haf
 
 ### 1.1 Önce tahmin et
 
-Aşağıdaki on isteğin her biri için **durum kodunu** tahmin et ve tablonun son sütununa yaz. İstekler sırayla gönderilecek; veritabanı başlangıç hâlinde: 42, 57 ve 73 numaralı kitaplar var, 42 numaralı kitabın Ece'den bir yorumu var.
+Aşağıdaki on isteğin her biri için **durum kodunu** tahmin et ve tablonun son sütununa yaz. İstekler sırayla gönderilecek; bir isteğin yaptığı değişiklik sonraki istekleri etkileyebilir. Veritabanı başlangıç hâlinde: 42, 57 ve 73 numaralı kitaplar var, 43 numaralı bir kitap yok. 42 numaralı kitabın Ece'den bir yorumu var.
 
-| No | İstek | Gövde | Tahminin |
-|---|---|---|---|
-| 1 | `GET /books/abc` | Yok | |
-| 2 | `GET /book/42` | Yok | |
-| 3 | `DELETE /books` | Yok | |
-| 4 | `PATCH /books/43` | `{"rating": 9}` | |
-| 5 | `PATCH /books/43` | `{"rating": 4}` | |
-| 6 | `POST /books/42/reviews` | `{"reader": "Ece", "comment": "", "score": 4}` | |
-| 7 | `POST /books/42/reviews` | `{"reader": "Ece", "comment": "Yine güzel.", "score": 4}` | |
-| 8 | `GET /books?available=hayır` | Yok | |
-| 9 | `DELETE /books/57` | Yok | |
-| 10 | `DELETE /books/57` | Yok | |
+Tahmin ederken şimdiye kadar gördüğümüz durum kodlarını hatırla:
+
+- `200`: İstek başarılı, yanıtta veri var.
+- `201`: Yeni bir kayıt oluşturuldu.
+- `204`: İstek başarılı, ama yanıtın gövdesi yok.
+- `404`: Aranan şey bulunamadı.
+- `405`: Adres var, ama bu metotla yapılan bir işlem yok.
+- `409`: İstek, sunucudaki veriyle çatışıyor.
+- `422`: İstek, alan kurallarına uymuyor.
+
+| No | İstek | Gövde | Bu istek neyi deniyor? | Tahminin |
+|---|---|---|---|---|
+| 1 | `GET /books/abc` | Yok | Kitap numarası yerine metinle okumak | |
+| 2 | `GET /book/42` | Yok | Tekil `/book` adresiyle okumak | |
+| 3 | `DELETE /books` | Yok | Bütün kitaplar adresini silmek | |
+| 4 | `PATCH /books/43` | `{"rating": 9}` | Olmayan bir kitaba kurala uymayan bir puan yazmak | |
+| 5 | `PATCH /books/43` | `{"rating": 4}` | Olmayan bir kitaba kurala uyan bir puan yazmak | |
+| 6 | `POST /books/42/reviews` | `{"reader": "Ece", "comment": "", "score": 4}` | Ece'nin bu kitaba ikinci yorumu, ama boş | |
+| 7 | `POST /books/42/reviews` | `{"reader": "Ece", "comment": "Yine güzel.", "score": 4}` | Ece'nin bu kitaba ikinci yorumu, bu kez dolu | |
+| 8 | `GET /books?available=hayır` | Yok | Ödünç durumuna göre süzerken Türkçe bir değer göndermek | |
+| 9 | `DELETE /books/57` | Yok | Bir kitabı silmek | |
+| 10 | `DELETE /books/57` | Yok | Aynı kitabı ikinci kez silmek | |
 
 2. istekteki tekil `/book` yolu bir yazım hatası değil; bilerek yazıldı.
 
 Bazı istekler iki ayrı nedenle reddedilebilir gibi görünüyor. Örneğin 4. istekte hem kitap yok hem de puan kurala uymuyor. Böyle bir istekte hangi kontrolün önce yapıldığını düşün.
 
+Tablonun tamamını doldurmadan 1.2'ye geçme: Önce tahmin edersen, yanıldığın yerleri görürsün.
+
 ### 1.2 İstekleri gönder
 
 `server.py` ile aynı klasörde `journey.py` adlı bir dosya oluştur. Sunucu başlatmaya gerek yok: Hafta 7'deki gibi `TestClient` istekleri doğrudan uygulamaya iletecek.
+
+`journey.py` bir test değil: İçinde `assert` yok ve pytest onu çalıştırmaz. Hafta 1'den beri kullandığımız `client.py` gibi, istekleri gönderip yanıtları ekrana yazan bir istemci; `TestClient` sayesinde sunucu başlatmaya gerek kalmıyor. Bu deneyde yanıtları kontrol etmiyoruz, anlamaya çalışıyoruz. Üç sonucu ödevde (6.3) testlere çevireceksin.
 
 ```python
 from fastapi.testclient import TestClient
@@ -153,7 +171,7 @@ python journey.py
 10: 404 {'detail': 'Book not found'}
 ```
 
-Tahminlerini çıktıyla karşılaştır.
+Tahminlerini çıktıyla karşılaştır ve yanıldığın satırları işaretle. Özellikle 4. ve 6. satırlara bak: 1.1'in sonundaki sorunun cevabı orada.
 
 ### 1.3 Kararı hangi adım verdi?
 
