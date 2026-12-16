@@ -14,15 +14,18 @@ Bu dosya, [uygulama föyünü](02_Practice.md) büyük resimle anlatır. Her bö
 - Hafta 6'da kitapları PostgreSQL veritabanına taşıdık. Artık sunucu kapanınca hiçbir kayıt kaybolmuyor.
 - Hafta 7'de testler yazdık. On test, bütün sunucuyu iki saniyede kontrol ediyor.
 
-**Bu hafta ne yapıyoruz?** Bu hafta yeni bir araç ya da yeni bir kavram yok. Kurduğumuz kataloğa baştan sona bakacağız ve iki soru soracağız:
-- Bir istek sunucuya gelince hangi adımlardan geçiyor? Yanıtı hangi adım veriyor?
-- Testlerimiz bu adımların hangilerini gerçekten koruyor?
+**Bu hafta ne yapıyoruz?** Bu hafta yeni bir araç ya da yeni bir kavram yok. Yedi haftada ayrı ayrı kurduğumuz parçaları birleştiriyoruz. Haftanın konusu iki soru:
+- **Bir yanıtı sunucunun hangi parçası verdi?** Her istek sunucuda aynı sırayla birkaç adımdan geçer ve yanıtı bu adımlardan biri verir. Örneğin iki 404 yanıtı çok farklı yerlerden gelebilir. Biri "böyle bir adres yok" der, öteki "böyle bir kitap yok".
+- **Testlerimiz neyi koruyor, neyi korumuyor?** Hafta 7'de on test yazdık ve hepsi geçiyor. Ama bir test yalnızca kontrol ettiği şeyi korur.
 
 **Neden?** Hafta 7'de testleri bir cevap anahtarına benzetmiştik. Öğretmen, cevap anahtarıyla kâğıtları hızlı ve eksiksiz okur. Ama cevap anahtarı yalnızca içindeki soruları puanlar. Anahtarda olmayan bir soru yanlış cevaplansa bile kimse fark etmez. Bu hafta tam bunu göreceğiz: On testin hepsi geçecek, ama sunucuda bozuk davranışlar olacak. Sonra anahtarımızda hangi soruların eksik olduğunu bulacağız.
 
-Bir neden daha var. Dönemin ilk yarısının sonundayız. Hafta 9'dan itibaren bu projenin üstüne yeni şeyler ekleyeceğiz. Bu yüzden temel sağlam olmalı. Bu hafta, projende eksik kalan adımları bulup tamamlama fırsatı.
+Bir neden daha var. Hafta 9'da isteğin yoluna yeni bir kontrol ekleyeceğiz: Bu isteği kim gönderdi? Bu kontrol, bizim fonksiyonumuz çalışmadan önce yapılacak. Bu hafta yolun adımlarını öğrenirsen, yeni kontrolün nereye girdiğini kolayca görürsün. Ayrıca projeye yeni şeyler eklemeden önce elimizdekini bir bütün olarak anlamalı ve eksiklerini tamamlamalıyız.
 
-**Haftanın sorusu:** Bir isteğin yanıtına bakarak sunucuda hangi adımda ne olduğunu söyleyebilir miyim? Söylediğimi bir testle kanıtlayabilir miyim?
+**Haftanın sonunda şunları yapabileceksin:**
+- Bir yanıtın durum koduna ve açıklamasına bakıp onu sunucuda hangi adımın verdiğini söylemek.
+- Kullanıcının bildirdiği bir hatayı bir teste çevirmek, testin kaldığını görmek ve hatayı düzeltmek.
+- Hangi işlemlerin testi olmadığını bir tabloyla bulmak ve eksik testi yazmak.
 
 ### Başlamadan önce: Birkaç kelime
 
@@ -36,11 +39,11 @@ Bu hafta yeni kavram yok. Ama bazı kelimeleri sık duyacaksın. Hepsini burada 
 
 **Akılda kalsın:** Bu hafta server.py dosyasında üç satırı değiştireceğiz. Ama bu değişikliklerin hepsini geri alacağız: ikisini deneylerde, üçüncüsünü ödevde. Haftanın sonunda yalnızca test dosyası büyüyor; test_server.py dosyasına iki yeni test ekleniyor. Bir de journey.py adında geçici bir dosya yazacağız. Onu yalnızca Deney 1'de kullanacağız.
 
-**Haftanın planı:**
+**Haftanın planı:** Deney 1 birinci soruya, Deney 2 ve Deney 3 ikinci soruya cevap veriyor. Bölüm 4'te de projeni kontrol ediyorsun.
 - **Deney 1:** On isteğin yanıtını önce tahmin edeceğiz, sonra göreceğiz. Her yanıtı sunucuda hangi adımın verdiğini bulacağız.
-- **Deney 2:** Bir ekip arkadaşımız üç satırı "sadeleştirecek" ve testlerin hepsi yine geçecek. Sonra bir kütüphaneci bir hata bildirecek. Hatayı bu bildirimden yola çıkarak bulacağız.
+- **Deney 2:** Bir ekip arkadaşımız üç satırı "sadeleştirecek" ve testlerin hepsi yine geçecek. Kodu bilerek bozuyoruz, çünkü gerçek projelerde kod çoğu zaman böyle, iyi niyetli küçük bir değişiklikle bozulur. Sonra bir kütüphaneci bir hata bildirecek. Hatayı bu bildirimden yola çıkarak bulacağız.
 - **Deney 3:** Testlerin haritasını çıkaracağız. Testi olmayan bir işlem için test yazacağız. Bu test, ikinci bir hatayı yakalayacak.
-- **Bölüm 4:** Projendeki eksikleri bir kontrol listesiyle bulacağız.
+- **Bölüm 4:** Projendeki eksikleri bir kontrol listesiyle bulacağız. Hafta 9 bu projenin üstüne kurulacak.
 
 **Ödev:** Üç parçası var. README belgesine hata yanıtlarını ekleyeceksin. Bir okurun bildirdiği üçüncü hatayı bulacaksın. Deney 1'deki üç sonuç için de test yazacaksın.
 
@@ -102,6 +105,11 @@ Hasta geri çevrildiğinde "Beni kim geri çevirdi?" diye sorabilir. Cevap danı
 - **8. istek:** Kitap listesini ödünç durumuna göre süzmek istiyor. Ama değer olarak Türkçe "hayır" kelimesini gönderiyor.
 - **9. istek:** 57 numaralı kitabı siliyor.
 - **10. istek:** Aynı silme isteğini bir kez daha gönderiyor.
+
+**Bu istekler neden seçildi?** Bu on istek rastgele seçilmedi. Üç kurala göre seçildi:
+- **Her adımdan en az bir istek.** Bir istek sunucuda sırayla birkaç adımdan geçer. Bu adımları 1.3'te göreceğiz. Her adımın yanıt verdiği en az bir istek var.
+- **Şimdiye kadar gördüğümüz her durum kodu.** 404, 405, 409, 422 ve başarılı bir silmenin 204'ü. Hepsini önceki haftalarda ayrı ayrı görmüştük. Burada yan yana geliyorlar.
+- **Yalnızca bir yeri farklı istek çiftleri.** 4. ve 5. istekler yalnızca puanda farklı. 6. ve 7. istekler yalnızca yorumda farklı. 9. ve 10. istekler ise tamamen aynı. Bir çiftte yanıt değişiyorsa, nedeni o tek farktır.
 
 **Neden önce tahmin?** Tahmin etmeden çıktıya bakarsan her yanıt sana mantıklı gelir. Önce tahmin edersen yanıldığın yerleri görürsün. Asıl öğrenme o yerlerde olur. Bu yüzden tablonun tamamını doldurmadan 1.2'ye geçme.
 
