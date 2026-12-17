@@ -85,6 +85,13 @@ Karşılaştırmakla uğraşmak istemiyorsan haftanın başlangıç dosyaların�
 - test_server.py satırındaki on nokta: Her nokta, geçen bir test.
 - En alttaki "10 passed": On testin hepsi geçti.
 
+**Hatırlatma: Bir test ne yapıyordu?** Hafta 7'de gördüğümüz gibi bir test, bir istek gönderen ve yanıtı kendisi kontrol eden küçük bir fonksiyondur. Kontrolü assert satırları yapar: Her assert, yanıttan gelen değeri bizim beklediğimiz değerle karşılaştırır. Föy bunu test_server.py dosyasındaki ilk testte, test_get_book testinde gösteriyor. Test, 42 numaralı kitabı okuyan isteği gönderiyor. Sonra iki şeyi kontrol ediyor: Gelen durum kodu, beklediğimiz 200 mü? Gelen ad, beklediğimiz ad mı?
+- assert satırlarının hepsi doğruysa test geçer. Çıktıda bir nokta görünür.
+- Bir assert yanlışsa test o satırda kalır. Çıktıda F harfi görünür ve pytest, gelen değerle beklenen değeri yan yana gösterir.
+- Her testten önce veritabanı başlangıç hâline getirilir. Bunu Hafta 7'nin 2.3 bölümünde kurmuştuk. Bu yüzden beklediğimiz değerleri önceden biliyoruz.
+
+Çıktıdaki on nokta, on testin onunun da geçtiğini gösteriyor.
+
 On test geçiyorsa başlamaya hazırsın. Geçmeyen bir test varsa önce onu Hafta 7'deki adımlarla düzelt.
 
 **Neden?** Bu hafta testlere hem güveneceğiz hem de onları sorgulayacağız. Deney 2'de "Testler geçiyor, ama bir şey bozuk" diyeceğiz. Bunu diyebilmek için önce testlerin gerçekten geçtiğini görmeliyiz.

@@ -89,6 +89,22 @@ test_server.py ..........                                                [100%]
 ============================== 10 passed in 1.85s ==============================
 ```
 
+**Hatırlatma: Bir test ne yapıyordu?** Hafta 7'de gördüğümüz gibi bir test, bir istek gönderen ve yanıtı kendisi kontrol eden küçük bir fonksiyondur. Kontrolü `assert` satırları yapar: Her `assert`, yanıttan gelen değeri bizim beklediğimiz değerle karşılaştırır. `test_server.py` dosyasındaki ilk test:
+
+```python
+def test_get_book():
+    response = client.get("/books/42")  # ← istek: 42 numaralı kitabı oku
+
+    assert response.status_code == 200  # ← gelen durum kodu, beklediğimiz 200 mü?
+    assert response.json()["title"] == "API Yolculuğu"  # ← gelen ad, beklediğimiz ad mı?
+```
+
+- `assert` satırlarının hepsi doğruysa test **geçer**; çıktıda bir nokta (`.`) görünür.
+- Bir `assert` yanlışsa test o satırda **kalır**; çıktıda `F` görünür ve pytest, gelen değerle beklenen değeri yan yana gösterir.
+- Her testten önce veritabanı başlangıç hâline getirilir (Hafta 7, 2.3). Bu yüzden beklediğimiz değerleri önceden biliyoruz.
+
+Yukarıdaki çıktıdaki on nokta, on testin onunun da geçtiğini gösteriyor.
+
 On test geçiyorsa başlamaya hazırsın. Geçmeyen bir test varsa önce onu Hafta 7'deki adımlarla düzelt. Deney 2, "testler geçiyor ama bir şey bozuk" durumunu inceliyor; bunu görebilmek için başta bütün testlerin geçmesi gerekiyor.
 
 Bu haftanın deneylerinde `uvicorn` ile sunucu başlatmıyoruz: Hafta 7'deki gibi, istekleri `TestClient` doğrudan uygulamaya iletiyor. Sunucuyu yalnızca 4. bölümdeki kontrollerde başlatacaksın.
