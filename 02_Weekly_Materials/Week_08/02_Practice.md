@@ -256,9 +256,31 @@ Tablodan üç sonuç çıkıyor:
 
 ### 1.4 Kodda nereye vardı?
 
-1.3'teki tablo her yanıtı hangi adımın verdiğini söyledi. Şimdi her isteği `server.py` dosyasında baştan sona izleyelim: Hangi adımlardan geçti, hangi satırda döndü?
+1.3'teki tablo her yanıtı hangi adımın verdiğini söyledi. Şimdi her isteği `server.py` dosyasında baştan sona izleyelim: Hangi adımlardan geçti, hangi satırda döndü ve neden o durum kodunu aldı?
 
-Her istek için önce izi tek satırda yazıyoruz. Sonra isteğin kodda uğradığı satırları, uğradığı sırayla veriyoruz; fonksiyonun geri kalanı yok. Yorum satırları adımı söyler: `↓` altındaki satırı, `←` kendi satırını gösterir. "Burada döndü" yazan yer, yanıtın verildiği satırdır; istek ondan sonraki satırlara ulaşmadı.
+Önce dört adımın kodda nerede durduğuna bakalım:
+
+| Adım | Kodda neresi? |
+|---|---|
+| 1. Yolu ve metodu eşleştirmek | Dekoratörler: `@app.get(...)` gibi satırlar |
+| 2. Parametreleri ve gövdeyi kontrol etmek | Fonksiyonun `def` satırındaki parametreler ve gövdenin modeli |
+| 3. Fonksiyonu çalıştırmak | Fonksiyonun içindeki satırlar |
+| 4. Yanıtı hazırlamak | Dekoratördeki `status_code` ve `response_model` |
+
+1. adımın baktığı yer, `server.py` dosyasındaki sekiz dekoratör. FastAPI, gelen her isteğin metodunu ve yolunu bu sekiz satırla karşılaştırır:
+
+```python
+@app.get("/books", response_model=list[BookPublic])
+@app.get("/books/{book_id}", response_model=BookPublic)
+@app.post("/books", status_code=201, response_model=BookPublic)
+@app.delete("/books/{book_id}", status_code=204)
+@app.put("/books/{book_id}", response_model=BookPublic)
+@app.patch("/books/{book_id}", response_model=BookPublic)
+@app.get("/books/{book_id}/reviews", response_model=list[ReviewPublic])
+@app.post("/books/{book_id}/reviews", status_code=201, response_model=ReviewPublic)
+```
+
+Her istek için üç şey veriyoruz: isteğin izi, kodda uğradığı satırlar ve durum kodunun nedeni. Satırlar isteğin uğradığı sırayla yazılı; fonksiyonun geri kalanı yok. Yorum satırları adımı söyler: `↓` altındaki satırı, `←` kendi satırını gösterir. "Burada döndü" yazan yer, yanıtın verildiği satırdır; istek ondan sonraki satırlara ulaşmadı.
 
 **1. istek:** `GET /books/abc`
 
@@ -271,32 +293,19 @@ Her istek için önce izi tek satırda yazıyoruz. Sonra isteğin kodda uğradı
 def get_book(book_id: int = Path(gt=0)):
 ```
 
-Fonksiyonun içindeki satırların hiçbiri çalışmadı.
+**Neden `422`?** Yol ve metot eşleşti, ama `abc` bir tam sayıya çevrilemedi. Parametrenin türüne ya da kuralına uymayan istek `422` alır; fonksiyonun içi hiç çalışmaz.
 
 **2. istek:** `GET /book/42`
 
 **İz:** 1. adımda döndü: `404 Not Found`.
 
-Hangi yolların ve metotların karşılandığını dekoratörler söyler. `server.py` dosyasındaki sekiz dekoratör şunlar:
-
-```python
-@app.get("/books", response_model=list[BookPublic])  # ← /books: GET var
-@app.get("/books/{book_id}", response_model=BookPublic)
-@app.post("/books", status_code=201, response_model=BookPublic)  # ← /books: POST var
-@app.delete("/books/{book_id}", status_code=204)  # ← DELETE yalnızca tek kitap için
-@app.put("/books/{book_id}", response_model=BookPublic)
-@app.patch("/books/{book_id}", response_model=BookPublic)
-@app.get("/books/{book_id}/reviews", response_model=list[ReviewPublic])
-@app.post("/books/{book_id}/reviews", status_code=201, response_model=ReviewPublic)
-```
-
-Sekiz satırın hiçbirinde `/book` yolu yok. İstek hiçbir fonksiyonla eşleşmedi ve 1. adımda döndü; fonksiyonlarımızın hiçbiri çalışmadı.
+**Neden `404`?** Sekiz dekoratörün yollarının hepsi `/books` ile başlıyor; `/book/42` hiçbirine uymuyor. İsteğin yolu hiçbir dekoratöre uymazsa FastAPI `404 Not Found` verir. Fonksiyonlarımızın hiçbiri çalışmadı.
 
 **3. istek:** `DELETE /books`
 
 **İz:** 1. adımda döndü: `405`.
 
-Aynı sekiz dekoratöre yeniden bak. `/books` yolu yalnızca işaretli iki satırda var: `get` ve `post` ile. `delete` yalnızca `/books/{book_id}` yolu için yazılmış. Yol var, ama bu metotla eşleşen bir fonksiyon yok; istek 1. adımda döndü.
+**Neden `405`, neden `404` değil?** Bu kez yol uyuyor: `/books` yolu iki dekoratörde var. Ama o iki satırın metotları `get` ve `post`; `delete` değil. İsteğin yolu uyar ama metodu uymazsa FastAPI `405 Method Not Allowed` verir. Fonksiyonlarımızın hiçbiri çalışmadı.
 
 **4. istek:** `PATCH /books/43`, gövde `{"rating": 9}`
 
@@ -316,7 +325,7 @@ class BookUpdate(BaseModel):
     rating: float | None = Field(default=None, ge=0, le=5)
 ```
 
-Fonksiyonun içi çalışmadı; bu yüzden 43 numaralı kitabın olmadığını kimse söylemedi.
+**Neden `422`, neden `404` değil?** Gövdedeki puan kurala uymadı ve istek 2. adımda döndü. Kitabın olup olmadığına 3. adımda, fonksiyonun içinde bakılır; istek oraya ulaşmadı.
 
 **5. istek:** `PATCH /books/43`, gövde `{"rating": 4}`
 
@@ -336,7 +345,7 @@ def update_book(book_data: BookUpdate, book_id: int = Path(gt=0)):
             raise HTTPException(status_code=404, detail="Book not found")
 ```
 
-4. ve 5. isteğin tek farkı puan. 4. istek 2. adımda kaldı; 5. istek 3. adıma ulaşabildi ve kitabın olmadığını orada öğrendi.
+**Neden `404`?** 4. istekle tek farkı puan. Puan kurala uyduğu için istek bu kez 3. adıma ulaştı; fonksiyon kitabı bulamadı ve bizim `raise` satırımız `404` verdi. 2. istekteki `404` ile durum kodu aynı, ama yeri farklı: Orada FastAPI "böyle bir yol yok" dedi; burada bizim kodumuz "böyle bir kitap yok" diyor.
 
 **6. istek:** `POST /books/42/reviews`, boş yorum
 
@@ -356,7 +365,7 @@ class ReviewCreate(BaseModel):
     comment: str = Field(min_length=1)
 ```
 
-Fonksiyonun içi çalışmadı; bu yüzden Ece'nin eski yorumuna hiç bakılmadı.
+**Neden `422`, neden `409` değil?** Boş yorum kurala uymadı ve istek 2. adımda döndü. Ece'nin eski yorumuna 3. adımda, fonksiyonun içinde bakılır; istek oraya ulaşmadı.
 
 **7. istek:** `POST /books/42/reviews`, dolu yorum
 
@@ -379,7 +388,7 @@ def create_review(review_data: ReviewCreate, book_id: int = Path(gt=0)):
             raise HTTPException(status_code=409, detail="This reader has already reviewed this book")
 ```
 
-Yorumu veritabanına yazan satırlar bunların altında; istek onlara ulaşmadı.
+**Neden `409`?** 6. istekle tek farkı yorum. Yorum kurala uyduğu için istek bu kez 3. adıma ulaştı. Kitap var, ama Ece'nin bu kitaba zaten bir yorumu var: İstek sunucudaki veriyle çatıştı ve bizim `raise` satırımız `409` verdi. Yorumu veritabanına yazan satırlara ulaşılmadı.
 
 **8. istek:** `GET /books?available=hayır`
 
@@ -392,7 +401,7 @@ Yorumu veritabanına yazan satırlar bunların altında; istek onlara ulaşmadı
 def get_books(search: str = "", available: bool | None = None):
 ```
 
-Fonksiyonun içindeki satırların hiçbiri çalışmadı.
+**Neden `422`?** 1. istekteki nedenle: Yol ve metot eşleşti, ama `hayır` mantıksal bir değere çevrilemedi. Parametrenin türüne uymayan istek `422` alır; fonksiyonun içi hiç çalışmaz.
 
 **9. istek:** `DELETE /books/57`
 
@@ -415,7 +424,7 @@ def delete_book(book_id: int = Path(gt=0)):
         session.commit()
 ```
 
-Fonksiyon sonuna kadar çalıştı ve bir şey döndürmedi. 4. adımda yanıt, dekoratördeki `status_code=204` ile ve gövdesiz gönderildi. On istek içinde dört adımın hepsinden geçen tek istek bu.
+**Neden `204`?** Hiçbir adım isteği geri çevirmedi: Fonksiyon sonuna kadar çalıştı ve kitabı sildi. Geri gönderilecek bir şey kalmadığı için yanıt 4. adımda, dekoratördeki `status_code=204` ile ve gövdesiz gönderildi. On istek içinde dört adımın hepsinden geçen tek istek bu.
 
 **10. istek:** `DELETE /books/57`, ikinci kez
 
@@ -432,7 +441,7 @@ Fonksiyon sonuna kadar çalıştı ve bir şey döndürmedi. 4. adımda yanıt, 
             raise HTTPException(status_code=404, detail="Book not found")
 ```
 
-Kitabı silen satırlara ulaşılmadı.
+**Neden `404`?** İstek 9. istekle aynı, ama kitap artık yok. Fonksiyon onu bulamadı ve bizim `raise` satırımız `404` verdi. Kitabı silen satırlara ulaşılmadı.
 
 Fonksiyonun içinde de bir sıra var: 7. isteğin kodunda görüldüğü gibi, `create_review` önce kitabın var olup olmadığına bakıyor; kitap yoksa okurun yorumlarına hiç bakmadan `404` döner. Bu sırayı FastAPI değil, biz belirliyoruz: Kodda hangi kontrol önce yazıldıysa o önce yapılır. Kontrollerin sırasını ve bir istekte birden fazla `422` hatası olduğunda ne olduğunu [ek notta](03_Supplement_Check_Order.md) görebilirsin.
 
