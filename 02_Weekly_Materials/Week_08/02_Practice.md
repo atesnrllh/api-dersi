@@ -197,7 +197,7 @@ show("10:", client.delete("/books/57"))
 
 | Kod | Ne yapar? |
 |---|---|
-| `show(label, response)` | Bir yanıtı tek satırda yazar. `204` yanıtının gövdesi yoktur, bu yüzden yalnızca durum kodu yazılır. `422` yanıtının `detail` listesindeki ilk hatanın yalnızca yeri (`loc`) yazılır, çünkü hatanın tamamı uzundur. Öteki yanıtlarda gövdenin tamamı yazılır. |
+| `show(label, response)` | Bir yanıtı tek satırda yazar. `204 No Content`, "işlem başarılı, ama yanıtın gövdesi yok" demektir: Silinen kitap artık olmadığı için sunucunun geri gönderecek bir şeyi yoktur (Hafta 4, Deney 1). Gövde boş olduğu için `response.json()` hata verir; bu yüzden `204` yanıtında yalnızca durum kodu yazılır. `422` yanıtının `detail` listesindeki ilk hatanın yalnızca yeri (`loc`) yazılır, çünkü hatanın tamamı uzundur. Öteki yanıtlarda gövdenin tamamı yazılır. |
 | `reset_database()` | İstekleri veritabanının başlangıç hâliyle göndermek için. Hafta 7'de testlerin başında yaptığımızın aynısı. |
 | `show("1: ", client.get(...))` | İsteği gönderir ve yanıtı hemen `show` fonksiyonuna verir. `"1: "` etiketindeki boşluk, çıktıdaki sütunları `"10:"` etiketiyle hizalamak için. |
 
