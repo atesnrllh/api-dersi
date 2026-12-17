@@ -240,15 +240,28 @@ Tablodan üç sonuç çıkıyor:
 
 ### 1.4 Kodda nereye vardı?
 
-Her isteğin `server.py` dosyasında kararı veren satırlarına bakalım. Fonksiyonların tamamını değil, yalnızca o satırları veriyoruz. Kararı veren yeri ok işaretli yorum gösteriyor: `←` kendi satırını, `↓` altındaki satırı gösterir.
+1.3'teki tablo her yanıtı hangi adımın verdiğini söyledi. Şimdi her isteği `server.py` dosyasında baştan sona izleyelim: Hangi adımlardan geçti, hangi satırda döndü?
 
-**1. istek** (`GET /books/abc`): Yol, `get_book` fonksiyonuyla eşleşti. Kararı parametredeki `int` veriyor: Kimlik tam sayı olmalı; `abc` bu türe çevrilemedi.
+Her istek için önce izi tek satırda yazıyoruz. Sonra isteğin kodda uğradığı satırları, uğradığı sırayla veriyoruz; fonksiyonun geri kalanı yok. Yorum satırları adımı söyler: `↓` altındaki satırı, `←` kendi satırını gösterir. "Burada döndü" yazan yer, yanıtın verildiği satırdır; istek ondan sonraki satırlara ulaşmadı.
+
+**1. istek:** `GET /books/abc`
+
+**İz:** 1. adım geçti → 2. adımda döndü: `422`.
 
 ```python
-def get_book(book_id: int = Path(gt=0)):  # ← int: "abc" tam sayıya çevrilemedi
+# 1. adım ↓ yol ve metot eşleşti: get_book çalışacak
+@app.get("/books/{book_id}", response_model=BookPublic)
+# 2. adım ↓ book_id tam sayı olmalı; "abc" çevrilemedi. Burada döndü: 422
+def get_book(book_id: int = Path(gt=0)):
 ```
 
-**2. ve 3. istek** (`GET /book/42`, `DELETE /books`): Hangi yolların ve metotların karşılandığını dekoratörler söyler. `server.py` dosyasındaki sekiz dekoratör şunlar:
+Fonksiyonun içindeki satırların hiçbiri çalışmadı.
+
+**2. istek:** `GET /book/42`
+
+**İz:** 1. adımda döndü: `404 Not Found`.
+
+Hangi yolların ve metotların karşılandığını dekoratörler söyler. `server.py` dosyasındaki sekiz dekoratör şunlar:
 
 ```python
 @app.get("/books", response_model=list[BookPublic])  # ← /books: GET var
@@ -261,75 +274,149 @@ def get_book(book_id: int = Path(gt=0)):  # ← int: "abc" tam sayıya çevrilem
 @app.post("/books/{book_id}/reviews", status_code=201, response_model=ReviewPublic)
 ```
 
-2. istek: Hiçbir satırda `/book` yolu yok; yanıt `404 Not Found`. 3. istek: `/books` yolu yalnızca işaretli iki satırda var, `get` ve `post` ile. `delete` yalnızca `/books/{book_id}` yolu için yazılmış; yanıt `405`.
+Sekiz satırın hiçbirinde `/book` yolu yok. İstek hiçbir fonksiyonla eşleşmedi ve 1. adımda döndü; fonksiyonlarımızın hiçbiri çalışmadı.
 
-**4. istek** (`PATCH /books/43`, puan `9`): Yol, `update_book` fonksiyonuyla eşleşti. Fonksiyondaki `book_data: BookUpdate`, gövdenin bu modele göre kontrol edileceğini söylüyor. Modeldeki `le=5`, yani "en fazla 5" kuralı 9'u reddetti.
+**3. istek:** `DELETE /books`
+
+**İz:** 1. adımda döndü: `405`.
+
+Aynı sekiz dekoratöre yeniden bak. `/books` yolu yalnızca işaretli iki satırda var: `get` ve `post` ile. `delete` yalnızca `/books/{book_id}` yolu için yazılmış. Yol var, ama bu metotla eşleşen bir fonksiyon yok; istek 1. adımda döndü.
+
+**4. istek:** `PATCH /books/43`, gövde `{"rating": 9}`
+
+**İz:** 1. adım geçti → 2. adımda döndü: `422`.
 
 ```python
-def update_book(book_data: BookUpdate, book_id: int = Path(gt=0)):  # ← gövdenin modeli: BookUpdate
+# 1. adım ↓ yol ve metot eşleşti: update_book çalışacak
+@app.patch("/books/{book_id}", response_model=BookPublic)
+# 2. adım ↓ book_id: 43 bir tam sayı ve 0'dan büyük. Gövde BookUpdate modeline göre kontrol edilir
+def update_book(book_data: BookUpdate, book_id: int = Path(gt=0)):
 ```
 
 ```python
 class BookUpdate(BaseModel):
     # ... (öteki alanlar)
-    rating: float | None = Field(default=None, ge=0, le=5)  # ← le=5: 9 reddedildi
+    # 2. adım ↓ puan en fazla 5 olabilir (le=5); 9 reddedildi. Burada döndü: 422
+    rating: float | None = Field(default=None, ge=0, le=5)
 ```
 
-**5. istek** (`PATCH /books/43`, puan `4`): Gövde kurallara uyduğu için `update_book` fonksiyonu çalıştı. Kitabı arayan satır bir şey bulamadı ve `if book is None` satırının altındaki `raise` yanıt verdi.
+Fonksiyonun içi çalışmadı; bu yüzden 43 numaralı kitabın olmadığını kimse söylemedi.
+
+**5. istek:** `PATCH /books/43`, gövde `{"rating": 4}`
+
+**İz:** 1. adım geçti → 2. adım geçti → 3. adımda döndü: `404 Book not found`.
 
 ```python
-        book = session.get(Book, book_id)  # ← 43 numaralı kitap yok: None
+# 1. adım ↓ yol ve metot eşleşti: update_book çalışacak
+@app.patch("/books/{book_id}", response_model=BookPublic)
+# 2. adım ↓ 43 geçerli bir kimlik; puan 4 kurala uyuyor. Geçti
+def update_book(book_data: BookUpdate, book_id: int = Path(gt=0)):
+    with Session(engine) as session:
+        # 3. adım ↓ fonksiyon çalıştı; 43 numaralı kitap yok: None
+        book = session.get(Book, book_id)
 
         if book is None:
-            raise HTTPException(status_code=404, detail="Book not found")  # ← 5. istek burada döndü
+            # ↓ burada döndü: 404 Book not found
+            raise HTTPException(status_code=404, detail="Book not found")
 ```
 
-**6. istek** (boş yorum): Yol, `create_review` fonksiyonuyla eşleşti. Fonksiyondaki `review_data: ReviewCreate`, gövdenin bu modele göre kontrol edileceğini söylüyor. Modeldeki `min_length=1`, yani "en az bir karakter" kuralı boş yorumu reddetti.
+4. ve 5. isteğin tek farkı puan. 4. istek 2. adımda kaldı; 5. istek 3. adıma ulaşabildi ve kitabın olmadığını orada öğrendi.
+
+**6. istek:** `POST /books/42/reviews`, boş yorum
+
+**İz:** 1. adım geçti → 2. adımda döndü: `422`.
 
 ```python
-def create_review(review_data: ReviewCreate, book_id: int = Path(gt=0)):  # ← gövdenin modeli: ReviewCreate
+# 1. adım ↓ yol ve metot eşleşti: create_review çalışacak
+@app.post("/books/{book_id}/reviews", status_code=201, response_model=ReviewPublic)
+# 2. adım ↓ book_id: 42 geçerli. Gövde ReviewCreate modeline göre kontrol edilir
+def create_review(review_data: ReviewCreate, book_id: int = Path(gt=0)):
 ```
 
 ```python
 class ReviewCreate(BaseModel):
     # ... (öteki alanlar)
-    comment: str = Field(min_length=1)  # ← min_length=1: boş yorum reddedildi
+    # 2. adım ↓ yorum en az bir karakter olmalı (min_length=1); boş yorum reddedildi. Burada döndü: 422
+    comment: str = Field(min_length=1)
 ```
 
-**7. istek** (Ece'nin dolu yorumu): Gövde kurallara uydu ve `create_review` çalıştı. Kitap var; sorgu, Ece'nin bu kitaba yazdığı yorumu buldu ve `409` satırı yanıt verdi.
+Fonksiyonun içi çalışmadı; bu yüzden Ece'nin eski yorumuna hiç bakılmadı.
+
+**7. istek:** `POST /books/42/reviews`, dolu yorum
+
+**İz:** 1. adım geçti → 2. adım geçti → 3. adımda döndü: `409`.
 
 ```python
-        # ↓ önce: kitap var mı? 42 var
+# 1. adım ↓ yol ve metot eşleşti: create_review çalışacak
+@app.post("/books/{book_id}/reviews", status_code=201, response_model=ReviewPublic)
+# 2. adım ↓ 42 geçerli bir kimlik; gövde ReviewCreate kurallarına uyuyor. Geçti
+def create_review(review_data: ReviewCreate, book_id: int = Path(gt=0)):
+    with Session(engine) as session:
+        # 3. adım ↓ fonksiyon çalıştı. Önce: kitap var mı? 42 var, devam
         if session.get(Book, book_id) is None:
             raise HTTPException(status_code=404, detail="Book not found")
 
-        # ↓ sonra: bu kitapta Ece'nin yorumu var mı?
+        # ↓ sonra: bu kitapta Ece'nin yorumu var mı? Var
         statement = select(Review).where(Review.book_id == book_id).where(Review.reader == review_data.reader)
         if session.exec(statement).first() is not None:
-            # ↓ 7. istek burada döndü
+            # ↓ burada döndü: 409
             raise HTTPException(status_code=409, detail="This reader has already reviewed this book")
 ```
 
-**8. istek** (`?available=hayır`): Yol, `get_books` fonksiyonuyla eşleşti. Kararı parametredeki `bool` veriyor: `available` mantıksal bir değer bekliyor; `hayır` bu türe çevrilemedi.
+Yorumu veritabanına yazan satırlar bunların altında; istek onlara ulaşmadı.
+
+**8. istek:** `GET /books?available=hayır`
+
+**İz:** 1. adım geçti → 2. adımda döndü: `422`.
 
 ```python
-def get_books(search: str = "", available: bool | None = None):  # ← bool: "hayır" çevrilemedi
+# 1. adım ↓ yol ve metot eşleşti: get_books çalışacak
+@app.get("/books", response_model=list[BookPublic])
+# 2. adım ↓ available mantıksal bir değer olmalı; "hayır" çevrilemedi. Burada döndü: 422
+def get_books(search: str = "", available: bool | None = None):
 ```
 
-**9. ve 10. istek** (`DELETE /books/57`, iki kez): İkisi de `delete_book` fonksiyonunu çalıştırdı. 9. istekte kitap bulundu ve silindi; yanıtın `204` olmasını dekoratördeki `status_code=204` sağladı. 10. istekte kitap artık yoktu; `if book is None` satırının altındaki `raise` yanıt verdi.
+Fonksiyonun içindeki satırların hiçbiri çalışmadı.
+
+**9. istek:** `DELETE /books/57`
+
+**İz:** 1. adım geçti → 2. adım geçti → 3. adım geçti → 4. adım: `204`.
 
 ```python
-@app.delete("/books/{book_id}", status_code=204)  # ← 9. isteğin durum kodu
+# 1. adım ↓ yol ve metot eşleşti: delete_book çalışacak
+@app.delete("/books/{book_id}", status_code=204)
+# 2. adım ↓ 57 bir tam sayı ve 0'dan büyük. Geçti
 def delete_book(book_id: int = Path(gt=0)):
     with Session(engine) as session:
+        # 3. adım ↓ fonksiyon çalıştı; 57 numaralı kitap bulundu
         book = session.get(Book, book_id)
 
         if book is None:
-            raise HTTPException(status_code=404, detail="Book not found")  # ← 10. istek burada döndü
+            raise HTTPException(status_code=404, detail="Book not found")
 
-        session.delete(book)  # ← 9. istek: kitap silindi
+        # ↓ kitap silindi
+        session.delete(book)
         session.commit()
 ```
+
+Fonksiyon sonuna kadar çalıştı ve bir şey döndürmedi. 4. adımda yanıt, dekoratördeki `status_code=204` ile ve gövdesiz gönderildi. On istek içinde dört adımın hepsinden geçen tek istek bu.
+
+**10. istek:** `DELETE /books/57`, ikinci kez
+
+**İz:** 1. adım geçti → 2. adım geçti → 3. adımda döndü: `404 Book not found`.
+
+İlk iki adım 9. istekle aynı. Fark, fonksiyonun içinde:
+
+```python
+        # 3. adım ↓ fonksiyon çalıştı; 57 numaralı kitap artık yok: None
+        book = session.get(Book, book_id)
+
+        if book is None:
+            # ↓ burada döndü: 404 Book not found
+            raise HTTPException(status_code=404, detail="Book not found")
+```
+
+Kitabı silen satırlara ulaşılmadı.
 
 Fonksiyonun içinde de bir sıra var: 7. isteğin kodunda görüldüğü gibi, `create_review` önce kitabın var olup olmadığına bakıyor; kitap yoksa okurun yorumlarına hiç bakmadan `404` döner. Bu sırayı FastAPI değil, biz belirliyoruz: Kodda hangi kontrol önce yazıldıysa o önce yapılır. Kontrollerin sırasını ve bir istekte birden fazla `422` hatası olduğunda ne olduğunu [ek notta](03_Supplement_Check_Order.md) görebilirsin.
 
