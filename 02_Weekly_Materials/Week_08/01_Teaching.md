@@ -40,7 +40,7 @@ Yani haftanın sonunda server.py başladığı hâline dönüyor. Bu hafta katal
 ### Haftanın planı
 
 Üç koşulu sırayla ele alıyoruz. Deney 1 birinci koşul için: isteğin yolu. Deney 2 ve Deney 3 ikinci koşul için: testler. Bölüm 4 üçüncü koşul için: kendi projen.
-- **Deney 1:** On isteğin yanıtını önce tahmin edeceğiz, sonra göreceğiz. Her yanıtı sunucuda hangi adımın verdiğini bulacağız.
+- **Deney 1:** On isteğin yanıtını önce tahmin edeceğiz, sonra göreceğiz. Her yanıtı sunucuda hangi adımın verdiğini bulacağız ve her isteği kodda adım adım izleyeceğiz.
 - **Deney 2:** Bir ekip arkadaşımız üç satırı "sadeleştirecek" ve testlerin hepsi yine geçecek. Kodu bilerek bozuyoruz, çünkü gerçek projelerde kod çoğu zaman böyle, iyi niyetli küçük bir değişiklikle bozulur. Sonra bir kütüphaneci bir hata bildirecek. Hatayı bu bildirimden yola çıkarak bulacağız.
 - **Deney 3:** Testlerin haritasını çıkaracağız. Testi olmayan bir işlem için test yazacağız. Bu test, ikinci bir hatayı yakalayacak.
 - **Bölüm 4:** Projendeki eksikleri bir kontrol listesiyle bulacağız. Hafta 9 bu projenin üstüne kurulacak.
@@ -90,9 +90,7 @@ Karşılaştırmakla uğraşmak istemiyorsan haftanın başlangıç dosyaların�
 - Bir assert yanlışsa test o satırda kalır. Çıktıda F harfi görünür ve pytest, gelen değerle beklenen değeri yan yana gösterir.
 - Her testten önce veritabanı başlangıç hâline getirilir. Bunu Hafta 7'nin 2.3 bölümünde kurmuştuk. Bu yüzden beklediğimiz değerleri önceden biliyoruz.
 
-Çıktıdaki on nokta, on testin onunun da geçtiğini gösteriyor.
-
-On test geçiyorsa başlamaya hazırsın. Geçmeyen bir test varsa önce onu Hafta 7'deki adımlarla düzelt.
+Çıktıdaki on nokta, on testin onunun da geçtiğini gösteriyor. On test geçiyorsa başlamaya hazırsın. Geçmeyen bir test varsa önce onu Hafta 7'deki adımlarla düzelt.
 
 **Neden?** Bu hafta testlere hem güveneceğiz hem de onları sorgulayacağız. Deney 2'de "Testler geçiyor, ama bir şey bozuk" diyeceğiz. Bunu diyebilmek için önce testlerin gerçekten geçtiğini görmeliyiz.
 
@@ -108,7 +106,7 @@ On test geçiyorsa başlamaya hazırsın. Geçmeyen bir test varsa önce onu Haf
 
 **Neredeydik?** Bölüm 0'da haftanın sorusunu sorduk: Katalog, üstüne yeni şeyler eklemeye hazır mı? Birinci koşul şuydu: Sunucunun bir isteğe nasıl yanıt verdiğini bilmelisin. Yedi haftada çok sayıda istek gönderdik ve yanıtlarını okuduk. Ama her yanıta tek başına baktık. Hiç şunu sormadık: Bu yanıtı sunucunun hangi parçası verdi?
 
-**Bu deneyde ne yapıyoruz?** On istek göndereceğiz. Her birinin yanıtını önce tahmin edeceğiz, sonra göreceğiz. Sonra da her yanıtı sunucuda hangi adımın verdiğini bulacağız.
+**Bu deneyde ne yapıyoruz?** On istek göndereceğiz. Her birinin yanıtını önce tahmin edeceğiz, sonra göreceğiz. Sonra her yanıtı sunucuda hangi adımın verdiğini bulacağız. En son da her isteği kodda baştan sona izleyeceğiz: Hangi adımlardan geçti, hangi satırda döndü?
 
 **Neden?** Bir hastaneyi düşün. Hasta önce danışmaya gelir. Danışma onu doğru bölüme yönlendirir. Öyle bir bölüm yoksa hasta daha kapıda geri döner. Sonra hemşire ateşini ve tansiyonunu ölçer. Bir değer eksikse doktora hiç geçilmez. En son doktor muayene eder, dosyaya bakar ve kararı verir.
 
@@ -220,11 +218,13 @@ Tabloyu okumadan önce, her yanıt için hangi adımın karar verdiğini kendin 
 - **Bir istek iki kuralı birden çiğnediğinde, önce 2. adımın kuralı yanıt verir.** 4. ve 6. isteklerde fonksiyonun kontrol edeceği kurallar, yani 404 ve 409, hiç sorulmadı. Hafta 5'te kuralları iki yere yazmıştık: Değerin kendisine bakan kurallar modele ya da parametreye, veriye bakan kurallar fonksiyona. Bu ayrım, kuralların hangi sırayla kontrol edileceğini de belirliyor. Hastanedeki gibi: Hemşire geri çevirirse doktora hiç gidilmez.
 - **Aynı istek farklı yanıt alabilir.** 9. ve 10. istekler tamamen aynı, ama biri 204, öteki 404 aldı. Yanıt, isteğin yanında sunucudaki veriye de bağlı.
 
-**Sırada ne var?** Tablo bize hangi adımın karar verdiğini söyledi. 1.4'te her isteği server.py dosyasında baştan sona izleyeceğiz: Hangi adımlardan geçti, hangi satırda döndü?
+**Sırada ne var?** Tablo bize hangi adımın karar verdiğini söyledi. Peki o adım kodun neresi? 1.4'te buna bakacağız.
 
 ### 1.4 Kodda nereye vardı?
 
 **Ne yapıyoruz?** 1.3'teki tablo her yanıtı hangi adımın verdiğini söyledi. Şimdi her isteği server.py dosyasında baştan sona izliyoruz: Hangi adımlardan geçti, hangi satırda döndü ve neden o durum kodunu aldı?
+
+**Bunu neden yapıyoruz?** Bir yanıtı koddaki bir satıra bağlayabilirsen, o yanıtı değiştirmek gerektiğinde nereye gideceğini bilirsin.
 
 **Adımlar kodda nerede?** Föydeki küçük tablo, dört adımın kodda nerede durduğunu söylüyor:
 - **Birinci adım, yolu ve metodu eşleştirmek:** Dekoratörlerde. Yani app.get gibi satırlarda.
@@ -235,8 +235,6 @@ Tabloyu okumadan önce, her yanıt için hangi adımın karar verdiğini kendin 
 **Birinci adımın baktığı yer:** server.py dosyasındaki sekiz dekoratör; föyde alt alta yazıyorlar. FastAPI, gelen her isteğin metodunu ve yolunu bu sekiz satırla karşılaştırır. Bu karşılaştırma yalnızca yolun biçimine bakar; veritabanına bakmaz. Süslü parantez içindeki book_id bir yol parametresidir: O parçaya ne yazılırsa yazılsın yol uyar. 42 de uyar, 43 de, "abc" de. Yazılan değerin bir tam sayı olup olmadığına ikinci adımda, o numarada bir kitap olup olmadığına üçüncü adımda bakılır.
 
 **Föy nasıl gösteriyor?** Her istek için üç şey var: isteğin izi, kodda uğradığı satırlar ve durum kodunun nedeni. Satırlar isteğin uğradığı sırayla yazılı; fonksiyonun geri kalanı yok. Yorum satırları adımı söylüyor. Aşağı bakan ok altındaki satırı, sola bakan ok kendi satırını gösterir. "Burada döndü" yazan yer, yanıtın verildiği satır; istek ondan sonraki satırlara ulaşmadı.
-
-**Neden?** Bir yanıtı koddaki bir satıra bağlayabilirsen, o yanıtı değiştirmek gerektiğinde nereye gideceğini bilirsin.
 
 **On isteğin izi:**
 - **1. istek, kitap numarası yerine "abc":** Birinci adım geçti: Yol ve metot, get_book fonksiyonunun dekoratörüyle eşleşti. İkinci adımda döndü. Neden 422? "abc" bir tam sayıya çevrilemedi. Parametrenin türüne ya da kuralına uymayan istek 422 alır; fonksiyonun içi hiç çalışmaz.
@@ -438,7 +436,7 @@ Düzeltmeden sonra get_books fonksiyonu Hafta 7'deki hâline dönüyor; fonksiyo
 - **E ile başlayan satır:** "assert 4,5 is None". Yanıttaki puan 4,5; biz None bekliyorduk.
 - **Satır numarası:** test_server.py dosyasının 138. satırı. Hafta 7'nin ödevini yaptıysan sende farklı bir numara görünür.
 
-İlk iki assert satırı ise geçti: Durum kodu 200 ve kitabın adı değişmiş. Yani kitabın adı değişti, ama puanı hâlâ 4,5.
+İlk iki assert satırı ise geçti: Durum kodu 200 ve kitabın adı değişmiş. Ama puanı hâlâ 4,5.
 
 **İsteğin izi:** Föy bu isteği de baştan sona izliyor:
 - **Birinci adım geçti:** Yol ve metot, replace_book fonksiyonuyla eşleşti.

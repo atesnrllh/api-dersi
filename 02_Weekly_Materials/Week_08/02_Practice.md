@@ -39,7 +39,7 @@ Kataloğun bugünkü hâli, her haftanın eklediği bir parçadan oluşuyor:
 
 Bu hafta sırasıyla şunları yapacağız:
 
-- **Deney 1:** On isteğin yanıtını önce tahmin etmek, sonra görmek; yanıtı hangi adımın verdiğini bulmak
+- **Deney 1:** On isteğin yanıtını önce tahmin etmek, sonra görmek; yanıtı hangi adımın verdiğini bulmak ve isteği kodda adım adım izlemek
 - **Deney 2:** Bütün testleri geçen bir değişikliğin bozduğu davranışı, bir hata bildiriminden yola çıkarak bulmak
 - **Deney 3:** Hangi işlemin testi olmadığını bulmak ve eksik testin yakaladığı hatayı düzeltmek
 - **4. bölüm:** Yedi haftanın sonunda projendeki eksikleri bulmak ve tamamlamak
@@ -113,7 +113,7 @@ Bu haftanın deneylerinde `uvicorn` ile sunucu başlatmıyoruz: Hafta 7'deki gib
 
 ## Deney 1 — Yanıtı kim verdi?
 
-**Amaç:** Bir isteğin yanıtını göndermeden önce tahmin etmek ve yanıtı sunucuda hangi adımın verdiğini söylemek.
+**Amaç:** Bir isteğin yanıtını göndermeden önce tahmin etmek, yanıtı sunucuda hangi adımın verdiğini söylemek ve isteği kodda adım adım izlemek.
 
 Bu deney, haftanın birinci koşulu için: Sunucunun bir isteğe nasıl yanıt verdiğini bilmelisin.
 
