@@ -279,10 +279,10 @@ Hata ayıklamayı Hafta 7'de öğrenmiştik. Bu kez yolun başına bir adım dah
 - Üçü de on testi geçiyor.
 - Her biri farklı bir yoldan bulunacak. Birini bu deneyde kullanıcının bildirimiyle, birini Deney 3'te testlerin haritasıyla, birini de ödevde, 6.2 alıştırmasında bulacağız.
 
-**Üç değişiklik:** Föyde her değişiklik için dört şey var: arkadaşımızın gerekçesi, eski satır, yeni satır ve farkı söyleyen bir cümle.
-- **Birincisi get_books fonksiyonunda, yani kitap listesinde.** Gerekçe: "is not None yazmaya gerek yok." Eski satır "if available is not None" idi. Yeni satır yalnızca "if available". Fark: "is not None" silindi.
+**Üç değişiklik:** Föyde her değişiklik için dört şey var: arkadaşımızın gerekçesi, eski satır, yeni satır ve farkı söyleyen bir cümle. Üçü de üçüncü adımda, yani fonksiyonların içinde. Dekoratörlere ve modellere dokunmuyoruz.
+- **Birincisi get_books fonksiyonunda, yani kitap listesini veren GET isteğinde.** Gerekçe: "is not None yazmaya gerek yok." Eski satır "if available is not None" idi. Yeni satır yalnızca "if available". Fark: "is not None" silindi.
 - **İkincisi replace_book fonksiyonunda, yani PUT işleminde.** Gerekçe: "update_book fonksiyonunda böyle yazdık; iki fonksiyon aynı olsun." Fark: model_dump'ın parantezine "exclude_unset eşittir True" eklendi.
-- **Üçüncüsü create_review fonksiyonunda, yani yorum eklemede.** Gerekçe: "Okurun adına bakmak yeterli." Fark: Okurun eski yorumunu arayan sorgudan kitap koşulu silindi. Sorgu artık kitaba bakmıyor; yalnızca okurun adına bakıyor.
+- **Üçüncüsü create_review fonksiyonunda, yani yorum ekleyen POST isteğinde.** Gerekçe: "Okurun adına bakmak yeterli." Fark: Okurun eski yorumunu arayan sorgudan kitap koşulu silindi. Sorgu artık kitaba bakmıyor; yalnızca okurun adına bakıyor.
 
 **Sonuç:** Hafta 7'de öğrendiğimiz gibi, değişiklikten sonra testleri çalıştırıyoruz: python -m pytest. Çıktı 0.2'dekiyle aynı: on nokta ve "10 passed". On testin hepsi geçti. Ekip arkadaşımız "Testler geçiyor, demek ki bir şey bozulmadı" diyor. Bu cümlenin neden yanlış olduğunu bu deneyin ve Deney 3'ün sonunda göreceğiz. Şimdilik değişiklikler kodda kalsın.
 
@@ -290,7 +290,7 @@ Hata ayıklamayı Hafta 7'de öğrenmiştik. Bu kez yolun başına bir adım dah
 
 **Ne oldu?** Bir hafta sonra kataloğu kullanan bir kütüphaneci şunu bildiriyor: "Ödünç verilmiş kitapları görmek için kitap listesini available eşittir false ile istedim. Üç kitabın üçü de geldi. Oysa ödünçte yalnızca 57 numaralı kitap var."
 
-**Neden önce test?** Hafta 7'de hatayı bulmanın ilk adımının onu tekrar üretmek olduğunu görmüştük. Bunun en iyi yolu, bildirilen davranışı kontrol eden bir test yazmak. Test, hata düzelene kadar kalacak. Düzeldikten sonra da dosyada duracak ve hatanın geri dönmesini önleyecek.
+**Neden önce test?** Hafta 7'de hatayı bulmanın ilk adımının onu tekrar üretmek olduğunu görmüştük. Bunun en iyi yolu, bildirilen davranışı kontrol eden bir test yazmak. Test, hata düzelene kadar kalacak. Düzeldikten sonra da dosyada duracak: Hata geri dönerse test yine kalacak.
 
 **Ne yapıyoruz?** Föydeki test_filter_not_available testini test_server.py dosyasının sonuna ekliyoruz. Testin iki parçası da bildirimden geliyor:
 - **client satırı:** Kütüphanecinin gönderdiği istek. Kitap listesini, available değeri False olarak istiyoruz. params içine Python'un False değerini yazıyoruz; adreste "available eşittir false" olarak gidiyor.
@@ -317,9 +317,17 @@ Aradaki üç satır, gelen kitapların kimliklerini bir listeye topluyor. Hafta 
 
 print satırında repr kullanıyoruz. repr, değeri Python'da yazıldığı gibi gösterir; Hafta 5'te boş metni görmek için kullanmıştık. Burada False değerini, tırnak içindeki false metninden ayırmamızı sağlıyor.
 
-**Ne gördük?** Testi yeniden çalıştırıyoruz. Test hâlâ kalıyor; bu yüzden pytest, print satırının çıktısını da gösteriyor. Bunu Hafta 7'nin 4.3 bölümünde görmüştük. Çıktının "Captured stdout call" bölümünde "available: False" yazıyor. Yani parametre doğru gelmiş: FastAPI, adresteki false metnini False değerine çevirmiş. Demek ki sorun parametrede değil, onu kullanan satırda. Föy o satırı gösteriyor: available, fonksiyonda yalnızca "if available" satırında kullanılıyor.
+**Ne gördük?** Testi yeniden çalıştırıyoruz. Test hâlâ kalıyor; bu yüzden pytest, print satırının çıktısını da gösteriyor. Bunu Hafta 7'nin 4.3 bölümünde görmüştük. Çıktının "Captured stdout call" bölümünde "available: False" yazıyor. Yani parametre doğru gelmiş: FastAPI, adresteki false metnini False değerine çevirmiş. Deney 1'deki adımlarla söylersek ikinci adım doğru çalıştı. Sorun üçüncü adımda, yani fonksiyonun içinde olmalı.
 
-**Python'da if ne yapar?** if satırı, koşul olarak yazılan değer False ya da None ise altındaki satırı çalıştırmaz. Sıfır, boş metin ve boş liste de aynı şekilde "yanlış" sayılır.
+**İsteğin izi:** Föy bu isteği 1.4'teki gibi baştan sona izliyor:
+- **Birinci adım geçti:** Yol ve metot, get_books fonksiyonuyla eşleşti.
+- **İkinci adım geçti:** Adresteki false metni False değerine çevrildi.
+- **Üçüncü adımda hata var:** Fonksiyon çalıştı. Ama available False olduğu için "if available" satırındaki koşul sağlanmadı ve altındaki süzme satırı atlandı. Fonksiyon süzülmemiş listeyi, yani üç kitabın üçünü de döndürdü.
+- **Dördüncü adım:** Liste 200 ile gönderildi.
+
+Deney 1'deki on isteğin dokuzu bir adımda geri çevrilmişti. Bu istek hiçbir adımda geri çevrilmedi: Dört adımdan da geçti ve 200 aldı. Hata durum kodunda değil, yanıtın içeriğinde. Bu yüzden onu yalnızca içeriği kontrol eden bir test yakalayabildi.
+
+**Koşul neden sağlanmadı?** Python'da if satırı, koşul olarak yazılan değer False ya da None ise altındaki satırı çalıştırmaz. Sıfır, boş metin ve boş liste de aynı şekilde "yanlış" sayılır.
 
 **Föydeki tablo:** available üç değer alabiliyor. Tablonun her satırı bu değerlerden biri. Son iki sütun, aynı satırın iki yazımını yan yana koyuyor: kısa yazım "if available" ve uzun yazım "if available is not None".
 - **1. satır, parametre hiç gönderilmedi:** available None olur. İki yazım da süzmüyor; bütün kitaplar geliyor. İkisi de doğru.
@@ -400,7 +408,7 @@ Düzeltmeden sonra get_books fonksiyonu Hafta 7'deki hâline dönüyor; fonksiyo
 
 **Tablodan ne çıkıyor?** Boş hücreler, hiçbir testin korumadığı davranışlar. İki satırın iki sütunu da boş: PUT ve yorumları okumak. Bu iki işlemin hiç testi yok. Föydeki tabloda bu iki satır kalın yazıyla işaretli.
 
-**Hangisinden başlıyoruz?** Önce, yakın zamanda değiştirilen koda dokunan boşluğu doldururuz. PUT, ekip arkadaşımızın Deney 2'de değiştirdiği fonksiyonlardan biri ve onu hiçbir test kontrol etmiyor. Yorumları okuma işlemine kimse dokunmadı; onun testi Hafta 7'nin 7.2 alıştırmasında.
+**Hangisinden başlıyoruz?** Yakın zamanda değiştirilen koddan: Değişen kod bozulmuş olabilir. PUT, ekip arkadaşımızın Deney 2'de değiştirdiği fonksiyonlardan biri ve onu hiçbir test kontrol etmiyor. Yorumları okuma işlemine kimse dokunmadı; onun testi Hafta 7'nin 7.2 alıştırmasında.
 
 **Hafta 7'nin ödevini yaptıysan:** Senin tablon farklı: 7.2'nin testleri yorum satırlarını, 7.3'ün test_replace_book testi de PUT satırını dolduruyor. Ama bir testin var olması yetmez; neyi kontrol ettiği de önemli. 7.3'teki test yalnızca kitabın adına bakıyor. 3.2'de bunun neden yetmediğini göreceğiz.
 
@@ -432,7 +440,15 @@ Düzeltmeden sonra get_books fonksiyonu Hafta 7'deki hâline dönüyor; fonksiyo
 
 İlk iki assert satırı ise geçti: Durum kodu 200 ve kitabın adı değişmiş. Yani kitabın adı değişti, ama puanı hâlâ 4,5.
 
-**Neden 4,5 kaldı?** Sorun, 2.1'de replace_book fonksiyonunda değiştirdiğimiz satırda. Föyde bu satır burada yeniden gösteriliyor. Ok işaretli yorum, gönderilmeyen puanın sözlüğe girmediğini söylüyor. Adım adım:
+**İsteğin izi:** Föy bu isteği de baştan sona izliyor:
+- **Birinci adım geçti:** Yol ve metot, replace_book fonksiyonuyla eşleşti.
+- **İkinci adım geçti:** 73 geçerli bir kimlik. Gövde de BookCreate kurallarına uyuyor, çünkü puan zorunlu değil.
+- **Üçüncü adımda hata var:** Fonksiyon çalıştı ve 73 numaralı kitabı buldu. Ama kitabı güncelleyen satırda, gönderilmeyen puan sözlüğe girmedi. Kitaptaki 4,5 yerinde kaldı.
+- **Dördüncü adım:** Kitap 200 ile gönderildi: adı yeni, puanı eski.
+
+Deney 2'deki istek gibi bu istek de hiçbir adımda geri çevrilmedi ve 200 aldı. Hata yine yanıtın içeriğinde; onu puanı kontrol eden assert satırı yakaladı.
+
+**Puan neden 4,5 kaldı?** Sorun, 2.1'de replace_book fonksiyonunda değiştirdiğimiz satırda. Adım adım:
 - İstek gövdesinde puan yok.
 - "exclude_unset eşittir True" ile model_dump, gönderilmeyen alanları sözlüğe koymaz. Bunu Hafta 4'ün Deney 3'ünde görmüştük.
 - sqlmodel_update, yalnızca sözlükteki alanları kitaba yazar. Sözlükte puan olmadığı için kitabın puanı değişmez.

@@ -469,9 +469,9 @@ Kodu bilerek bozuyoruz, çünkü gerçek projelerde kod çoğu zaman böyle bozu
 - Üçü de on testi geçiyor.
 - Her biri farklı bir yoldan bulunacak: biri kullanıcının bildirimiyle (Deney 2), biri testlerin haritasıyla (Deney 3), biri ödevde (6.2).
 
-Önerilen değişiklikleri sırayla yap.
+Önerilen değişiklikleri sırayla yap. Üçü de 3. adımda, yani fonksiyonların içinde: Dekoratörlere ve modellere dokunmuyoruz.
 
-**1. `get_books` fonksiyonunda.** Arkadaşının gerekçesi: "`is not None` yazmaya gerek yok."
+**1. `get_books` fonksiyonunda (`GET /books`).** Arkadaşının gerekçesi: "`is not None` yazmaya gerek yok."
 
 Eski satır:
 
@@ -487,7 +487,7 @@ Yeni satır:
 
 Fark: `is not None` silindi.
 
-**2. `replace_book` fonksiyonunda.** Arkadaşının gerekçesi: "`update_book` fonksiyonunda böyle yazdık; iki fonksiyon aynı olsun."
+**2. `replace_book` fonksiyonunda (`PUT /books/{book_id}`).** Arkadaşının gerekçesi: "`update_book` fonksiyonunda böyle yazdık; iki fonksiyon aynı olsun."
 
 Eski satır:
 
@@ -503,7 +503,7 @@ Yeni satır:
 
 Fark: `model_dump()` içine `exclude_unset=True` eklendi.
 
-**3. `create_review` fonksiyonunda.** Arkadaşının gerekçesi: "Okurun adına bakmak yeterli."
+**3. `create_review` fonksiyonunda (`POST /books/{book_id}/reviews`).** Arkadaşının gerekçesi: "Okurun adına bakmak yeterli."
 
 Eski satır:
 
@@ -541,7 +541,7 @@ Bir hafta sonra kataloğu kullanan bir kütüphaneci şunu bildiriyor:
 
 > "Ödünç verilmiş kitapları görmek için `GET /books?available=false` isteğini gönderdim. Üç kitabın üçü de geldi; oysa ödünçte yalnızca 57 numaralı kitap var."
 
-Hafta 7'de hatayı bulmanın ilk adımının onu tekrar üretmek olduğunu görmüştük. Bunun en iyi yolu, bildirilen davranışı kontrol eden bir test yazmaktır. Test, hata düzelene kadar kalacak; düzeldikten sonra da hatanın geri dönmesini önleyecek.
+Hafta 7'de hatayı bulmanın ilk adımının onu tekrar üretmek olduğunu görmüştük. Bunun en iyi yolu, bildirilen davranışı kontrol eden bir test yazmaktır. Test, hata düzelene kadar kalacak. Düzeldikten sonra da dosyada duracak: Hata geri dönerse test yine kalacak.
 
 `test_server.py` dosyasının sonuna şu testi ekle:
 
@@ -632,14 +632,30 @@ Test hâlâ kalıyor; bu yüzden pytest, `print` satırının çıktısını da 
 available: False
 ```
 
-Parametre doğru gelmiş: `"false"` metni FastAPI tarafından `False` değerine çevrilmiş. Demek ki sorun parametrede değil, parametreyi kullanan satırda. `get_books` fonksiyonunda `available` yalnızca bir yerde kullanılıyor:
+Parametre doğru gelmiş: `"false"` metni FastAPI tarafından `False` değerine çevrilmiş. Deney 1'deki adımlarla söylersek 2. adım doğru çalıştı; sorun 3. adımda, yani fonksiyonun içinde olmalı. İsteği 1.4'teki gibi baştan sona izleyelim. Geçici `print` satırını burada göstermiyoruz:
+
+**İz:** 1. adım geçti → 2. adım geçti → 3. adım: süzme atlandı → 4. adım: `200`, ama liste yanlış.
 
 ```python
+# 1. adım ↓ yol ve metot eşleşti: get_books çalışacak
+@app.get("/books", response_model=list[BookPublic])
+# 2. adım ↓ "false" metni False değerine çevrildi. Geçti
+def get_books(search: str = "", available: bool | None = None):
+    with Session(engine) as session:
+        statement = select(Book).where(Book.title.icontains(search, autoescape=True))
+        # 3. adım ↓ hata burada: available False olduğu için koşul sağlanmadı
         if available:
+            # ↓ bu satır atlandı: liste ödünç durumuna göre süzülmedi
             statement = statement.where(Book.available == available)
+        statement = statement.order_by(Book.id)
+
+        # ↓ süzülmemiş liste döndü: üç kitabın üçü de
+        return session.exec(statement).all()
 ```
 
-Python'da `if` satırı, koşul olarak yazılan değer `False` ya da `None` ise altındaki satırı çalıştırmaz. `0`, boş metin `""` ve boş liste `[]` de aynı şekilde "yanlış" sayılır. `available` üç değer alabiliyor ve bu satır üçünü şöyle ayırıyor:
+Deney 1'deki on isteğin dokuzu bir adımda geri çevrilmişti. Bu istek hiçbir adımda geri çevrilmedi: Dört adımdan da geçti ve `200` aldı. Hata durum kodunda değil, yanıtın içeriğinde; bu yüzden onu yalnızca içeriği kontrol eden bir test yakalayabildi.
+
+**Koşul neden sağlanmadı?** Python'da `if` satırı, koşul olarak yazılan değer `False` ya da `None` ise altındaki satırı çalıştırmaz. `0`, boş metin `""` ve boş liste `[]` de aynı şekilde "yanlış" sayılır. `available` üç değer alabiliyor ve bu satır üçünü şöyle ayırıyor:
 
 | İstek | `available` | `if available:` | `if available is not None:` |
 |---|---|---|---|
@@ -758,7 +774,7 @@ Doldurduktan sonra şununla karşılaştır:
 | `GET /books/{book_id}/reviews` | **Yok** | **Yok** |
 | `POST /books/{book_id}/reviews` | Yok | `test_second_review_conflict` (`409`) |
 
-İki işlemin hiç testi yok: `PUT` ve yorumları okumak. Önce, yakın zamanda değiştirilen koda dokunan boşluğu doldururuz. `PUT`, ekip arkadaşının Deney 2'de değiştirdiği fonksiyonlardan biri ve onu hiçbir test kontrol etmiyor. Yorumları okuma işlemine kimse dokunmadı; onun testi Hafta 7'nin 7.2 alıştırmasında.
+İki işlemin hiç testi yok: `PUT` ve yorumları okumak. Hangisinden başlayacağız? Yakın zamanda değiştirilen koddan: Değişen kod bozulmuş olabilir. `PUT`, ekip arkadaşının Deney 2'de değiştirdiği fonksiyonlardan biri ve onu hiçbir test kontrol etmiyor. Yorumları okuma işlemine kimse dokunmadı; onun testi Hafta 7'nin 7.2 alıştırmasında.
 
 Hafta 7'nin ödevini yaptıysan senin tablon farklı: 7.2'nin testleri yorum satırlarını, 7.3'ün `test_replace_book` testi de `PUT` satırını dolduruyor. Ama bir testin var olması yetmez; neyi kontrol ettiği de önemli. 7.3'teki test yalnızca kitabın adına bakıyor. 3.2'de bunun neden yetmediğini göreceğiz.
 
@@ -837,13 +853,33 @@ FAILED test_server.py::test_replace_book - assert 4.5 is None
 ========================= 1 failed, 11 passed in 2.04s =========================
 ```
 
-Kitabın adı değişti, ama puanı hâlâ `4.5`. Sorun, 2.1'de `replace_book` fonksiyonunda değiştirdiğimiz satırda:
+Kitabın adı değişti, ama puanı hâlâ `4.5`. İsteği yine baştan sona izleyelim:
+
+**İz:** 1. adım geçti → 2. adım geçti → 3. adım: puan değişmedi → 4. adım: `200`, ama puan yanlış.
 
 ```python
-        book.sqlmodel_update(book_data.model_dump(exclude_unset=True))  # ← gönderilmeyen rating sözlüğe girmiyor
+# 1. adım ↓ yol ve metot eşleşti: replace_book çalışacak
+@app.put("/books/{book_id}", response_model=BookPublic)
+# 2. adım ↓ 73 geçerli bir kimlik; gövde BookCreate kurallarına uyuyor (rating zorunlu değil). Geçti
+def replace_book(book_data: BookCreate, book_id: int = Path(gt=0)):
+    with Session(engine) as session:
+        # 3. adım ↓ fonksiyon çalıştı; 73 numaralı kitap bulundu
+        book = session.get(Book, book_id)
+
+        if book is None:
+            raise HTTPException(status_code=404, detail="Book not found")
+
+        # ↓ hata burada: gönderilmeyen rating sözlüğe girmedi, kitaptaki 4.5 yerinde kaldı
+        book.sqlmodel_update(book_data.model_dump(exclude_unset=True))
+        session.commit()
+        session.refresh(book)
+        # ↓ kitap döndü: adı yeni, puanı eski
+        return book
 ```
 
-Testin kaldığı satırı ve yanıtı birlikte düşünelim:
+Deney 2'deki istek gibi bu istek de hiçbir adımda geri çevrilmedi ve `200` aldı. Hata yine yanıtın içeriğinde; onu puanı kontrol eden `assert` satırı yakaladı.
+
+**Puan neden `4.5` kaldı?** Sorun, 2.1'de değiştirdiğimiz satırda:
 
 - İstek gövdesinde `rating` yok.
 - `exclude_unset=True` ile `model_dump()`, gönderilmeyen alanları sözlüğe koymaz (Hafta 4, Deney 3).
