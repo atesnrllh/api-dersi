@@ -6,13 +6,14 @@ Bu dosya, [uygulama föyünü](02_Practice.md) büyük resimle anlatır. Her bö
 
 ## Bölüm 0: Yedi haftada ne kurduk?
 
-**Neredeydik?** Yedi haftadır bir kitap kataloğu kuruyoruz. Her hafta ona bir parça ekledik:
-- Hafta 1 ve 2'de kitapları okumayı ve yeni kitap eklemeyi öğrendik.
-- Hafta 3'te adresleri kaynaklara göre düzenledik: kitaplar ve kitapların yorumları. İlk kullanım belgemizi, README dosyasını da o hafta yazdık.
-- Hafta 4'te kitap silmeyi ve değiştirmeyi ekledik. Bir kitabı tümüyle değiştirmek için PUT, yalnızca bir kısmını değiştirmek için PATCH kullandık.
-- Hafta 5'te alanlara kurallar yazdık. Kurala uymayan bir istek 422 yanıtı aldı. Aynı okurun aynı kitaba ikinci yorumu da 409 yanıtı aldı.
-- Hafta 6'da kitapları PostgreSQL veritabanına taşıdık. Artık sunucu kapanınca hiçbir kayıt kaybolmuyor.
-- Hafta 7'de testler yazdık. On test, bütün sunucuyu iki saniyede kontrol ediyor.
+**Neredeydik?** Yedi haftadır bir kitap kataloğu kuruyoruz. Her hafta ona bir parça ekledik. Föydeki tablo bunları sıralıyor: Hangi hafta ne eklendi ve o parça bugün hangi dosyada?
+- **Hafta 1:** Kitapları okumak ve adında aramak; yol ve sorgu parametreleri. Bugün server.py dosyasında: get_books ve get_book fonksiyonları.
+- **Hafta 2:** Kitap eklemek; istek gövdesi, 201 yanıtı ve Location başlığı. Bugün server.py dosyasında: create_book fonksiyonu ve BookCreate modeli.
+- **Hafta 3:** Kaynaklara göre adresler, yorumlar ve README belgesi. Bugün server.py dosyasındaki yorum işlemlerinde ve README dosyasında.
+- **Hafta 4:** Silmek, tümüyle değiştirmek ve kısmen değiştirmek, yani DELETE, PUT ve PATCH; bir de yanıt modelleri. Bugün server.py dosyasında: delete_book, replace_book ve update_book fonksiyonları ile BookPublic modeli.
+- **Hafta 5:** Alan kuralları, 422 ve 409 yanıtları. Bugün server.py dosyasındaki modellerde: Field, Path ve ConfigDict.
+- **Hafta 6:** Kalıcı veri: PostgreSQL ve SQLModel. Bugün database.py ve reset_db.py dosyalarında. Artık sunucu kapanınca hiçbir kayıt kaybolmuyor.
+- **Hafta 7:** Otomatik testler: pytest. Bugün test_server.py dosyasında. On test, bütün sunucuyu iki saniyede kontrol ediyor.
 
 **Bu hafta ne yapıyoruz?** Bu hafta bir tekrar haftası. Kataloğa yeni bir işlem eklemiyoruz, yeni bir araç da kurmuyoruz. Yedi haftada ayrı ayrı kurduğumuz parçalara bir bütün olarak bakıyoruz. Tek bir soruya cevap arıyoruz: Katalog, üstüne yeni şeyler eklemeye hazır mı?
 
@@ -69,7 +70,7 @@ Bu hafta yeni bir araç yok. Ama birkaç kelimeyi sık duyacaksın. Hepsini bura
 
 Karşılaştırmakla uğraşmak istemiyorsan haftanın başlangıç dosyalarını kullan; bağlantıları föyde. Föydeki çıktılar o dosyalarla alındı.
 
-**Dikkat:** Hafta 6'nın Deney 6'sında database.py dosyasına "echo eşittir True" ayarını eklemiştik. Onu kaldırdığından emin ol. Bu ayar dururken Deney 2'de bir test kalırsa, aradığın tek satır yüzlerce SQL satırının arasında kaybolur. Satırın olması gereken hâli föyde yazıyor: create_engine'in parantezinde yalnızca DATABASE_URL olmalı.
+**Dikkat:** Hafta 6'nın Deney 6'sında database.py dosyasına "echo eşittir True" ayarını eklemiştik. Onu kaldırdığından emin ol. Bu ayar dururken Deney 2'de bir test kalırsa, aradığın satır yüzlerce SQL satırının arasında kaybolur. Satırın olması gereken hâli föyde yazıyor: create_engine'in parantezinde yalnızca DATABASE_URL olmalı.
 
 **Hafta 7'nin ödevini yaptıysan:** 7.2 ve 7.3 alıştırmalarında eklediğin testleri silme. Yalnızca şunu bil: Senin test sayın föydekinden fazla görünecek, satır numaraları da farklı olacak. Bu bir hata değil. 7.3'te PUT için yazdığın test hakkında Deney 3'te ayrıca bir not var.
 
@@ -89,7 +90,7 @@ On test geçiyorsa başlamaya hazırsın. Geçmeyen bir test varsa önce onu Haf
 **Neden?** Bu hafta testlere hem güveneceğiz hem de onları sorgulayacağız. Deney 2'de "Testler geçiyor, ama bir şey bozuk" diyeceğiz. Bunu diyebilmek için önce testlerin gerçekten geçtiğini görmeliyiz.
 
 **Akılda kalsın:**
-- Bilgisayarı kapatıp açtıysan önce Hafta 6'nın yeniden başlatma ek notundaki dört adımı yap. En çok unutulan adım: docker start book-db.
+- Bilgisayarını kapatıp açtıysan önce Hafta 6'nın yeniden başlatma ek notundaki dört adımı izle. En çok unutulan adım: docker start book-db.
 - Deneylerde uvicorn ile sunucu başlatmıyoruz. Hafta 7'deki gibi, istekleri TestClient doğrudan uygulamaya iletiyor. Deney 1'deki istekler de böyle gidiyor. Sunucuyu yalnızca Bölüm 4'teki kontrol listesinde başlatacağız.
 
 **Bölüm 0'ın sonunda:** Elimizde on testi geçen bir proje var. Şimdi birinci koşula geçiyoruz: Sunucu bir isteğe nasıl yanıt veriyor?
@@ -112,7 +113,7 @@ Hasta geri çevrildiğinde "Beni kim geri çevirdi?" diye sorabilir. Cevap danı
 
 **Tablonun sütunları:** Beş sütun var: isteğin numarası, isteğin kendisi, varsa gövdesi ve isteğin neyi denediği. Son sütun, "Tahminin", boş. Onu sen dolduracaksın.
 
-**Başlangıç durumu:** Veritabanı başlangıç hâlinde. 42, 57 ve 73 numaralı kitaplar var; 43 numaralı bir kitap yok. 42 numaralı kitabın Ece'den bir yorumu var. İstekler sırayla gönderiliyor. Yani bir isteğin yaptığı değişiklik, sonraki istekleri etkileyebilir.
+**Başlangıç durumu:** Veritabanı başlangıç hâlinde. 42, 57 ve 73 numaralı kitaplar var; 43 numaralı bir kitap yok. 42 numaralı kitabın Ece'den bir yorumu var. İstekler sırayla gönderilecek. Yani bir isteğin yaptığı değişiklik, sonraki istekleri etkileyebilir.
 
 **Seçenekler:** Tahmin ederken şimdiye kadar gördüğümüz durum kodlarını hatırla:
 - 200: İstek başarılı, yanıtta veri var.
@@ -148,10 +149,10 @@ Hasta geri çevrildiğinde "Beni kim geri çevirdi?" diye sorabilir. Cevap danı
 
 **Ne yapıyoruz?** server.py ile aynı klasörde journey.py adında küçük bir dosya yazıyoruz. Dosya on isteği sırayla gönderiyor ve her yanıtı tek satırda yazıyor. Sunucu başlatmaya gerek yok. Hafta 7'deki gibi, TestClient istekleri doğrudan uygulamaya iletiyor.
 
-**Bu bir test mi?** Hayır. journey.py, Hafta 1'den beri yazdığımız client.py gibi bir istemci. İstekleri gönderir ve yanıtları ekrana yazar. İçinde assert yok, pytest de onu çalıştırmaz. Yanıtlara biz bakıyoruz. TestClient'ı yalnızca sunucu başlatmadan istek gönderebilmek için kullanıyoruz. Bu deneyde amacımız yanıtları kontrol etmek değil, anlamak: Her yanıtı hangi adım verdi? Testler Deney 2'de geri geliyor. Ödevde de Deney 1'deki üç sonucu testlere çevireceksin.
+**Bu bir test mi?** Hayır. journey.py, Hafta 1'den beri yazdığımız client.py gibi bir istemci. İstekleri gönderir ve yanıtları ekrana yazar. İçinde assert yok, pytest de onu çalıştırmaz. Yanıtlara biz bakıyoruz. TestClient'ı yalnızca sunucu başlatmadan istek gönderebilmek için kullanıyoruz. Bu deneyde yanıtları kontrol etmiyoruz, anlamaya çalışıyoruz: Her yanıtı hangi adım verdi? Testler Deney 2'de geri geliyor. Ödevde de Deney 1'deki üç sonucu testlere çevireceksin.
 
 **Kodda üç parça var.** Föyde kodun altındaki tablo bu üç parçayı açıklıyor:
-- **show fonksiyonu:** Bir yanıtı tek satırda yazar. 204 yanıtının gövdesi olmadığı için yalnızca durum kodunu yazar. 422 yanıtında yalnızca ilk hatanın yerini yazar, çünkü hatanın tamamı uzundur. Öteki yanıtlarda gövdenin tamamını yazar.
+- **show fonksiyonu:** Bir yanıtı tek satırda yazar. 204 yanıtının gövdesi yoktur, bu yüzden yalnızca durum kodunu yazar. 422 yanıtında yalnızca ilk hatanın yerini yazar, çünkü hatanın tamamı uzundur. Öteki yanıtlarda gövdenin tamamını yazar.
 - **reset_database satırı:** İsteklerden önce veritabanını başlangıç hâline getirir. Hafta 7'de testlerin başında yaptığımızın aynısı. Böylece tahmin ederken düşündüğümüz durumla başlarız: 42, 57 ve 73 numaralı kitaplar ve Ece'nin yorumu.
 - **On istek satırı:** Her satır bir istek gönderir ve yanıtı hemen show fonksiyonuna verir. Satırın başındaki etiket, isteğin numarası. İlk dokuz etikette iki noktadan sonra bir boşluk var; çıktıdaki sütunlar onuncu satırla hizalansın diye.
 
@@ -172,9 +173,9 @@ Hasta geri çevrildiğinde "Beni kim geri çevirdi?" diye sorabilir. Cevap danı
 
 **Dört adım:** Bir istek sunucuya geldiğinde FastAPI şu sırayla ilerler. Bir adım isteği reddederse sonraki adımlara hiç geçilmez. Her adımın hastanedeki karşılığı da var:
 1. **Yolu ve metodu eşleştirmek; hastanedeki danışma.** İsteğin yolunu ve metodunu karşılayan bir fonksiyon var mı? Bu soruyu dekoratörler cevaplar; örneğin kitap okuma fonksiyonunun üstündeki app.get satırı.
-2. **Parametreleri ve gövdeyi kontrol etmek; hastanedeki hemşire.** Yol parametresi, sorgu parametresi ve gövde, fonksiyonda yazılı türlere ve kurallara uyuyor mu? Gövdenin kuralları modelde yazılı. Hemşire gibi, bu adım da yalnızca gelen değerlere bakar; veritabanına bakmaz.
+2. **Parametreleri ve gövdeyi kontrol etmek; hastanedeki hemşire.** Yol parametresi, sorgu parametresi ve gövde, fonksiyonun parametrelerinde yazılı türlere ve kurallara uyuyor mu? Gövdenin kuralları, parametrenin türü olan modelde yazılı. Hemşire gibi, bu adım da yalnızca gelen değerlere bakar; veritabanına bakmaz.
 3. **Fonksiyonu çalıştırmak; hastanedeki doktor.** Bizim kodumuz çalışır. Kitap veritabanında var mı, bu okur bu kitaba daha önce yorum yazmış mı gibi, veriye bakan kurallar burada kontrol edilir. Doktor gibi, bu adım da dosyaya, yani veritabanına bakar.
-4. **Yanıtı hazırlamak.** Fonksiyonun döndürdüğü kayıt, yanıt modeline göre JSON'a çevrilir ve durum koduyla gönderilir. Hastanede doktorun kararını rapora yazmak gibi.
+4. **Yanıtı hazırlamak.** Fonksiyonun döndürdüğü nesne, yanıt modeline göre JSON'a çevrilir ve durum koduyla gönderilir. Hastanede doktorun kararını rapora yazmak gibi.
 
 **Bu sıra nereden geliyor?** Sırayı FastAPI belirliyor. Ama ezberlemen gerekmiyor; 1.2'deki çıktı da bunu gösteriyor. 4. istekte kitap yoktu, yine de yanıt 404 değil 422 oldu. Demek ki gövde, kitaba bakılmadan önce kontrol edildi.
 
@@ -202,13 +203,13 @@ Tabloyu okumadan önce, her yanıt için hangi adımın karar verdiğini kendin 
 - **6. satır, Gövde:** Ece'nin bu kitaba zaten yorumu var, yani istek 409 alabilirdi. Ama boş yorum, fonksiyon çalışmadan reddedildi.
 
 **3. adım, tablodaki adıyla Fonksiyon; yani doktorda karar verilenler:**
-- **5. satır:** 404, açıklaması "Book not found". Gövde bu kez kurallara uyuyor. Fonksiyon çalıştı, kitabı veritabanında bulamadı ve bizim yazdığımız HTTPException satırı yanıt verdi.
+- **5. satır:** 404, açıklaması "Book not found". Gövde bu kez kurallara uyuyor. Fonksiyon çalıştı, kitabı veritabanında bulamadı ve bizim HTTPException satırımız yanıt verdi.
 - **7. satır:** 409. Gövde kurallara uyuyor. Fonksiyon, Ece'nin bu kitaba yazdığı yorumu veritabanında buldu.
 - **9. satır:** 204. Kitap silindi. Yanıtın gövdesi yok.
 - **10. satır:** 404, açıklaması "Book not found". Aynı istek ikinci kez geldi; silinecek kitap artık yok.
 
 **Tablodan üç sonuç çıkıyor:**
-- **Aynı durum kodunu farklı adımlar verebilir.** 2. ve 5. isteklerin ikisi de 404 aldı. 2. istekte danışma "bu yol yok" dedi. 5. istekte doktor, yani bizim fonksiyonumuz, "bu kitap yok" dedi. Açıklamaya bakmadan ikisini ayıramazsın.
+- **Aynı durum kodunu farklı adımlar verebilir.** 2. ve 5. isteklerin ikisi de 404 aldı. 2. istekte danışma, yani FastAPI, "bu yol yok" dedi. 5. istekte doktor, yani bizim fonksiyonumuz, "bu kitap yok" dedi. Açıklamaya bakmadan ikisini ayıramazsın.
 - **Bir istek iki kuralı birden çiğnediğinde, önce 2. adımın kuralı yanıt verir.** 4. ve 6. isteklerde fonksiyonun kontrol edeceği kurallar, yani 404 ve 409, hiç sorulmadı. Hafta 5'te kuralları iki yere yazmıştık: Değerin kendisine bakan kurallar modele ya da parametreye, veriye bakan kurallar fonksiyona. Bu ayrım, kuralların hangi sırayla kontrol edileceğini de belirliyor. Hastanedeki gibi: Hemşire geri çevirirse doktora hiç gidilmez.
 - **Aynı istek farklı yanıt alabilir.** 9. ve 10. istekler tamamen aynı, ama biri 204, öteki 404 aldı. Yanıt, isteğin yanında sunucudaki veriye de bağlı.
 
@@ -270,7 +271,7 @@ Hata ayıklamayı Hafta 7'de öğrenmiştik. Bu kez yolun başına bir adım dah
 
 **Ne oldu?** Bir hafta sonra kataloğu kullanan bir kütüphaneci şunu bildiriyor: "Ödünç verilmiş kitapları görmek için kitap listesini available eşittir false ile istedim. Üç kitabın üçü de geldi. Oysa ödünçte yalnızca 57 numaralı kitap var."
 
-**Neden önce test?** Hafta 7'de hatayı bulmanın ilk adımının onu tekrar üretmek olduğunu görmüştük. Bunun en iyi yolu, bildirilen davranışı kontrol eden bir test yazmak. Test, hata düzelene kadar kalır. Düzeldikten sonra da dosyada durur ve hatanın geri dönmesini önler.
+**Neden önce test?** Hafta 7'de hatayı bulmanın ilk adımının onu tekrar üretmek olduğunu görmüştük. Bunun en iyi yolu, bildirilen davranışı kontrol eden bir test yazmak. Test, hata düzelene kadar kalacak. Düzeldikten sonra da dosyada duracak ve hatanın geri dönmesini önleyecek.
 
 **Ne yapıyoruz?** Föydeki test_filter_not_available testini test_server.py dosyasının sonuna ekliyoruz. Testin iki parçası da bildirimden geliyor:
 - **client satırı:** Kütüphanecinin gönderdiği istek. Kitap listesini, available değeri False olarak istiyoruz. params içine Python'un False değerini yazıyoruz; adreste "available eşittir false" olarak gidiyor.
@@ -297,7 +298,7 @@ Aradaki üç satır, gelen kitapların kimliklerini bir listeye topluyor. Hafta 
 
 print satırında repr kullanıyoruz. repr, değeri Python'da yazıldığı gibi gösterir; Hafta 5'te boş metni görmek için kullanmıştık. Burada False değerini, tırnak içindeki false metninden ayırmamızı sağlıyor.
 
-**Ne gördük?** Testi yeniden çalıştırıyoruz. Test hâlâ kalıyor; bu yüzden pytest print çıktısını da gösteriyor. Çıktının "Captured stdout call" bölümünde "available: False" yazıyor. Yani parametre doğru gelmiş: FastAPI, adresteki false metnini False değerine çevirmiş. Demek ki sorun parametrede değil, onu kullanan satırda. Föy o satırı gösteriyor: available, fonksiyonda yalnızca "if available" satırında kullanılıyor.
+**Ne gördük?** Testi yeniden çalıştırıyoruz. Test hâlâ kalıyor; bu yüzden pytest, print satırının çıktısını da gösteriyor. Bunu Hafta 7'nin 4.3 bölümünde görmüştük. Çıktının "Captured stdout call" bölümünde "available: False" yazıyor. Yani parametre doğru gelmiş: FastAPI, adresteki false metnini False değerine çevirmiş. Demek ki sorun parametrede değil, onu kullanan satırda. Föy o satırı gösteriyor: available, fonksiyonda yalnızca "if available" satırında kullanılıyor.
 
 **Python'da if ne yapar?** if satırı, koşul olarak yazılan değer False ya da None ise altındaki satırı çalıştırmaz. Sıfır, boş metin ve boş liste de aynı şekilde "yanlış" sayılır.
 
@@ -308,7 +309,7 @@ print satırında repr kullanıyoruz. repr, değeri Python'da yazıldığı gibi
 
 İki yazım yalnızca üçüncü satırda ayrılıyor. Kütüphanecinin gönderdiği istek de tam o satır.
 
-**Doğrusu ne?** Kısa yazım, False ile None değerini ayıramıyor. "is not None" ise başka bir soru soruyor: Parametre gönderildi mi? False gönderildiğinde de cevap "evet" olduğu için süzme yapılıyor. Hafta 1'de available parametresini tam bu üç durumu ayırmak için yazmıştık. Ekip arkadaşımızın "gereksiz" dediği üç kelime, aslında False ile None değerini birbirinden ayıran kelimelerdi.
+**Doğrusu ne?** Kısa yazım, False ile None değerini ayıramıyor. "is not None" ise başka bir soru soruyor: Parametre gönderildi mi? False gönderildiğinde de cevap "evet" olduğu için süzme yapılıyor. Hafta 1'de available parametresini tam bu üç durumu ayırmak için yazmıştık. Hafta 6'daki "is not None" satırı da aynı ayrımı koruyordu. Ekip arkadaşımızın "gereksiz" dediği üç kelime, aslında False ile None değerini birbirinden ayıran kelimelerdi.
 
 ### 2.4 Düzelt ve bütün testleri çalıştır
 
@@ -364,7 +365,7 @@ Düzeltmeden sonra get_books fonksiyonu Hafta 7'deki hâline dönüyor; fonksiyo
 
 İki durum daha var:
 - **Durum kodunu hiç kontrol etmeyen testler:** Örneğin test_search_books yalnızca gelen kitapların kimliklerine bakıyor. Başarılı bir yanıtın içeriğini kontrol ettiği için "Başarılı istek" sütununa yazılır.
-- **Birden fazla istek gönderen testler:** Kontrol ettikleri asıl işlemin satırına yazılır. Örneğin test_create_book sonda bir de okuma isteği gönderiyor, ama asıl kontrol ettiği işlem POST /books.
+- **Birden fazla istek gönderen testler:** Kontrol ettikleri asıl işlemin satırına yazılır. Örneğin test_create_book sonda bir de GET isteği gönderiyor, ama asıl kontrol ettiği işlem POST.
 
 **Şimdi sen doldur:** test_server.py dosyasındaki on bir testin her birini oku ve adını tabloda yerine yaz. Föy ekranda açık olduğu için tabloya yazamazsın. Boş tabloyu defterine ya da bir not dosyasına kopyala ve orada doldur. Bitirmeden doldurulmuş tabloya bakma.
 
@@ -390,7 +391,7 @@ Düzeltmeden sonra get_books fonksiyonu Hafta 7'deki hâline dönüyor; fonksiyo
 
 **PUT'un kuralı:** Hafta 4'te şöyle yazmıştık: PUT, kitabın tamamını gövdede gönderilen hâliyle değiştirir. Gönderilmeyen alan eski değerini korumaz. Alan zorunluysa istek reddedilir, yani 422 alır. Varsayılan değeri varsa o değer yazılır.
 
-**Test neden puana bakıyor?** replace_book fonksiyonu gövdeyi BookCreate modeline göre alıyor. Föy bu modeli gösteriyor; ok işaretli satır rating, yani puan. Varsayılan değeri olan tek alan o. Öteki alanlar zorunlu; bu yüzden her PUT isteğinde gönderiliyorlar. Deney 2'deki değişiklik de ancak puan gönderilmediğinde fark yaratır.
+**Test neden puana bakıyor?** replace_book fonksiyonu gövdeyi BookCreate modeline göre alıyor. Föy bu modeli gösteriyor; ok işaretli satır rating, yani puan. Varsayılan değeri olan tek alan o. Öteki alanlar zorunlu, yani her PUT isteğinde gönderiliyorlar. Bu yüzden Deney 2'deki değişiklik yalnızca puan gönderilmediğinde fark yaratır. Testimiz de tam bu yüzden puana bakıyor.
 
 73 numaralı kitabın puanı 4,5. Testlerde kullandığımız new_book sözlüğü de föyde; sonundaki not "rating yok" diyor. Kurala göre, new_book ile PUT isteği gönderilince kitabın puanı None olmalı.
 
@@ -410,7 +411,7 @@ Düzeltmeden sonra get_books fonksiyonu Hafta 7'deki hâline dönüyor; fonksiyo
 - **E ile başlayan satır:** "assert 4,5 is None". Yanıttaki puan 4,5; biz None bekliyorduk.
 - **Satır numarası:** test_server.py dosyasının 138. satırı. Hafta 7'nin ödevini yaptıysan sende farklı bir numara görünür.
 
-İlk iki assert satırı ise geçti: Durum kodu 200 ve kitabın adı değişmiş. Yani kitap değişti, ama puanı hâlâ 4,5.
+İlk iki assert satırı ise geçti: Durum kodu 200 ve kitabın adı değişmiş. Yani kitabın adı değişti, ama puanı hâlâ 4,5.
 
 **Neden 4,5 kaldı?** Sorun, 2.1'de replace_book fonksiyonunda değiştirdiğimiz satırda. Föyde bu satır burada yeniden gösteriliyor. Ok işaretli yorum, gönderilmeyen puanın sözlüğe girmediğini söylüyor. Adım adım:
 - İstek gövdesinde puan yok.
@@ -468,13 +469,13 @@ Föydeki ilk tabloda dört kontrol var. Her satırın üç sütunu var: kontrol,
 
 ### 4.3 Kodu değiştirip kontrol edebiliyor musun?
 
-**Ne yapıyoruz?** Üçüncü tablo iki şeyi soruyor: Kodu değiştirebiliyor musun? Değişikliğin doğru çalıştığını kontrol edebiliyor musun? Tabloda beş satır var. Bu kez iki sütun var: yapabilmen gereken ve eksikse nereye dönüleceği. Örnek sütunu yok; bu yüzden her satırın ne demek istediğini birlikte açalım.
+**Ne yapıyoruz?** Üçüncü tablo iki şeyi soruyor: Kodu değiştirebiliyor musun? Değişikliğin doğru çalıştığını kontrol edebiliyor musun? Tabloda beş satır var. Sütunlar 4.2'deki gibi: yapabilmen gereken, bir örnek ve eksikse nereye dönüleceği.
 
-- **1. satır: Modele yeni bir alan ya da kural eklemek ve geçerli ve geçersiz değerlerle denemek.** Kuralı yazmak işin yarısı. Öteki yarısı denemek. Kurala uyan bir değer gönderirsin; kabul edilmeli. Kurala uymayan bir değer gönderirsin; 422 almalı. Örneğin kitabın puanı en fazla 5 olabilir: 4 kabul edilmeli, 9 reddedilmeli. Yalnızca geçerli değeri denersen kuralın çalışıp çalışmadığını bilemezsin. Eksikse: Hafta 5.
-- **2. satır: Tablo modeline bir alan ekledikten sonra veritabanını sıfırlamak gerektiğini bilmek.** Tablo modelleri, database.py dosyasındaki Book ve Review sınıfları. Python sınıfını değiştirmek, veritabanındaki tabloyu değiştirmez. Sınıfa bir alan eklersin, ama tabloda o sütun yoktur. İlk istekte sunucu 500 döndürür. Çözüm, python reset_db.py çalıştırmak: Tablolar silinir ve yeni sınıfa göre yeniden oluşturulur. Eksikse: Hafta 6'nın 8.3 alıştırması. Orada kitaba sayfa sayısı alanı ekleniyordu.
-- **3. satır: Bir davranış için test yazmak: hazırlık, istek, kontrol.** Bir testin üç bölümü var. Hazırlık: Veritabanını başlangıç hâline getirmek. Bunu Hafta 7'nin 2.3 bölümünden beri hazırlık fonksiyonu her testten önce kendiliğinden yapıyor. İstek: client ile isteği göndermek. Kontrol: assert ile yanıta bakmak. Bugün Deney 2'de ve Deney 3'te birer test yazdık; ikisi de böyle kurulu. Eksikse: Hafta 7, Deney 1 ve Deney 2.
-- **4. satır: Kalan bir testin çıktısında beklenen ve gelen değeri, hatanın satırını bulmak.** Çıktıda üç yere bakarsın. Büyüktür işaretiyle başlayan satır, testin kaldığı assert satırıdır. E ile başlayan satır, gelen değerle beklenen değeri yan yana gösterir. Dosya adının yanındaki sayı, satır numarasıdır. Bugün Deney 3'te bunu yaptık: "assert 4,5 is None" satırında gelen değer 4,5, beklenen değer None idi. Eksikse: Hafta 7, 1.3 ve 3.2.
-- **5. satır: Hata vermeden yanlış sonuç üreten bir kodun yerini daraltarak bulmak.** En zor satır bu. Ekranda bir hata mesajı yok; yalnızca sonuç yanlış. İzlenecek yol belli: Hatayı tekrar üret. Daralt, yani yalnızca ilgili testi çalıştır. Bak, yani print ile değeri gör. Bir tahmin yürüt ve dene. Sonra düzelt ve bütün testleri çalıştır. Bugün Deney 2'de bu yolu izledik: Ödünçteki kitapları isteyen istek hata vermiyordu, ama üç kitabın hepsini döndürüyordu. Eksikse: Hafta 7, Deney 4 ve bu haftanın Deney 2'si.
+- **1. satır: Modele yeni bir alan ya da kural eklemek ve geçerli ve geçersiz değerlerle denemek.** Kuralı yazmak işin yarısı. Öteki yarısı denemek. Föydeki örnek: Puan en fazla 5 olabilir; 4 kabul edilmeli, 9 ise 422 almalı. Yalnızca geçerli değeri denersen kuralın çalışıp çalışmadığını bilemezsin. Eksikse: Hafta 5.
+- **2. satır: Tablo modeline bir alan ekledikten sonra veritabanını sıfırlamak gerektiğini bilmek.** Tablo modelleri, database.py dosyasındaki Book ve Review sınıfları. Python sınıfını değiştirmek, veritabanındaki tabloyu değiştirmez. Föydeki örnek: Book sınıfına pages, yani sayfa sayısı alanını eklemek. python reset_db.py çalıştırılmazsa ilk istek 500 alır, çünkü tabloda o sütun yoktur. Sıfırlayınca tablolar silinir ve yeni sınıfa göre yeniden oluşturulur. Eksikse: Hafta 6'nın 8.3 alıştırması.
+- **3. satır: Bir davranış için test yazmak: hazırlık, istek, kontrol.** Bir testin üç bölümü var. Hazırlık: Veritabanını başlangıç hâline getirmek. Bunu Hafta 7'nin 2.3 bölümünden beri hazırlık fonksiyonu her testten önce kendiliğinden yapıyor. İstek: client ile isteği göndermek. Kontrol: assert ile yanıta bakmak. Föydeki örnek, bu haftanın iki testi: test_filter_not_available ve test_replace_book. İkisi de böyle kurulu. Eksikse: Hafta 7, Deney 1 ve Deney 2.
+- **4. satır: Kalan bir testin çıktısında beklenen ve gelen değeri, hatanın satırını bulmak.** Çıktıda üç yere bakarsın. Büyüktür işaretiyle başlayan satır, testin kaldığı assert satırıdır. E ile başlayan satır, gelen değerle beklenen değeri yan yana gösterir. Dosya adının yanındaki sayı, satır numarasıdır. Föydeki örnek, Deney 3'teki çıktı: "assert 4,5 is None" satırında gelen değer 4,5, beklenen değer None; satır numarası 138. Eksikse: Hafta 7, 1.3 ve 3.2.
+- **5. satır: Hata vermeden yanlış sonuç üreten bir kodun yerini daraltarak bulmak.** En zor satır bu. Ekranda bir hata mesajı yok; yalnızca sonuç yanlış. İzlenecek yol belli: Hatayı tekrar üret. Daralt, yani yalnızca ilgili testi çalıştır. Bak, yani print ile değeri gör. Bir tahmin yürüt ve dene. Sonra düzelt ve bütün testleri çalıştır. Föydeki örnek, Deney 2'deki süzme: available eşittir false isteği hata vermiyordu, ama üç kitabın üçünü de döndürüyordu. Eksikse: Hafta 7, Deney 4 ve bu haftanın Deney 2'si.
 
 ### 4.4 Belgen tam mı?
 
@@ -547,12 +548,12 @@ Tablonun altında bir cümle daha var: Yol ve metot doğru, ama istek birden faz
 
 **Ne yapıyoruz?** Deney 1'in isteklerinden birçoğunun testi yok. Bu ödevde üçünü seçiyoruz, çünkü Deney 1'in iki ana sonucunu bunlar koruyor: ilk adımın verdiği iki yanıt ve kontrollerin sırası.
 
-**İstenenler:** Üç test yazıyorsun:
+**İstenenler:** Bu üç davranış için birer test yazıyorsun:
 1. **test_wrong_path:** Tekil "book" yoluyla 42 numaralı kitabı isteyen GET isteği 404 alır. Gövde de tam olarak detail, "Not Found" olur. Bu, Deney 1'in 2. isteği.
 2. **test_method_not_allowed:** DELETE /books isteği 405 alır. Bu, 3. istek.
 3. **test_invalid_body_before_missing_book:** 43 numaralı kitaba puan olarak 9 gönderen PATCH isteği 404 değil 422 alır. Hatanın yeri body, rating olur. Bu, 4. istek.
 
-**İpucu:** Testlerin her biri Hafta 7'deki test_get_missing_book ve test_negative_book_id testlerine benziyor. Birinci testte gövdeyi de kontrol etmek önemli: "Book not found" ile "Not Found" yanıtlarını birbirinden ayıran şey o. Neden önemli olduğunu Deney 1'in 2. ve 5. isteklerinde gördük.
+**İpucu:** Testlerin her biri Hafta 7'deki test_get_missing_book ve test_negative_book_id testlerine benziyor. Birinci testteki gövde kontrolü, "Book not found" ile "Not Found" yanıtlarını birbirinden ayırıyor. Neden önemli olduğunu Deney 1'deki 2. ve 5. isteklerde gördük.
 
 **Kontrol et:** Sonuç "16 passed" olmalı. 7.2 ve 7.3 testlerin varsa daha fazla.
 

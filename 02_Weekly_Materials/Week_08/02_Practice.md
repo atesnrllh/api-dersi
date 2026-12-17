@@ -91,6 +91,8 @@ test_server.py ..........                                                [100%]
 
 On test geçiyorsa başlamaya hazırsın. Geçmeyen bir test varsa önce onu Hafta 7'deki adımlarla düzelt. Deney 2, "testler geçiyor ama bir şey bozuk" durumunu inceliyor; bunu görebilmek için başta bütün testlerin geçmesi gerekiyor.
 
+Bu haftanın deneylerinde `uvicorn` ile sunucu başlatmıyoruz: Hafta 7'deki gibi, istekleri `TestClient` doğrudan uygulamaya iletiyor. Sunucuyu yalnızca 4. bölümdeki kontrollerde başlatacaksın.
+
 ---
 
 ## Deney 1 — Yanıtı kim verdi?
@@ -787,13 +789,13 @@ Bu bölümde yeni bir şey yazmıyorsun. Her satır, bir haftanın ana becerisi.
 
 ### 4.3 Kodu değiştirip kontrol edebiliyor musun?
 
-| Yapabilmen gereken | Eksikse |
-|---|---|
-| Modele yeni bir alan ya da kural eklemek ve geçerli ve geçersiz değerlerle denemek | Hafta 5 |
-| Tablo modeline bir alan ekledikten sonra veritabanını sıfırlamak gerektiğini bilmek | Hafta 6, 8.3 alıştırması |
-| Bir davranış için test yazmak: hazırlık, istek, kontrol | Hafta 7, Deney 1 ve 2 |
-| Kalan bir testin çıktısında beklenen ve gelen değeri, hatanın satırını bulmak | Hafta 7, Deney 1.3 ve 3.2 |
-| Hata vermeden yanlış sonuç üreten bir kodun yerini daraltarak bulmak | Hafta 7, Deney 4; bu hafta, Deney 2 |
+| Yapabilmen gereken | Örnek | Eksikse |
+|---|---|---|
+| Modele yeni bir alan ya da kural eklemek ve geçerli ve geçersiz değerlerle denemek | Puan en fazla 5 olabilir: `4` kabul edilmeli, `9` ise `422` almalı. | Hafta 5 |
+| Tablo modeline bir alan ekledikten sonra veritabanını sıfırlamak gerektiğini bilmek | `Book` sınıfına `pages` alanını eklemek: `python reset_db.py` çalıştırılmazsa ilk istek `500` alır. | Hafta 6, 8.3 alıştırması |
+| Bir davranış için test yazmak: hazırlık, istek, kontrol | Bu haftanın iki testi: `test_filter_not_available` ve `test_replace_book` | Hafta 7, Deney 1 ve 2 |
+| Kalan bir testin çıktısında beklenen ve gelen değeri, hatanın satırını bulmak | Deney 3'teki çıktı: `assert 4.5 is None` satırında gelen değer `4.5`, beklenen değer `None`; satır `test_server.py:138`. | Hafta 7, Deney 1.3 ve 3.2 |
+| Hata vermeden yanlış sonuç üreten bir kodun yerini daraltarak bulmak | Deney 2'deki süzme: `GET /books?available=false` hata vermiyordu, ama üç kitabın üçünü de döndürüyordu. | Hafta 7, Deney 4; bu hafta, Deney 2 |
 
 ### 4.4 Belgen tam mı?
 
@@ -837,7 +839,7 @@ def test_replace_book():
     assert response.json()["rating"] is None
 ```
 
-Hafta 9'a bu dosyalarla ve 6.2 alıştırmasında düzelttiğin `server.py` ile başlayacağız. 6.2'yi atlama: Üçüncü değişiklik kodda kalırsa Hafta 9'un ilk isteği föydeki `201` yerine `409` alır.
+Hafta 9'a bu dosyalarla ve 6.2 alıştırmasında düzelttiğin `server.py` ile başlayacağız. 6.2'yi atlama: Üçüncü değişiklik kodda kalırsa Hafta 9'un ilk isteği, yani Ece'nin 73 numaralı kitaba yorumu, föydeki `201` yerine `409` alır.
 
 ---
 
@@ -866,6 +868,8 @@ Yol ve metot doğru, ama istek birden fazla kurala uymuyorsa önce `422` döner:
 Ekip arkadaşının üçüncü değişikliği hâlâ kodda. Bir okur şunu bildiriyor:
 
 > "Ben Ece. 42 numaralı kitaba yorum yazmıştım. Şimdi 73 numaralı kitaba ilk yorumumu yazmak istedim, ama `409 Conflict` aldım: 'Bu okur bu kitaba zaten yorum yazmış' diyor. Ben bu kitaba hiç yorum yazmadım."
+
+Deney 2'deki altı adımı bu kez kendin izleyeceksin.
 
 **İstenenler:**
 
