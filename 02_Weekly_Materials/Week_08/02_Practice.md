@@ -2,7 +2,7 @@
 
 ## 0. Yedi haftada ne kurduk?
 
-Bu hafta yeni bir araç ya da yeni bir kavram yok. Yedi haftada ayrı ayrı kurduğumuz parçaları birleştiriyoruz.
+Bu hafta bir tekrar haftası. Kataloğa yeni bir işlem eklemiyoruz, yeni bir araç da kurmuyoruz. Yedi haftada ayrı ayrı kurduğumuz parçalara bir bütün olarak bakıyoruz.
 
 Kataloğun bugünkü hâli, her haftanın eklediği bir parçadan oluşuyor:
 
@@ -16,23 +16,28 @@ Kataloğun bugünkü hâli, her haftanın eklediği bir parçadan oluşuyor:
 | 6 | Kalıcı veri: PostgreSQL ve SQLModel | `database.py`, `reset_db.py` |
 | 7 | Otomatik testler: pytest | `test_server.py` |
 
-**Bu haftanın konusu iki soru:**
+**Bu hafta ne yapıyoruz?** Hafta 9'dan itibaren kataloğa yeni şeyler ekleyeceğiz; ilk sırada kullanıcılar ve giriş var. Hepsi bugünkü projenin üstüne gelecek. Bu yüzden bu hafta tek bir soruya cevap arıyoruz: **Katalog, üstüne yeni şeyler eklemeye hazır mı?** Hazır olması için üç şey gerekiyor:
 
-1. **Bir yanıtı sunucunun hangi parçası verdi?** Yedi haftada her yanıta tek tek baktık. Oysa her istek sunucuda aynı sırayla birkaç adımdan geçer ve yanıtı bu adımlardan biri verir. Örneğin iki `404` yanıtı çok farklı yerlerden gelebilir: Biri "böyle bir adres yok", öteki "böyle bir kitap yok" der. Deney 1'de bu adımları ve sıralarını göreceğiz.
-2. **Testlerimiz neyi koruyor, neyi korumuyor?** Hafta 7'de on test yazdık ve hepsi geçiyor. Ama bir test yalnızca kontrol ettiği şeyi korur. Deney 2 ve 3'te, bütün testler geçtiği hâlde bozulmuş davranışlar bulacağız ve onları yakalayan testler yazacağız.
+1. **Sunucunun bir isteğe nasıl yanıt verdiğini bilmelisin.** Yedi haftada her yanıta tek tek baktık. Oysa her istek sunucuda aynı sırayla birkaç adımdan geçer ve yanıtı bu adımlardan biri verir. Örneğin iki `404` yanıtı çok farklı yerlerden gelebilir: Biri "böyle bir adres yok", öteki "böyle bir kitap yok" der. Deney 1'de bu adımları ve sıralarını göreceğiz. Hafta 9'da bu yola yeni bir kontrol ekleyeceğiz: "Bu isteği kim gönderdi?" Adımları bilirsen yeni kontrolün nereye girdiğini kolayca görürsün.
+2. **Bir şeyi bozduğunda testlerin sana haber vermeli.** Hafta 7'de on test yazdık ve hepsi geçiyor. Ama bir test yalnızca kontrol ettiği şeyi korur. Deney 2 ve Deney 3'te, bütün testler geçtiği hâlde bozulmuş davranışlar bulacağız ve onları yakalayan testleri yazacağız.
+3. **Kendi projen tam olmalı.** 4. bölümde, yedi haftanın ana becerilerini kendi projende bir kontrol listesiyle deneyecek ve eksik kalan adımları tamamlayacaksın.
 
-**Neden bu hafta?**
+**Bu hafta hangi dosyaya ne yazacaksın?**
 
-- Yedi hafta boyunca parçaları ayrı ayrı kurduk. Hafta 9'dan itibaren projeye yeni şeyler ekleyeceğiz. Önce elimizdekini bir bütün olarak anlamalıyız.
-- Hafta 9'da isteğin yoluna yeni bir kontrol ekleyeceğiz: "Bu isteği kim gönderdi?" Bu kontrol, fonksiyonumuz çalışmadan önce yapılacak. Yolun adımlarını bilirsen, yeni kontrolün nereye girdiğini kolayca görürsün.
+| Dosya | Bu hafta |
+|---|---|
+| `journey.py` | Yeni dosya: Deney 1'de on isteği gönderen kısa bir program. |
+| `test_server.py` | İki yeni test: biri Deney 2'de, biri Deney 3'te. |
+| `server.py` | Yeni bir işlem yok. Deney 2'de üç satırını değiştireceksin. Sonra bu değişikliklerin bozduğu davranışları bulup satırları geri alacaksın: ikisini derste, üçüncüsünü ödevde. |
 
 **Haftanın sonunda şunları yapabileceksin:**
 
 - Bir yanıtın durum koduna ve açıklamasına bakıp onu sunucuda hangi adımın verdiğini söylemek.
 - Kullanıcının bildirdiği bir hatayı bir teste çevirmek, testin kaldığını görmek ve hatayı düzeltmek.
 - Hangi işlemlerin testi olmadığını bir tabloyla bulmak ve eksik testi yazmak.
+- Kendi projendeki eksik adımları bulup tamamlamak.
 
-Bu hafta sırasıyla şunları yapacağız. Deney 1 birinci soruya, Deney 2 ve Deney 3 ikinci soruya cevap veriyor; 4. bölümde projeni kontrol ediyorsun.
+Bu hafta sırasıyla şunları yapacağız:
 
 - **Deney 1:** On isteğin yanıtını önce tahmin etmek, sonra görmek; yanıtı hangi adımın verdiğini bulmak
 - **Deney 2:** Bütün testleri geçen bir değişikliğin bozduğu davranışı, bir hata bildiriminden yola çıkarak bulmak
@@ -91,6 +96,8 @@ On test geçiyorsa başlamaya hazırsın. Geçmeyen bir test varsa önce onu Haf
 ## Deney 1 — Yanıtı kim verdi?
 
 **Amaç:** Bir isteğin yanıtını göndermeden önce tahmin etmek ve yanıtı sunucuda hangi adımın verdiğini söylemek.
+
+Bu deney, haftanın birinci koşulu için: Sunucunun bir isteğe nasıl yanıt verdiğini bilmelisin.
 
 ### 1.1 Önce tahmin et
 
@@ -324,13 +331,15 @@ def delete_book(book_id: int = Path(gt=0)):
 
 Fonksiyonun içinde de bir sıra var: 7. isteğin kodunda görüldüğü gibi, `create_review` önce kitabın var olup olmadığına bakıyor; kitap yoksa okurun yorumlarına hiç bakmadan `404` döner. Bu sırayı FastAPI değil, biz belirliyoruz: Kodda hangi kontrol önce yazıldıysa o önce yapılır. Kontrollerin sırasını ve bir istekte birden fazla `422` hatası olduğunda ne olduğunu [ek notta](03_Supplement_Check_Order.md) görebilirsin.
 
-> **Ana fikir:** Bir istek sırasıyla yol ve metot eşleştirmesinden, parametre ve gövde kontrolünden ve fonksiyonumuzdan geçer. `404 Not Found` ve `405` ilk adımdan, `422` ikinci adımdan, `404 Book not found` ve `409` bizim fonksiyonumuzdan gelir. Bir istek birden fazla kuralı çiğnediğinde, yanıtı ilk sıradaki adım verir.
+> **Ana fikir:** Bir istek sırasıyla yol ve metot eşleştirmesinden, parametre ve gövde kontrolünden ve fonksiyonumuzdan geçer; en son yanıt hazırlanır. `404 Not Found` ve `405` ilk adımdan, `422` ikinci adımdan, `404 Book not found` ve `409` bizim fonksiyonumuzdan gelir. Bir istek birden fazla kuralı çiğnediğinde, yanıtı ilk sıradaki adım verir.
 
 ---
 
 ## Deney 2 — Testler geçiyor, ama…
 
 **Amaç:** Bütün testleri geçen bir kod değişikliğinin bozduğu davranışı, kullanıcının bildirdiği belirtiden yola çıkarak bulmak ve düzeltmek.
+
+Bu deney ve Deney 3, haftanın ikinci koşulu için: Bir şeyi bozduğunda testlerin sana haber vermeli.
 
 Deney 1'deki `journey.py` dosyasıyla işimiz bitti. Bu deneyde Hafta 7'deki `test_server.py` dosyasına dönüyoruz: `python -m pytest` komutu, adı `test_` ile başlayan dosyalardaki testleri çalıştırır.
 
@@ -752,7 +761,7 @@ Ekip arkadaşının üç değişikliğinden ikisini bulduk. Üçüncüsü, yorum
 
 ## 4. Projen tam mı?
 
-Yedi haftada kurduğun proje, dönemin geri kalanında üzerine ekleme yapacağımız temel. Hafta 9 bunların üstüne kurulacak.
+Bu bölüm, haftanın üçüncü koşulu için: Kendi projen tam olmalı. Yedi haftada kurduğun proje, dönemin geri kalanında üzerine ekleme yapacağımız temel. Hafta 9 bunların üstüne kurulacak.
 
 Bu bölümde yeni bir şey yazmıyorsun. Her satır, bir haftanın ana becerisi. Her maddeyi kendi projende bir kez dene; föye bakmadan yapabiliyor olmalısın. Yapamadığın bir madde varsa son sütundaki yere dön ve eksik adımı şimdi tamamla.
 
@@ -774,7 +783,7 @@ Bu bölümde yeni bir şey yazmıyorsun. Her satır, bir haftanın ana becerisi.
 | Bir yanıtın durum kodunu ve gövdesini, onu hangi adımın verdiğiyle birlikte açıklamak | Deney 1'in on isteği | Bu hafta, Deney 1 |
 | `PUT` ile `PATCH` arasındaki farkı bir örnekle göstermek | Deney 3 | Hafta 4 |
 | Bir `422` yanıtında hatanın yerini (`loc`) ve nedenini (`msg`) okumak | `['body', 'rating']` | Hafta 5 |
-| Bir kuralın modele mi, fonksiyona mı yazılacağına karar vermek | `score` 1 ile 5 arasında olmalı; bir okur bir kitaba yalnızca bir yorum yazabilir. | Hafta 5, Deney 5 |
+| Bir kuralın modele mi, fonksiyona mı yazılacağına karar vermek | `score` 1 ile 5 arasında olmalı; bir okur bir kitaba yalnızca bir yorum yazabilir. Cevap: İlki modele yazılır, çünkü değere bakmak yeter. İkincisi fonksiyona yazılır, çünkü veritabanındaki yorumlara bakmak gerekir. | Hafta 5, Deney 5 |
 
 ### 4.3 Kodu değiştirip kontrol edebiliyor musun?
 
@@ -828,7 +837,7 @@ def test_replace_book():
     assert response.json()["rating"] is None
 ```
 
-Hafta 9'a bu dosyalarla ve 6.2 alıştırmasında düzelttiğin `server.py` ile başlayacağız.
+Hafta 9'a bu dosyalarla ve 6.2 alıştırmasında düzelttiğin `server.py` ile başlayacağız. 6.2'yi atlama: Üçüncü değişiklik kodda kalırsa Hafta 9'un ilk isteği föydeki `201` yerine `409` alır.
 
 ---
 
