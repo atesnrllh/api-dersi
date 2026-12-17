@@ -144,7 +144,7 @@ Hasta geri çevrildiğinde "Beni kim geri çevirdi?" diye sorabilir. Cevap danı
 - **10. istek:** Aynı silme isteğini bir kez daha gönderiyor.
 
 **Bu istekler neden seçildi?** Bu on istek rastgele seçilmedi. Üç kurala göre seçildi:
-- **Her adımdan en az bir istek.** Bir istek sunucuda sırayla birkaç adımdan geçer. Bu adımları 1.3'te göreceğiz. Her adımın yanıt verdiği en az bir istek var.
+- **Farklı adımlarda dönen istekler.** Bir istek sunucuda sırayla birkaç adımdan geçer. Bu adımları 1.3'te göreceğiz. İstekleri, farklı adımlarda dönsünler diye seçtik. Bazıları ilk adımda, bazıları ikinci adımda, bazıları üçüncü adımda geri çevriliyor. Biri de bütün adımlardan geçiyor.
 - **Şimdiye kadar gördüğümüz her durum kodu.** 404, 405, 409, 422 ve başarılı bir silmenin 204'ü. Hepsini önceki haftalarda ayrı ayrı görmüştük. Burada yan yana geliyorlar.
 - **Yalnızca bir yeri farklı istek çiftleri.** 4. ve 5. istekler yalnızca puanda farklı. 6. ve 7. istekler yalnızca yorumda farklı. 9. ve 10. istekler ise tamamen aynı. Bir çiftte yanıt değişiyorsa, nedeni o tek farktır.
 
