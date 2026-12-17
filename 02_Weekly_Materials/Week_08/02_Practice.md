@@ -280,6 +280,8 @@ Tablodan üç sonuç çıkıyor:
 @app.post("/books/{book_id}/reviews", status_code=201, response_model=ReviewPublic)
 ```
 
+Bu karşılaştırma yalnızca yolun biçimine bakar; veritabanına bakmaz. `{book_id}` bir yol parametresidir: O parçaya ne yazılırsa yazılsın yol uyar. `/books/42`, `/books/43`, hatta `/books/abc` yolu `/books/{book_id}` ile eşleşir. Yazılan değerin bir tam sayı olup olmadığına 2. adımda, o numarada bir kitap olup olmadığına 3. adımda bakılır.
+
 Her istek için üç şey veriyoruz: isteğin izi, kodda uğradığı satırlar ve durum kodunun nedeni. Satırlar isteğin uğradığı sırayla yazılı; fonksiyonun geri kalanı yok. Yorum satırları adımı söyler: `↓` altındaki satırı, `←` kendi satırını gösterir. "Burada döndü" yazan yer, yanıtın verildiği satırdır; istek ondan sonraki satırlara ulaşmadı.
 
 **1. istek:** `GET /books/abc`

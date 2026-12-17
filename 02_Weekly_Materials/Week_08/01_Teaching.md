@@ -232,7 +232,7 @@ Tabloyu okumadan önce, her yanıt için hangi adımın karar verdiğini kendin 
 - **Üçüncü adım, fonksiyonu çalıştırmak:** Fonksiyonun içindeki satırlarda.
 - **Dördüncü adım, yanıtı hazırlamak:** Dekoratördeki status_code ve response_model ayarlarında.
 
-**Birinci adımın baktığı yer:** server.py dosyasındaki sekiz dekoratör; föyde alt alta yazıyorlar. FastAPI, gelen her isteğin metodunu ve yolunu bu sekiz satırla karşılaştırır.
+**Birinci adımın baktığı yer:** server.py dosyasındaki sekiz dekoratör; föyde alt alta yazıyorlar. FastAPI, gelen her isteğin metodunu ve yolunu bu sekiz satırla karşılaştırır. Bu karşılaştırma yalnızca yolun biçimine bakar; veritabanına bakmaz. Süslü parantez içindeki book_id bir yol parametresidir: O parçaya ne yazılırsa yazılsın yol uyar. 42 de uyar, 43 de, "abc" de. Yazılan değerin bir tam sayı olup olmadığına ikinci adımda, o numarada bir kitap olup olmadığına üçüncü adımda bakılır.
 
 **Föy nasıl gösteriyor?** Her istek için üç şey var: isteğin izi, kodda uğradığı satırlar ve durum kodunun nedeni. Satırlar isteğin uğradığı sırayla yazılı; fonksiyonun geri kalanı yok. Yorum satırları adımı söylüyor. Aşağı bakan ok altındaki satırı, sola bakan ok kendi satırını gösterir. "Burada döndü" yazan yer, yanıtın verildiği satır; istek ondan sonraki satırlara ulaşmadı.
 
