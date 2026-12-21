@@ -471,10 +471,11 @@ Deney 3'te testi olmayan durumları, bir kullanıcının bildirmesini beklemeden
 
 Deney 2'deki istek gibi bu istek de hiçbir adımda geri çevrilmedi ve 200 aldı. Hata yine yanıtın içeriğinde; onu puanı kontrol eden assert satırı yakaladı.
 
-**Puan neden 4,5 kaldı?** Sorun, 2.1'de replace_book fonksiyonunda değiştirdiğimiz satırda. Adım adım:
-- İstek gövdesinde puan yok.
-- "exclude_unset eşittir True" ile model_dump, gönderilmeyen alanları sözlüğe koymaz. Bunu Hafta 4'ün Deney 3'ünde görmüştük.
-- sqlmodel_update, yalnızca sözlükteki alanları kitaba yazar. Sözlükte puan olmadığı için kitabın puanı değişmez.
+**Puan neden 4,5 kaldı?** Sorun, 2.1'de replace_book fonksiyonunda değiştirdiğimiz satırda. Föy, eski satırla yeni satırın aynı istekte ne yaptığını yan yana gösteriyor. İstek gövdesi new_book; içinde puan yok.
+- **Eski satır:** Parantezi boş olan model_dump. Modeldeki bütün alanları sözlüğe koyar. Gönderilmeyen puan da varsayılan değeri None ile sözlüğe girer. sqlmodel_update sözlükteki her alanı kitaba yazar ve kitabın puanı None olur. PUT kuralına uyan sonuç bu.
+- **Yeni satır:** Parantezinde "exclude_unset eşittir True" olan model_dump. Yalnızca gönderilen alanları sözlüğe koyar; bunu Hafta 4'ün Deney 3'ünde görmüştük. Puan gönderilmediği için sözlükte yok. sqlmodel_update yalnızca sözlükteki alanları kitaba yazar. Kitabın puanı değişmez ve 4,5 olarak kalır.
+
+Föydeki iki sözlüğe bakarsan aralarındaki tek fark, sondaki "rating: None" parçası. Test de tam bu farkı yakaladı.
 
 **PATCH ile PUT'un farkı:** Bu davranış PATCH için doğru, PUT için yanlış. Ekip arkadaşımızın "iki fonksiyon aynı olsun" gerekçesi, iki işlemin farkını gözden kaçırıyor. PATCH "yalnızca gönderdiğimi değiştir" der. PUT ise "kitap artık tam olarak bu olsun" der.
 

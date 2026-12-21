@@ -911,11 +911,37 @@ def replace_book(book_data: BookCreate, book_id: int = Path(gt=0)):
 
 Deney 2'deki istek gibi bu istek de hiçbir adımda geri çevrilmedi ve `200` aldı. Hata yine yanıtın içeriğinde; onu puanı kontrol eden `assert` satırı yakaladı.
 
-**Puan neden `4.5` kaldı?** Sorun, 2.1'de değiştirdiğimiz satırda:
+**Puan neden `4.5` kaldı?** Sorun, 2.1'de değiştirdiğimiz satırda. İki satırın aynı istekte ne yaptığını karşılaştıralım. İstek gövdesi `new_book`; içinde `rating` yok.
 
-- İstek gövdesinde `rating` yok.
-- `exclude_unset=True` ile `model_dump()`, gönderilmeyen alanları sözlüğe koymaz (Hafta 4, Deney 3).
-- `sqlmodel_update`, yalnızca sözlükteki alanları kitaba yazar. Sözlükte `rating` olmadığı için kitabın puanı değişmez.
+Eski satır:
+
+```python
+        book.sqlmodel_update(book_data.model_dump())
+```
+
+`model_dump()` modeldeki bütün alanları sözlüğe koyar. Gönderilmeyen `rating` de varsayılan değeri `None` ile sözlüğe girer:
+
+```python
+{"title": "Test Kitabı", "author": {...}, "available": True, "tags": [], "rating": None}
+```
+
+`sqlmodel_update` sözlükteki her alanı kitaba yazar. Kitabın puanı `None` olur. `PUT` kuralına uyan sonuç bu.
+
+Yeni satır:
+
+```python
+        book.sqlmodel_update(book_data.model_dump(exclude_unset=True))
+```
+
+`exclude_unset=True` ile `model_dump()` yalnızca gönderilen alanları sözlüğe koyar (Hafta 4, Deney 3). `rating` gönderilmediği için sözlükte yok:
+
+```python
+{"title": "Test Kitabı", "author": {...}, "available": True, "tags": []}
+```
+
+`sqlmodel_update` yalnızca sözlükteki alanları kitaba yazar. Sözlükte `rating` olmadığı için kitabın puanı değişmez ve `4.5` olarak kalır.
+
+İki sözlük arasındaki tek fark `"rating": None`. Test de tam bu farkı yakaladı.
 
 `PATCH` için doğru olan bu davranış, `PUT` için yanlış. Ekip arkadaşının "iki fonksiyon aynı olsun" gerekçesi, iki işlemin farkını gözden kaçırıyor: `PATCH` "yalnızca gönderdiğimi değiştir", `PUT` ise "kitap artık tam olarak bu olsun" der.
 
