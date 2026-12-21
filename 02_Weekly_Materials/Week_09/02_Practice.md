@@ -2,7 +2,7 @@
 
 ## 0. Bu isteği kim gönderdi?
 
-Şu an kataloğumuza herkes, herkesin adıyla yorum yazabiliyor. Hafta 8'in sonundaki sunucuyla şu isteği gönderelim:
+Şu an kataloğumuza herkes, herkesin adıyla yorum yazabiliyor. Hafta 8'in sonundaki sunucuya şu isteği gönderdiğimizi düşün. Kodu şimdilik yalnızca oku, sonucu aşağıda; benzer bir isteği Deney 3'te kendin göndereceksin:
 
 ```python
 from fastapi.testclient import TestClient
@@ -108,8 +108,10 @@ def verify_password(password, password_hash):
 | Kod | Ne yapar? |
 |---|---|
 | `secrets.token_hex(16)` | Rastgele, 32 karakterlik bir metin üretir. `secrets` modülü, tahmin edilmesi zor olması gereken değerler için yazılmıştır. |
-| `salt` | **Tuz (salt):** Parolaya özetlenmeden önce eklenen rastgele metin. İki kullanıcının parolası aynı olsa bile tuzları farklı olduğu için özetleri farklı olur. |
-| `hashlib.pbkdf2_hmac("sha256", ..., 100_000)` | Parolayı ve tuzu birlikte özetler. Son sayı, özetleme işleminin kaç kez tekrarlanacağı: Özetlemeyi **bilerek yavaşlatır**. Doğru parolayı bilen biri için bu yavaşlık fark edilmez; milyonlarca parolayı deneyerek özeti tutturmaya çalışan biri için iş çok uzar. |
+| `salt` | **Tuz (salt):** Parolaya özetlenmeden önce eklenen rastgele metin. İki kullanıcının parolası aynı olsa bile tuzları farklı olduğu için özetleri farklı olur. Saldırgan da sık kullanılan parolaların özetlerini önceden hesaplayıp tablodaki özetlerle karşılaştıramaz: Her tuz için hesabı baştan yapması gerekir. |
+| `password.encode()`, `salt.encode()` | Metni **bayta (bytes)** çevirir. `hashlib` metinlerle değil, baytlarla çalışır. |
+| `hashlib.pbkdf2_hmac("sha256", ..., 100_000)` | Parolayı ve tuzu birlikte özetler. Son sayı, özetleme işleminin kaç kez tekrarlanacağı: Özetlemeyi **bilerek yavaşlatır**. Doğru parolayı bilen biri için bu yavaşlık fark edilmez; milyonlarca parolayı deneyerek özeti tutturmaya çalışan biri için iş çok uzar. `100_000` yüz bin demek: Python sayının içindeki alt çizgiyi yok sayar; alt çizgi yalnızca okumayı kolaylaştırır. |
+| `digest.hex()` | Özetin baytlarını, tabloya yazılabilen 64 karakterlik bir metne çevirir. Metinde yalnızca `0`–`9` rakamları ve `a`–`f` harfleri bulunur. |
 | `salt + "$" + digest.hex()` | Kaydedilecek değer: tuz, ayırıcı `$` ve özet. Tuzun gizli olması gerekmez; doğrulama için tuzu bilmemiz gerekir. |
 | `password_hash.split("$")[0]` | Kayıtlı değerden tuzu, yani `$` işaretinden önceki kısmı alır. |
 | `secrets.compare_digest(a, b)` | İki metni karşılaştırır. `a == b` ile aynı sonucu verir, ama karşılaştırmanın süresi metinlerin nerede farklılaştığını ele vermez. |
@@ -278,6 +280,7 @@ def login(login_data: LoginData):
 
 | Kod | Ne yapar? |
 |---|---|
+| `@app.post("/login")` | Giriş bir `POST` isteği, çünkü parola gövdede gitmeli. `GET` isteğinde parola sorgu parametresi olarak adreste görünür; sunucunun kayıtlarına ve tarayıcının geçmişine yazılırdı. |
 | `select(User).where(User.username == ...)` | Kullanıcıyı adıyla bulur. Hafta 6'da yorumları okurun adıyla bulduğumuz sorgunun aynısı. |
 | `if user is None or not verify_password(...)` | Kullanıcı yoksa ya da parola yanlışsa aynı yanıtı verir. İki durum için ayrı açıklamalar yazsaydık, istemci hangi kullanıcı adlarının kayıtlı olduğunu öğrenebilirdi. |
 | `Token(value=secrets.token_hex(16), ...)` | Rastgele bir token üretir ve kullanıcıya bağlar. Tahmin edilemez olması gerekir: Tokeni tahmin eden biri o kullanıcı olur. |
@@ -418,9 +421,15 @@ content-type: application/json
 
 | İstek | Yanıt | Kim reddetti? |
 |---|---|---|
-| Tokensiz | `401`, `Not authenticated` | `HTTPBearer`: `Authorization` başlığı yok. |
+| Tokensiz | `401`, `Not authenticated` | `HTTPBearer`: `Authorization` başlığı yok. Başlık olsaydı ama `Bearer <token>` biçiminde olmasaydı da aynı yanıt gelirdi. |
 | Ece'nin tokeniyle | `200`, Ece'nin kimliği ve adı | Reddedilmedi. Sunucu, kullanıcıyı gövdeden ya da adresten değil, yalnızca tokenden buldu. |
 | `1234` tokeniyle | `401`, `Invalid token` | `get_current_user`: Başlığın biçimi doğru, ama böyle bir token verilmemiş. |
+
+> **Tokensiz istekte `401` yerine `403 Forbidden` görüyorsan:** FastAPI'nin eski bir sürümü kurulu. Eski sürümlerde `HTTPBearer`, başlığı olmayan isteği `403` ile reddediyordu. Föydeki çıktılar FastAPI 0.162 ile alındı. Sunucuyu durdur, FastAPI'yi güncelle ve sunucuyu yeniden başlat:
+>
+> ```bash
+> uv pip install --python api-env/bin/python --upgrade fastapi
+> ```
 
 Verilen tokenler veritabanında duruyor:
 
@@ -548,7 +557,7 @@ print("5: Can as Ece: ", response.status_code, response.json()["detail"][0]["msg
 | Kod | Ne yapar? |
 |---|---|
 | `login_as("Ece", "ece-parola")` | Ece olarak giriş yapar ve `{"Authorization": "Bearer <token>"}` sözlüğünü döner. |
-| `headers=can` | İsteğe Can'in `Authorization` başlığını ekler. Hafta 2'den beri yanıtın başlıklarını okuyorduk; bu kez isteğe biz başlık ekliyoruz. |
+| `headers=can` | İsteğe Can'ın `Authorization` başlığını ekler. Hafta 2'den beri yanıtın başlıklarını okuyorduk; bu kez isteğe biz başlık ekliyoruz. |
 
 Çalıştır:
 
@@ -570,6 +579,8 @@ python review_client.py
 | 2 ve 3 | İki istek aynı gövdeyi gönderdi, ama yorumların okurları farklı: Okurun adı gövdeden değil, tokenden geldi. |
 | 4 | Ece'nin bu kitaba ikinci yorumu `409` aldı. Kontrol artık Ece'nin kimliğine (`user_id`) bakıyor. |
 | 5 | Can, gövdeye `"reader": "Ece"` yazarak Ece'nin adıyla yorum yazmaya çalıştı. `reader` artık istek modelinde olmadığı için istek reddedildi. 0. bölümdeki sorun kapandı. |
+
+Yanıtlarda `reader` alanı artık en sonda; 0. bölümdeki yanıtta baştaydı. Nedeni 3.1'deki değişiklik: Yanıtı `ReviewPublic` modeli hazırlıyor ve bu modelde önce `ReviewCreate` modelinden gelen alanlar (`comment`, `score`), sonra modelin kendi eklediği alanlar (`id`, `book_id`, `reader`) yazılır.
 
 > **Ana fikir:** Kimlik bilgisi, istemcinin istediğini yazabildiği gövdeden alınmaz; sunucunun doğruladığı tokenden alınır. Bir işlemi korumak için fonksiyona `Depends(get_current_user)` parametresi eklemek yeter: Tokensiz istek `401` alır ve fonksiyon, isteği gönderen kullanıcıyı parametrede hazır bulur.
 
@@ -703,7 +714,15 @@ FAILED test_server.py::test_second_review_conflict - assert 401 == 409
 
 Bu sefer test bir hata yakalamadı; API bilerek değişti. Test, eski kuralı ("herkes yorum yazabilir") kontrol ediyordu. Hafta 7'deki iki olasılıktan ikincisi: Beklenti yanlış, yani test güncellenmeli.
 
-Testin gövdesinde hâlâ `"reader": "Ece"` var, ama yanıt `422` değil `401` oldu. Token kontrolü bir bağımlılık olduğu için gövdeden önce yapıldı: Kimliği belirsiz bir isteğin gövdesine bakılmadı.
+Testin gövdesinde hâlâ `"reader": "Ece"` var, ama yanıt `422` değil `401` oldu. Hafta 8'deki sırayı hatırla: 2. adımda gövde ve parametreler kontrol ediliyordu; birden fazla kurala uymayan bir istek, kitabın var olup olmadığına bakılmadan önce `422` alıyordu. Bağımlılıklar bu adımın başında, gövdeden ve parametrelerden önce çalışır. Bu yüzden giriş gerektiren bir işlemde sıra şöyle:
+
+| Sıra | Kontrol | Başarısız olursa |
+|---|---|---|
+| 1 | Token (`get_current_user`) | `401` |
+| 2 | Gövde ve parametreler | `422` |
+| 3 | Fonksiyonun içindeki kontroller: kayıt var mı, sahibi kim? | `404`, `409`, `403` |
+
+Kimliği belirsiz bir isteğin gövdesine bakılmadı. Aynı nedenle tokensiz `DELETE /books/0/reviews/1` isteği de, yol parametresi kurala uymadığı hâlde `422` değil `401` alır.
 
 Testlerin süresi de uzadı: Hafta 8'de iki saniyenin altındaydı, şimdi üç buçuk saniye. Her testten önce çalışan `reset_database()` artık iki parolayı özetliyor ve özetleme bilerek yavaş (1.2).
 
@@ -779,6 +798,10 @@ Son test, Hafta 7'deki `test_patch_null_title` gibi iki şeyi kontrol ediyor: Ya
 
 Testleri `-v` ile çalıştır:
 
+```bash
+python -m pytest -v
+```
+
 ```text
 collecting ... collected 16 items
 
@@ -825,9 +848,28 @@ Dosyaların tamamını [ek notta](04_Supplement_Final_Files.md) bulabilirsin.
 
 ## 7. Ödev: belge ve iki işlem
 
-### 7.1 `README.md` belgesine kimlik doğrulamayı eklemek
+### 7.1 `README.md` belgesini güncellemek
 
-API'yi kullanan biri yorum yazmak için ne yapması gerektiğini belgeden öğrenebilmeli. `## Hata yanıtları` bölümünün üstüne şu bölümü ekle:
+Hafta 8'de belge için bir kural koyduk: Belge kodla aynı kalmalı. Bu haftaki değişiklikler belgenin altı bölümünü etkiliyor. Örneğin belgedeki "Bir kitaba yorum eklemek" komutunu şimdi gönderen biri `201` değil `401` alır: Komutta token yok ve gövdede `reader` var.
+
+| Bölüm | Ne değişiyor? |
+|---|---|
+| `## İşlemler` | Üç yeni işlem: yorum silme, giriş ve "ben kimim?" |
+| `## Kimlik doğrulama` | Yeni bölüm: Token nasıl alınır, nasıl kullanılır? |
+| `## Örnekler` | Yorum yanıtlarında `reader` artık sonda; yorum eklemek token istiyor; yorum silme örneği yeni. |
+| `## Alan kuralları` | Yorum gövdesinde `reader` yok. |
+| `## Veritabanı` | Sıfırlama kullanıcıları da yazıyor ve tokenleri siliyor. |
+| `## Hata yanıtları` | `401` ve `403` satırları; kontrollerin sırası |
+
+**1. İşlemler.** Tablonun sonuna üç satır ekle:
+
+```markdown
+| `DELETE` | `/books/{book_id}/reviews/{review_id}` | Yorumu siler. Yalnızca yorumu yazan kullanıcı silebilir. Yanıt `204 No Content` olur. |
+| `POST` | `/login` | Kullanıcı adı ve parolayla giriş yapar; yanıtta token verir. |
+| `GET` | `/me` | Giriş yapan kullanıcının kimliğini ve adını döndürür. |
+```
+
+**2. Kimlik doğrulama.** Bu bölümü `## İşlemler` bölümünün altına, `## Örnekler` bölümünün üstüne ekle. Örneklerdeki yorum istekleri token istiyor; okuyan kişi tokeni nasıl alacağını örneklerden önce öğrenmeli:
 
 ````markdown
 ## Kimlik doğrulama
@@ -838,11 +880,27 @@ Yorum yazmak ve silmek için giriş yapmak gerekir. Önce token al:
 curl -X POST http://127.0.0.1:8000/login -H "Content-Type: application/json" -d '{"username": "Ece", "password": "ece-parola"}'
 ```
 
-Yanıttaki `access_token` değerini sonraki isteklerin `Authorization` başlığına ekle:
+Yanıt: `200 OK`. Token her girişte farklıdır.
+
+```json
+{"access_token":"254173776b234448395c9447ca00ef62","token_type":"bearer"}
+```
+
+Kullanıcı adı ya da parola yanlışsa yanıt `401` olur: `{"detail":"Wrong username or password"}`
+
+Yanıttaki `access_token` değerini sonraki isteklerin `Authorization` başlığına ekle. Örneğin giriş yapan kullanıcıyı görmek için:
 
 ```bash
 curl http://127.0.0.1:8000/me -H "Authorization: Bearer <token>"
 ```
+
+Yanıt: `200 OK`
+
+```json
+{"id":1,"username":"Ece"}
+```
+
+Token yoksa ya da geçersizse yanıt `401` olur.
 
 | İşlem | Giriş gerekir mi? | Kimin için? |
 |---|---|---|
@@ -854,12 +912,80 @@ curl http://127.0.0.1:8000/me -H "Authorization: Bearer <token>"
 Başlangıç kullanıcıları: `Ece` (`ece-parola`) ve `Can` (`can-parola`).
 ````
 
-`## Hata yanıtları` bölümündeki tabloya iki satır da ekle:
+**3. Örnekler.** Üç yer değişiyor.
+
+"Bir kitabın yorumlarını okumak" örneğinde yanıtı şununla değiştir. `reader` artık sonda, çünkü 3.1'de bu alanı `ReviewPublic` modeline taşıdık:
+
+```json
+[{"comment":"Konuları örneklerle anlatıyor.","score":5,"id":1,"book_id":42,"reader":"Ece"}]
+```
+
+"Bir kitaba yorum eklemek" örneğini tümüyle şununla değiştir ve altına yorum silme örneğini ekle:
+
+````markdown
+### Bir kitaba yorum eklemek
+
+Can olarak giriş yap ve aldığın tokeni `Authorization` başlığına ekle:
+
+```bash
+curl -X POST http://127.0.0.1:8000/books/42/reviews -H "Content-Type: application/json" -H "Authorization: Bearer <token>" -d '{"comment": "İlk API projemi bu kitapla yazdım.", "score": 4}'
+```
+
+Yanıt: `201 Created`. Okurun adı tokenin sahibinden gelir.
+
+```json
+{"comment":"İlk API projemi bu kitapla yazdım.","score":4,"id":2,"book_id":42,"reader":"Can"}
+```
+
+`comment` ve `score` alanları zorunludur; `reader` gönderilmez. Token yoksa ya da geçersizse yanıt `401`, eksik ya da yanlış türde bir alan varsa `422`, kitap yoksa `404`, kullanıcı bu kitaba daha önce yorum yazmışsa `409 Conflict` olur.
+
+### Bir yorumu silmek
+
+Ece olarak giriş yap ve aldığın tokeni `Authorization` başlığına ekle:
+
+```bash
+curl -i -X DELETE http://127.0.0.1:8000/books/42/reviews/1 -H "Authorization: Bearer <token>"
+```
+
+Yanıt: `204 No Content`; gövde yok. Token yoksa ya da geçersizse yanıt `401`, yorum başka bir kullanıcınınsa `403`, yorum yoksa ya da adresteki kitabın yorumu değilse `404` olur.
+````
+
+**4. Alan kuralları.** `Yorum: reader, comment` satırını şununla değiştir:
+
+```markdown
+| Yorum: `comment` | Boş olamaz. Okurun adı (`reader`) gönderilmez; tokenin sahibinden gelir. |
+```
+
+Tablonun altındaki cümlede "Aynı okur" yerine "Aynı kullanıcı" yaz:
+
+```markdown
+Aynı kullanıcı aynı kitaba ikinci kez yorum yazarsa yanıt `409 Conflict` olur.
+```
+
+**5. Veritabanı.** Bölümün ilk ve son cümlesini şunlarla değiştir:
+
+```markdown
+Kitaplar, yorumlar, kullanıcılar ve tokenler PostgreSQL veritabanında saklanır. İlk kez çalıştırırken:
+```
+
+```markdown
+`python reset_db.py` veritabanını başlangıç hâline getirir: Bütün kayıtları ve verilen tokenleri siler; üç kitabı, bir yorumu ve iki kullanıcıyı yeniden yazar. Sıfırlamadan sonra yeniden giriş yapmak gerekir.
+```
+
+**6. Hata yanıtları.** Tablo durum koduna göre sıralı. İki satırı tablonun başına, `404` satırlarının üstüne ekle:
 
 ```markdown
 | `401` | `Not authenticated`, `Invalid token`, `Wrong username or password` | Kimlik doğrulanamadı: Token yok, geçersiz ya da giriş bilgileri yanlış. |
 | `403` | `You can only delete your own reviews` | Kimlik belli, ama bu işlem için izin yok. |
 ```
+
+Tablonun altındaki cümlenin arkasına, kontrollerin yeni sırasını ekle (5.1):
+
+```markdown
+Giriş gerektiren işlemlerde token bundan da önce kontrol edilir: Tokensiz ya da geçersiz tokenli bir istek, gövdesi ya da parametreleri hatalı olsa bile `401` alır.
+```
+
+Son olarak her yeni ve değişen örneği bir kez gönder ve yanıtın belgedeki gibi olduğunu kontrol et. Tokenler her girişte farklı: Komutlarda `<token>` yazan yere kendi tokenini koy.
 
 ### 7.2 Kendin yaz: çıkış
 
@@ -870,7 +996,7 @@ Başlangıç kullanıcıları: `Ece` (`ece-parola`) ve `Can` (`can-parola`).
 1. `POST /logout` işlemini yaz. İsteğin `Authorization` başlığındaki token veritabanından silinsin; yanıt `204` olsun. Token yoksa ya da geçersizse yanıt `401` olsun.
 2. `test_logout` testini yaz: Ece olarak giriş yap, çıkış yap (`204`), aynı tokenle `/me` iste (`401`).
 
-**İpucu:** Bu işlem kullanıcıya değil, tokenin kendisine ihtiyaç duyuyor. `auth.py` dosyasındaki `get_current_user` fonksiyonunun ilk yarısı işine yarar: `bearer` nesnesini `server.py` dosyasına import edebilirsin.
+**İpucu:** Bu işlem kullanıcıya değil, tokenin kendisine ihtiyaç duyuyor. `auth.py` dosyasındaki `get_current_user` fonksiyonunun ilk yarısı işine yarar: `bearer` nesnesini `server.py` dosyasına import edebilirsin. Parametrenin türü için `HTTPAuthorizationCredentials` adını da, `auth.py` dosyasındaki gibi `fastapi.security` modülünden import etmen gerekir.
 
 **Kontrol et:** Sonuç `17 passed` olmalı (önceki haftaların ödev testleri varsa daha fazla).
 
@@ -883,7 +1009,7 @@ Kodunu yazıp denedikten sonra [ek nottaki cevapla](05_Supplement_Exercise_7_2_A
 1. `GET /me/reviews` işlemini yaz: Giriş yapan kullanıcının bütün yorumlarını, kimlik sırasıyla döndürsün. Yanıt modeli `list[ReviewPublic]` olsun.
 2. `test_my_reviews` testini yaz: Can 73 numaralı kitaba bir yorum yazsın; sonra Ece `/me/reviews` istesin. Ece'nin listesinde tek yorum olmalı ve kitabı `42` olmalı.
 
-**İpucu:** Sorgu, `get_reviews` fonksiyonundaki sorguya benziyor; yalnızca süzme koşulu farklı.
+**İpucu:** Sorgu, `get_reviews` fonksiyonundaki sorguya benziyor; yalnızca `where` koşulu farklı.
 
 **Kontrol et:** 7.2 ile birlikte sonuç `18 passed` olmalı.
 
@@ -898,7 +1024,7 @@ Kodunu yazıp denedikten sonra [ek nottaki cevapla](06_Supplement_Exercise_7_3_A
 3. Giriş yanıtında kullanıcı yoksa da, parola yanlışsa da aynı açıklama (`Wrong username or password`) dönüyor. Neden ayrı açıklamalar yazmadık?
 4. `user: User = Depends(get_current_user)` parametresi bir işleme ne kazandırır? Token yoksa işlemin fonksiyonu çalışır mı?
 5. 0. bölümdeki sorun neydi? Deney 3'ten sonra Can, Ece'nin adıyla neden yorum yazamıyor?
-6. Can'in, Ece'nin yorumunu silme isteği neden `401` değil `403` aldı?
+6. Can'ın, Ece'nin yorumunu silme isteği neden `401` değil `403` aldı?
 7. Deney 5'te `test_second_review_conflict` kaldı. Bu bir hatanın işareti miydi? Test neden `422` değil `401` ile kaldı?
 
 ### 8.1 Soruların cevapları
@@ -907,9 +1033,9 @@ Kodunu yazıp denedikten sonra [ek nottaki cevapla](06_Supplement_Exercise_7_3_A
 2. Veritabanı başkasının eline geçerse parolalar okunmasın diye. Özetten parolaya geri dönülemez; doğrulama, gönderilen parolanın aynı tuzla özetlenip kayıtlı özetle karşılaştırılmasıyla yapılır. Tuz, aynı parolaların farklı özetler vermesini sağlar: İki kullanıcının parolası aynıysa bile tabloda bu görünmez ve önceden hesaplanmış özet listeleriyle parola bulmak işe yaramaz.
 3. Ayrı açıklamalar, bir kullanıcı adının kayıtlı olup olmadığını ele verirdi. Parola tahmin etmeye çalışan biri önce hangi adların var olduğunu öğrenir, sonra yalnızca onları denerdi.
 4. İşlemi giriş yapmış kullanıcılara açar ve isteği gönderen kullanıcıyı fonksiyona hazır verir. FastAPI `get_current_user` fonksiyonunu işlemin fonksiyonundan önce çalıştırır; token yoksa ya da geçersizse istek `401` alır ve işlemin fonksiyonu hiç çalışmaz.
-5. Okurun adı gövdeden geliyordu ve gövdeye herkes istediği adı yazabiliyordu. Deney 3'ten sonra `reader` istek modelinde yok; gönderilirse istek `422` alır. Okurun adı, sunucunun doğruladığı tokenin sahibinden geliyor; Can'in tokeni ise Can'e ait.
-6. Can tokenini gönderdi, yani kimliği doğrulandı. Ama yorumun sahibi Ece (`user_id=1`); Can'in kimliği `2`. Kimlik belli, izin yok: `403`.
-7. Hayır. API bilerek değişti: Yorum yazmak artık giriş gerektiriyor ve okur gövdede gönderilmiyor. Test eski kuralı kontrol ettiği için kaldı ve güncellenmesi gerekti. `401` geldi, çünkü token kontrolü bir bağımlılık olarak gövdenin kontrolünden önce yapıldı.
+5. Okurun adı gövdeden geliyordu ve gövdeye herkes istediği adı yazabiliyordu. Deney 3'ten sonra `reader` istek modelinde yok; gönderilirse istek `422` alır. Okurun adı, sunucunun doğruladığı tokenin sahibinden geliyor; Can'ın tokeni ise Can'a ait.
+6. Can tokenini gönderdi, yani kimliği doğrulandı. Ama yorumun sahibi Ece (`user_id=1`); Can'ın kimliği `2`. Kimlik belli, izin yok: `403`.
+7. Hayır. API bilerek değişti: Yorum yazmak artık giriş gerektiriyor ve okur gövdede gönderilmiyor. Test eski kuralı kontrol ettiği için kaldı ve güncellenmesi gerekti. `401` geldi, çünkü token kontrolü bir bağımlılık olarak gövdenin ve parametrelerin kontrolünden önce yapıldı: Kimliği belirsiz isteğin gövdesine bakılmadı.
 
 ---
 

@@ -17,7 +17,7 @@ def read_my_reviews(user: User = Depends(get_current_user)):
         return session.exec(statement).all()
 ```
 
-`get_reviews` fonksiyonundaki sorgu yorumları kitaba göre (`Review.book_id == book_id`), bu sorgu kullanıcıya göre (`Review.user_id == user.id`) süzüyor. Kullanıcının kimliği adresten değil tokenden geliyor: Adreste bir kullanıcı kimliği olmadığı için başka birinin yorumlarını istemek mümkün değil.
+`get_reviews` fonksiyonundaki sorgu yorumları kitaba göre (`Review.book_id == book_id`), bu sorgu kullanıcıya göre (`Review.user_id == user.id`) seçiyor. Kullanıcının kimliği adresten değil tokenden geliyor: Adreste bir kullanıcı kimliği olmadığı için başka birinin yorumlarını istemek mümkün değil.
 
 ---
 
@@ -36,7 +36,7 @@ def test_my_reviews():
     assert response.json()[0]["book_id"] == 42
 ```
 
-Can'in yorumu testin hazırlığı: Veritabanında başka bir kullanıcının yorumu da olsun ki süzmenin işe yaradığı görülsün. Başlangıç veritabanında yalnızca Ece'nin yorumu var; süzme koşulunu unutan bir fonksiyon da Ece'ye tek yorum döndürürdü ve test bu hatayı yakalamazdı.
+Can'ın yorumu testin hazırlığı: Veritabanında başka bir kullanıcının yorumu da olsun ki `where` koşulunun işe yaradığı görülsün. Başlangıç veritabanında yalnızca Ece'nin yorumu var; kullanıcı koşulunu unutan bir fonksiyon da Ece'ye tek yorum döndürürdü ve test bu hatayı yakalamazdı.
 
 ---
 
