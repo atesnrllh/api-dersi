@@ -723,6 +723,16 @@ python -m pytest
 
 On bir test geçti. Yeni testi silmiyoruz: Bu satırı biri yine "sadeleştirirse" test kalacak.
 
+**Testler bu hatayı neden yakalamadı?** Başlangıçtaki on testin hiçbiri kitap listesini `available` parametresiyle istemiyordu. Bozulan satır yalnızca `available=false` geldiğinde çalışıyor; testler o satıra hiç uğramadığı için hepsi geçti.
+
+Testler bir hatanın olmadığını kanıtlamaz; yalnızca kontrol ettikleri durumları korur. Bütün durumların testini yazamayız, ama üç şey yapabiliriz:
+
+- Önemli davranışların testini yazarız.
+- Kodu değiştirmeden önce, değişikliğin etkilediği durumların testi var mı diye bakarız; yoksa önce testi yazarız. `if available` satırını değiştiren biri bu soruyu sorsaydı, `false` durumunun testi olmadığını görürdü.
+- Gözden kaçan bir hata bulunduğunda onu bir teste çeviririz: Aynı hata ikinci kez gözden kaçmaz.
+
+Deney 3'te testi olmayan durumları, bir kullanıcının bildirmesini beklemeden bulacağız.
+
 Aşağıdaki tablo Deney 2'nin özeti; bir hata bildirildiğinde izleyeceğin yol bu. Hafta 7'nin 4.4 bölümündeki hata ayıklama yolunun beş adımını izledik ve başlarına yeni bir adım ekledik:
 
 | Adım | Bölüm | Deney 2'de ne yaptık? |

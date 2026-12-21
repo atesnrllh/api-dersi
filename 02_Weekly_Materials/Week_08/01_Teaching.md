@@ -362,6 +362,15 @@ Düzeltmeden sonra get_books fonksiyonu Hafta 7'deki hâline dönüyor; fonksiyo
 
 **Sonuç:** Bütün testleri python -m pytest ile çalıştırıyoruz. On bir test geçiyor. Yeni testi silmiyoruz: Bu satırı biri yine "sadeleştirirse" test kalacak.
 
+**Testler bu hatayı neden yakalamadı?** Başlangıçtaki on testin hiçbiri kitap listesini available parametresiyle istemiyordu. Bozulan satır yalnızca available false geldiğinde çalışıyor. Testler o satıra hiç uğramadığı için hepsi geçti.
+
+Testler bir hatanın olmadığını kanıtlamaz; yalnızca kontrol ettikleri durumları korur. Bütün durumların testini yazamayız, ama üç şey yapabiliriz:
+- Önemli davranışların testini yazarız.
+- Kodu değiştirmeden önce, değişikliğin etkilediği durumların testi var mı diye bakarız. Yoksa önce testi yazarız. "if available" satırını değiştiren biri bu soruyu sorsaydı, false durumunun testi olmadığını görürdü.
+- Gözden kaçan bir hata bulunduğunda onu bir teste çeviririz. Böylece aynı hata ikinci kez gözden kaçmaz.
+
+Deney 3'te testi olmayan durumları, bir kullanıcının bildirmesini beklemeden bulacağız.
+
 **Deney 2'nin özeti: altı adım.** Föydeki tablo, Deney 2'de yaptığımız her şeyi adım adım özetliyor. Bir hata bildirildiğinde izleyeceğin yol bu. Tablonun üç sütunu var: adım, o adımı attığımız bölüm ve Deney 2'de ne yaptığımız. Adımların beşini Hafta 7'nin 4.4 bölümünden biliyoruz; birinci adım yeni. Tabloyu birlikte okuyalım:
 1. **Bildirimi teste çevir.** Yeni adım bu. 2.2'de kütüphanecinin isteğini ve beklediği sonucu bir teste yazdık.
 2. **Hatayı tekrar üret.** Yine 2.2'de: Test kaldı; yanıtta 42, 57 ve 73 numaralı kitaplar geldi. Kütüphanecinin gördüğünü biz de gördük.
