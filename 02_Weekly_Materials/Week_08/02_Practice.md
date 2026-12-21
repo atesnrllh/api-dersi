@@ -1015,19 +1015,29 @@ Ekip arkadaşının üçüncü değişikliği, yorumlardaki değişiklik, hâlâ
 
 ### 4.4 Belgen tam mı?
 
-`README.md` belgende şu bölümler olmalı:
+`README.md`, API'yi kullanacak birinin ilk okuduğu belge. Bu kişi sunucunun kodunu görmüyor; API'yi yalnızca bu belgeden öğreniyor. Belgeyi tasarlarken onun soracağı soruları sırayla düşünürüz. Her bölüm bir soruyu cevaplar:
 
-| Bölüm | Eklendiği yer |
-|---|---|
-| `## İşlemler` ve `## Örnekler` | Hafta 3, Deney 6; Hafta 4, 5.2 |
-| `## Alan kuralları` | Hafta 5, 8.2 |
-| `## Veritabanı` | Hafta 6, 8.1 |
-| `## Testler` | Hafta 7, 7.1 |
-| `## Hata yanıtları` | Bu haftanın ödevi, 6.1 |
+| Sıra | Bölüm | Okuyanın sorusu | İçinde ne var? |
+|---|---|---|---|
+| 1 | Başlık | Bu hangi API? İsteklerimi nereye göndereceğim? | API'nin adı ve sunucunun adresi |
+| 2 | `## İşlemler` | Bu API ile neler yapabilirim? | Sekiz işlemin tablosu: HTTP metodu, yol, ne yaptığı |
+| 3 | `## Örnekler` | Bir isteği tam olarak nasıl yazarım, ne cevap gelir? | Her işlem için curl komutu, durum kodu, yanıt gövdesi ve hata durumları |
+| 4 | `## Alan kuralları` | İsteğim neden reddedildi? | Alanların kuralları ve kurala uymayan isteğin aldığı `422` |
+| 5 | `## Veritabanı` | Projeyi kendi bilgisayarımda nasıl çalıştırırım? | Veritabanını başlatma, sıfırlama ve sunucuyu başlatma komutları |
+| 6 | `## Hata yanıtları` | Aldığım hata ne demek? | Hata durum kodları ve anlamları |
+| 7 | `## Testler` | Bir değişiklikten sonra her şeyin çalıştığını nasıl kontrol ederim? | Testleri çalıştırma komutu |
 
-İlk dört satırdaki bölümler belgende şimdi olmalı. `## Hata yanıtları` bölümünü 6.1 ödevinde ekleyeceksin. Belgen yoksa ya da bölümlerden biri eksikse, [ek notu](06_Supplement_README.md) izleyerek belgeyi boş bir dosyadan başlayıp baştan yaz.
+**Neden bu sıra?** Belge, okuyanın ihtiyaç sırasını izler. Önce API'nin ne yaptığı ve nasıl kullanıldığı gelir (1–3). API'yi yalnızca kullanan biri bu üç bölümle işini görür. Sonra bir isteğin neden reddedilebileceği gelir (4). En sonda da projeyi kendi bilgisayarında çalıştıracak ya da değiştirecek biri için bilgiler durur (5–7).
 
-Belgedeki her örnek isteği bir kez gönder ve yanıtın belgedeki gibi olduğunu kontrol et. Belge ile kod arasındaki fark da bir hatadır: Belgeyi okuyup istek gönderen biri, yazanı değil kodun yaptığını görür.
+**Belgeyi yazarken üç kural:**
+
+- **Her örnek gerçek olmalı.** Komutu kendin gönder ve gelen yanıtı olduğu gibi belgeye koy.
+- **Hata durumlarını da yaz.** Okuyan kişi yalnızca başarılı yanıtı değil, ne zaman `404`, `409` ya da `422` alacağını da bilmeli.
+- **Belge kodla aynı kalmalı.** Kodu değiştirdiğinde belgeyi de değiştir. Belge ile kod arasındaki fark da bir hatadır: Belgeyi okuyup istek gönderen biri, yazanı değil kodun yaptığını görür.
+
+`## Hata yanıtları` dışındaki bölümler belgende şimdi olmalı; o bölümü 6.1 ödevinde ekleyeceksin. Belgen yoksa ya da bir bölümü eksikse, [ek notu](06_Supplement_README.md) izleyerek belgeyi boş bir dosyadan başlayıp baştan yaz.
+
+Son olarak belgedeki her örnek isteği bir kez gönder ve yanıtın belgedeki gibi olduğunu kontrol et.
 
 ---
 

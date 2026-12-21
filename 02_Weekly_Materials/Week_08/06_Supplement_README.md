@@ -16,15 +16,15 @@ Dosya, `server.py` ile aynı klasörde durur. Adı tam olarak `README.md` olmal�
 
 Belgenin yedi bölümü var. Bu notta onları belgedeki sırayla yazacağız:
 
-| Bölüm | Ne anlatır? | İlk yazıldığı yer |
-|---|---|---|
-| Başlık | API'nin adı ve sunucunun adresi | Hafta 3, Deney 6 |
-| `## İşlemler` | Sunucunun sekiz işlemi | Hafta 3, Deney 6; Hafta 4, 5.2 |
-| `## Örnekler` | Her işlem için bir istek ve yanıtı | Hafta 3, Deney 6 ve 6.3; Hafta 4, 5.2 |
-| `## Alan kuralları` | Hangi isteklerin neden reddedildiği | Hafta 5, 8.2 |
-| `## Veritabanı` | Projeyi çalıştırma adımları | Hafta 6, 8.1 |
-| `## Hata yanıtları` | Hata yanıtlarının anlamı | Bu haftanın ödevi, 6.1 |
-| `## Testler` | Testleri çalıştırma | Hafta 7, 7.1 |
+| Bölüm | Ne anlatır? |
+|---|---|
+| Başlık | API'nin adı ve sunucunun adresi |
+| `## İşlemler` | Sunucunun sekiz işlemi |
+| `## Örnekler` | Her işlem için bir istek ve yanıtı |
+| `## Alan kuralları` | Hangi isteklerin neden reddedildiği |
+| `## Veritabanı` | Projeyi çalıştırma adımları |
+| `## Hata yanıtları` | Hata yanıtlarının anlamı |
+| `## Testler` | Testleri çalıştırma |
 
 ---
 

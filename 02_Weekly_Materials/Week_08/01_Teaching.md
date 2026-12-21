@@ -547,18 +547,27 @@ Föydeki ilk tabloda dört kontrol var. Her satırın üç sütunu var: kontrol,
 
 ### 4.4 Belgen tam mı?
 
-**Ne yapıyoruz?** Son tablo README belgen için. Belgende beş bölüm olmalı. Tablonun iki sütunu var: bölümün adı ve o bölümü eklediğimiz yer. Eksik bir bölüm varsa o yere dön:
-- **İşlemler ve Örnekler:** Hafta 3'ün Deney 6'sında yazdık, Hafta 4'ün 5.2 bölümünde genişlettik.
-- **Alan kuralları:** Hafta 5, 8.2.
-- **Veritabanı:** Hafta 6, 8.1.
-- **Testler:** Hafta 7, 7.1.
-- **Hata yanıtları:** Bu haftanın ödevi, 6.1. Bu bölüm belgende henüz yok; ödevde ekleyeceksin.
+**Ne yapıyoruz?** Son tablo README belgen için. README, API'yi kullanacak birinin ilk okuduğu belge. Bu kişi sunucunun kodunu görmüyor; API'yi yalnızca bu belgeden öğreniyor. Belgeyi tasarlarken onun soracağı soruları sırayla düşünürüz. Föydeki tabloda yedi bölüm var ve her bölüm bir soruyu cevaplıyor:
+1. **Başlık:** Bu hangi API, isteklerimi nereye göndereceğim? İçinde API'nin adı ve sunucunun adresi var.
+2. **İşlemler:** Bu API ile neler yapabilirim? İçinde sekiz işlemin tablosu var: HTTP metodu, yol ve ne yaptığı.
+3. **Örnekler:** Bir isteği tam olarak nasıl yazarım, ne cevap gelir? Her işlem için curl komutu, durum kodu, yanıt gövdesi ve hata durumları var.
+4. **Alan kuralları:** İsteğim neden reddedildi? Alanların kuralları ve kurala uymayan isteğin aldığı 422 var.
+5. **Veritabanı:** Projeyi kendi bilgisayarımda nasıl çalıştırırım? Veritabanını başlatma, sıfırlama ve sunucuyu başlatma komutları var.
+6. **Hata yanıtları:** Aldığım hata ne demek? Hata durum kodları ve anlamları var.
+7. **Testler:** Bir değişiklikten sonra her şeyin çalıştığını nasıl kontrol ederim? Testleri çalıştırma komutu var.
 
-**Belgen yoksa ya da eksikse:** README ek notu, belgeyi boş bir dosyadan başlayıp bölüm bölüm yazdırıyor. Her bölüm için ne işe yaradığını, ne yazılacağını ve bir örneğini veriyor. Örneklerdeki yanıtlar bu haftanın koduna gerçekten gönderilmiş isteklerden alındı. Belgen varsa da her bölümünü ek nottakiyle karşılaştırabilirsin.
+**Neden bu sıra?** Belge, okuyanın ihtiyaç sırasını izler. Önce API'nin ne yaptığı ve nasıl kullanıldığı gelir; ilk üç bölüm bu. API'yi yalnızca kullanan biri bu üç bölümle işini görür. Sonra bir isteğin neden reddedilebileceği gelir. En sonda da projeyi kendi bilgisayarında çalıştıracak ya da değiştirecek biri için bilgiler durur.
 
-**Belgeyi de dene:** Belgedeki her örnek isteği bir kez gönder ve yanıtın belgedeki gibi olduğunu kontrol et. Belge ile kod arasındaki fark da bir hatadır. Belgeyi okuyup istek gönderen biri, yazanı değil kodun yaptığını görür.
+**Belgeyi yazarken üç kural:**
+- **Her örnek gerçek olmalı.** Komutu kendin gönder ve gelen yanıtı olduğu gibi belgeye koy.
+- **Hata durumlarını da yaz.** Okuyan kişi yalnızca başarılı yanıtı değil, ne zaman 404, 409 ya da 422 alacağını da bilmeli.
+- **Belge kodla aynı kalmalı.** Kodu değiştirdiğinde belgeyi de değiştir. Belge ile kod arasındaki fark da bir hatadır. Belgeyi okuyup istek gönderen biri, yazanı değil kodun yaptığını görür.
 
-**Bölüm 4'ün sonunda:** Dört tablonun her maddesini kendi projende denedin. Eksik kalan bir adım varsa, yeri son sütunda yazıyor. Onu tamamladığında üçüncü koşul da yerine geliyor: Projen tam.
+**Belgende şimdi ne olmalı?** Hata yanıtları dışındaki bölümler. O bölümü 6.1 ödevinde ekleyeceksin. Belgen yoksa ya da bir bölümü eksikse, README ek notunu izle. Ek not, belgeyi boş bir dosyadan başlayıp bölüm bölüm yazdırıyor. Örneklerindeki yanıtlar bu haftanın koduna gerçekten gönderilmiş isteklerden alındı.
+
+Son olarak belgedeki her örnek isteği bir kez gönder ve yanıtın belgedeki gibi olduğunu kontrol et.
+
+**Bölüm 4'ün sonunda:** Dört tablonun her maddesini kendi projende denedin. İlk üç tabloda eksik kalan bir adım varsa, yeri Eksikse sütununda yazıyor. Belgende eksik varsa ek not var. Bunları tamamladığında üçüncü koşul da yerine geliyor: Projen tam.
 
 ---
 
