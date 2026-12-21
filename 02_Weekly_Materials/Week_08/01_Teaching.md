@@ -277,12 +277,28 @@ Hata ayıklamayı Hafta 7'de öğrenmiştik. Bu kez yolun başına bir adım dah
 - Üçü de on testi geçiyor.
 - Her biri farklı bir yoldan bulunacak. Birini bu deneyde kullanıcının bildirimiyle, birini Deney 3'te testlerin haritasıyla, birini de ödevde, 6.2 alıştırmasında bulacağız.
 
-**Üç değişiklik:** Föyde her değişiklik için dört şey var: arkadaşımızın gerekçesi, eski satır, yeni satır ve farkı söyleyen bir cümle. Üçü de üçüncü adımda, yani fonksiyonların içinde. Dekoratörlere ve modellere dokunmuyoruz.
-- **Birincisi get_books fonksiyonunda, yani kitap listesini veren GET isteğinde.** Gerekçe: "is not None yazmaya gerek yok." Eski satır "if available is not None" idi. Yeni satır yalnızca "if available". Fark: "is not None" silindi.
-- **İkincisi replace_book fonksiyonunda, yani PUT işleminde.** Gerekçe: "update_book fonksiyonunda böyle yazdık; iki fonksiyon aynı olsun." Fark: model_dump'ın parantezine "exclude_unset eşittir True" eklendi.
-- **Üçüncüsü create_review fonksiyonunda, yani yorum ekleyen POST isteğinde.** Gerekçe: "Okurun adına bakmak yeterli." Fark: Okurun eski yorumunu arayan sorgudan kitap koşulu silindi. Sorgu artık kitaba bakmıyor; yalnızca okurun adına bakıyor.
+**Üç değişiklik:** Föyde her değişiklik için beş şey var: arkadaşımızın gerekçesi, eski satır, yeni satır, farkı söyleyen bir cümle ve bu farkın neyi değiştirdiği. Üçü de üçüncü adımda, yani fonksiyonların içinde. Dekoratörlere ve modellere dokunmuyoruz.
 
-**Sonuç:** Hafta 7'de öğrendiğimiz gibi, değişiklikten sonra testleri çalıştırıyoruz: python -m pytest. Çıktı 0.2'dekiyle aynı: on nokta ve "10 passed". On testin hepsi geçti. Ekip arkadaşımız "Testler geçiyor, demek ki bir şey bozulmadı" diyor. Bu cümlenin neden yanlış olduğunu bu deneyin ve Deney 3'ün sonunda göreceğiz. Şimdilik değişiklikler kodda kalsın.
+- **Birincisi get_books fonksiyonunda, yani kitap listesini veren GET isteğinde.** Gerekçe: "is not None yazmaya gerek yok." Eski satır "if available is not None" idi. Yeni satır yalnızca "if available". Fark: "is not None" silindi. Ne değişir?
+  - Eski satır şunu soruyordu: İstekte available var mı? Varsa yalnızca uyan kitaplar dönüyordu. available true ise ödünçte olmayanlar, false ise ödünçte olanlar.
+  - Yeni satır şunu soruyor: available değeri True mu?
+  - available true isteğinde bir şey değişmez.
+  - available false isteğinde değer False olduğu için if satırının altı çalışmaz. Kitaplar ayrılmaz ve üç kitabın üçü de gelir.
+
+- **İkincisi replace_book fonksiyonunda, yani PUT işleminde.** Gerekçe: "update_book fonksiyonunda böyle yazdık; iki fonksiyon aynı olsun." Fark: model_dump'ın parantezine "exclude_unset eşittir True" eklendi. Ne değişir?
+  - Eski satır gövdedeki bütün alanları kitaba yazıyordu. İstemci puanı göndermezse puan None olarak yazılıyordu.
+  - Yeni satır yalnızca istemcinin gönderdiği alanları yazıyor.
+  - Puan gönderilen istekte bir şey değişmez.
+  - Puan gönderilmeyen istekte puan yazılmaz. Kitabın eski puanı yerinde kalır.
+  - Yani PUT artık PATCH gibi çalışıyor. Oysa Hafta 4'te gördüğümüz gibi PUT, kitabın tamamını gönderilen hâliyle değiştirmeli.
+
+- **Üçüncüsü create_review fonksiyonunda, yani yorum ekleyen POST isteğinde.** Gerekçe: "Okurun adına bakmak yeterli." Fark: Okurun eski yorumunu arayan sorgudan kitap koşulu silindi. Ne değişir?
+  - Eski sorgu şunu soruyordu: Bu okurun bu kitapta yorumu var mı? Varsa yanıt 409 oluyordu.
+  - Yeni sorgu şunu soruyor: Bu okurun herhangi bir kitapta yorumu var mı?
+  - Okur aynı kitaba ikinci kez yorum yazarsa bir şey değişmez: Yine 409 alır.
+  - Okur başka bir kitaba ilk yorumunu yazarsa da artık 409 alır. Örneğin 42 numaralı kitaba yorum yazmış olan Ece, 73 numaralı kitaba yorum yazamaz.
+
+**Sonuç:** Hafta 7'de öğrendiğimiz gibi, değişiklikten sonra testleri çalıştırıyoruz: python -m pytest. Çıktı 0.2'dekiyle aynı: on nokta ve "10 passed". On testin hepsi geçti. Oysa üç değişikliğin üçü de sunucunun bir davranışını değiştirdi. Ekip arkadaşımız "Testler geçiyor, demek ki bir şey bozulmadı" diyor. Testlerin bu değişiklikleri neden yakalamadığını bu deneyin ve Deney 3'ün sonunda göreceğiz. Şimdilik değişiklikler kodda kalsın.
 
 ### 2.2 Bir hata bildirimi
 

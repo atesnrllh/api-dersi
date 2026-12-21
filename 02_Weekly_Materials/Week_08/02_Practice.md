@@ -487,6 +487,13 @@ Yeni satır:
 
 Fark: `is not None` silindi.
 
+**Ne değişir?**
+
+- Eski satır şunu soruyordu: İstekte `available` var mı? Varsa yalnızca uyan kitaplar dönüyordu: `available=true` ile ödünçte olmayanlar, `available=false` ile ödünçte olanlar.
+- Yeni satır şunu soruyor: `available` değeri `True` mu?
+- `available=true` isteğinde bir şey değişmez.
+- `available=false` isteğinde değer `False` olduğu için `if` satırının altı çalışmaz. Kitaplar ayrılmaz ve üç kitabın üçü de gelir.
+
 **2. `replace_book` fonksiyonunda (`PUT /books/{book_id}`).** Arkadaşının gerekçesi: "`update_book` fonksiyonunda böyle yazdık; iki fonksiyon aynı olsun."
 
 Eski satır:
@@ -502,6 +509,14 @@ Yeni satır:
 ```
 
 Fark: `model_dump()` içine `exclude_unset=True` eklendi.
+
+**Ne değişir?**
+
+- Eski satır gövdedeki bütün alanları kitaba yazıyordu. İstemci puanı göndermezse puan `None` olarak yazılıyordu.
+- Yeni satır yalnızca istemcinin gönderdiği alanları yazıyor.
+- Puan gönderilen istekte bir şey değişmez.
+- Puan gönderilmeyen istekte puan yazılmaz. Kitabın eski puanı yerinde kalır.
+- Yani `PUT` artık `PATCH` gibi çalışıyor. Oysa Hafta 4'te gördüğümüz gibi `PUT`, kitabın tamamını gönderilen hâliyle değiştirmeli.
 
 **3. `create_review` fonksiyonunda (`POST /books/{book_id}/reviews`).** Arkadaşının gerekçesi: "Okurun adına bakmak yeterli."
 
@@ -519,6 +534,13 @@ Yeni satır:
 
 Fark: `.where(Review.book_id == book_id)` koşulu silindi; sorgu artık kitaba bakmıyor.
 
+**Ne değişir?**
+
+- Eski sorgu şunu soruyordu: Bu okurun **bu kitapta** yorumu var mı? Varsa yanıt `409` oluyordu.
+- Yeni sorgu şunu soruyor: Bu okurun **herhangi bir kitapta** yorumu var mı?
+- Okur aynı kitaba ikinci kez yorum yazarsa bir şey değişmez: Yine `409` alır.
+- Okur başka bir kitaba ilk yorumunu yazarsa da artık `409` alır. Örneğin 42 numaralı kitaba yorum yazmış olan Ece, 73 numaralı kitaba yorum yazamaz.
+
 Hafta 7'de öğrendiğimiz gibi, değişiklikten sonra testleri çalıştır:
 
 ```bash
@@ -533,7 +555,7 @@ test_server.py ..........                                                [100%]
 ============================== 10 passed in 1.84s ==============================
 ```
 
-On testin hepsi geçti. Ekip arkadaşın "Testler geçiyor, demek ki bir şey bozulmadı." diyor. Bu deneyin ve Deney 3'ün sonunda bu cümlenin neden yanlış olduğunu göreceğiz. Şimdilik değişiklikler kodda kalsın.
+On testin hepsi geçti; oysa üç değişikliğin üçü de sunucunun bir davranışını değiştirdi. Ekip arkadaşın "Testler geçiyor, demek ki bir şey bozulmadı." diyor. Testlerin bu değişiklikleri neden yakalamadığını bu deneyin ve Deney 3'ün sonunda göreceğiz. Şimdilik değişiklikler kodda kalsın.
 
 ### 2.2 Bir hata bildirimi
 
