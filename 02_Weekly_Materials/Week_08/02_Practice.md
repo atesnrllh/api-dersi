@@ -975,11 +975,13 @@ Bu bölüm, haftanın üçüncü koşulu için: Kendi projen tam olmalı. Yedi h
 
 Bu bölümde yeni bir şey yazmıyorsun. Her satır, bir haftanın ana becerisi. Her maddeyi kendi projende bir kez dene; föye bakmadan yapabiliyor olmalısın. Yapamadığın bir madde varsa son sütundaki yere dön ve eksik adımı şimdi tamamla.
 
+Ekip arkadaşının üçüncü değişikliği, yorumlardaki değişiklik, hâlâ kodda; onu 6.2 alıştırmasında düzelteceksin. Bu bölümdeki kontroller yorum eklemiyor, bu yüzden sonuçlarını değiştirmiyor. Ama 4.2'deki "bir okur bir kitaba yalnızca bir yorum yazabilir" kuralının kodda şu an bozuk olduğunu unutma.
+
 ### 4.1 Proje çalışıyor mu?
 
 | Kontrol | Nasıl? | Eksikse |
 |---|---|---|
-| Veritabanı çalışıyor ve sıfırlanabiliyor. | `docker start book-db`, sonra `python reset_db.py`: `Database reset: 3 books, 1 review` | Hafta 6: yeniden başlatma ek notu, 1.2 ve 5.1 |
+| Veritabanı çalışıyor ve sıfırlanabiliyor. | `docker start book-db`, sonra `python reset_db.py`: `Database reset: 3 books, 1 review`. Bu komut, sonradan eklenen kitapları ve yorumları siler. | Hafta 6: yeniden başlatma ek notu, 1.2 ve 5.1 |
 | Sunucu başlıyor. | `python -m uvicorn server:app`, sonra tarayıcıda `http://127.0.0.1:8000/docs` | Hafta 1; `/docs` sayfası: Hafta 3, 8.2 |
 | Bütün testler geçiyor. | `python -m pytest` | Hafta 7 |
 | Sunucu yeniden başlayınca eklenen kitap silinmiyor. | Bir kitap ekle, sunucuyu durdurup başlat, kitabı oku. | Hafta 6, 4.3 |

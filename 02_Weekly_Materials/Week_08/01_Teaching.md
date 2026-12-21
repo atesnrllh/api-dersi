@@ -489,7 +489,7 @@ Föydeki iki sözlüğe bakarsan aralarındaki tek fark, sondaki "rating: None" 
 
 **Ana fikir:** Testlerin kapsamını, yani her işlemi ve her önemli durumu kontrol edip etmediklerini görmek için işlemleri ve testleri bir tabloda eşleştiririz. Boş kalan hücreler, hiçbir testin korumadığı davranışlardır. Bir test, kontrol etmediği alandaki hatayı yakalamaz: Yalnızca adı kontrol eden bir PUT testi, puandaki hatayı görmez.
 
-**Deney 3'ün sonunda:** İkinci koşulda neredeyiz? Testlerimiz artık iki hatayı daha yakalıyor. Ama her şeyi korumuyorlar: Haritada hâlâ boş hücreler var. Bir testin var olması da yetmiyor; neyi kontrol ettiği önemli. Sırada üçüncü koşul var: Kendi projen tam olmalı.
+**Deney 3'ün sonunda:** İkinci koşulda neredeyiz? Testlerimiz artık bu iki hatayı da yakalıyor. Ama her şeyi korumuyorlar: Haritada hâlâ boş hücreler var. Bir testin var olması da yetmiyor; neyi kontrol ettiği önemli. Sırada üçüncü koşul var: Kendi projen tam olmalı.
 
 ---
 
@@ -507,10 +507,12 @@ Tabloların her satırı, bir haftanın ana becerisi. Her maddeyi kendi projende
 
 **Neden?** Yedi haftada kurduğun proje, dönemin geri kalanında üzerine ekleme yapacağımız temel. Hafta 9 bunların üstüne kurulacak. Temelde bir eksik varsa, üstüne eklenen her şey de sallanır.
 
+**Bir uyarı:** Ekip arkadaşımızın üçüncü değişikliği, yorumlardaki değişiklik, hâlâ kodda. Onu 6.2 alıştırmasında düzelteceksin. Bu bölümdeki kontroller yorum eklemiyor, bu yüzden sonuçlarını değiştirmiyor. Ama 4.2'deki "bir okur bir kitaba yalnızca bir yorum yazabilir" kuralının kodda şu an bozuk olduğunu unutma.
+
 ### 4.1 Proje çalışıyor mu?
 
 Föydeki ilk tabloda dört kontrol var. Her satırın üç sütunu var: kontrol, nasıl yapılacağı ve eksikse nereye dönüleceği.
-- **Veritabanı çalışıyor ve sıfırlanabiliyor.** docker start book-db ile veritabanını başlatıyorsun, sonra python reset_db.py çalıştırıyorsun. Ekranda "Database reset: 3 books, 1 review" yazmalı. Eksikse: Hafta 6'nın yeniden başlatma ek notu, 1.2 ve 5.1 bölümleri.
+- **Veritabanı çalışıyor ve sıfırlanabiliyor.** docker start book-db ile veritabanını başlatıyorsun, sonra python reset_db.py çalıştırıyorsun. Ekranda "Database reset: 3 books, 1 review" yazmalı. Bu komut, sonradan eklenen kitapları ve yorumları siler. Eksikse: Hafta 6'nın yeniden başlatma ek notu, 1.2 ve 5.1 bölümleri.
 - **Sunucu başlıyor.** python -m uvicorn server:app ile sunucuyu başlatıyorsun, sonra tarayıcıda föydeki adresle docs sayfasını açıyorsun. Eksikse: Hafta 1; docs sayfası için Hafta 3'ün 8.2 bölümü.
 - **Bütün testler geçiyor.** python -m pytest ile kontrol ediyorsun. Eksikse: Hafta 7.
 - **Sunucu yeniden başlayınca eklenen kitap silinmiyor.** Bir kitap ekle, sunucuyu durdurup yeniden başlat, sonra kitabı oku. Eksikse: Hafta 6, 4.3.
