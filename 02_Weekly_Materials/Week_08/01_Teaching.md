@@ -443,7 +443,7 @@ Deney 3'te testi olmayan durumları, bir kullanıcının bildirmesini beklemeden
 
 **Test neden puana bakıyor?** replace_book fonksiyonu gövdeyi BookCreate modeline göre alıyor. Föy bu modeli gösteriyor; ok işaretli satır rating, yani puan. Varsayılan değeri olan tek alan o. Öteki alanlar zorunlu, yani her PUT isteğinde gönderiliyorlar. Bu yüzden Deney 2'deki değişiklik yalnızca puan gönderilmediğinde fark yaratır. Testimiz de tam bu yüzden puana bakıyor.
 
-73 numaralı kitabın puanı 4,5. Testlerde kullandığımız new_book sözlüğü de föyde; sonundaki not "rating yok" diyor. Kurala göre, new_book ile PUT isteği gönderilince kitabın puanı None olmalı.
+73 numaralı kitabın puanı 4,5. Testlerde kullandığımız new_book sözlüğü, test_server.py dosyasının başında duruyor. Bu sözlük veritabanındaki bir kitap değil; testlerin istek gövdesi olarak gönderdiği kitap. Föyde gösterilen hâlinin sonundaki not "rating yok" diyor. Kurala göre, new_book ile PUT isteği gönderilince kitabın puanı None olmalı.
 
 **Test ne yapıyor?** Föydeki test_replace_book testini test_server.py dosyasının sonuna ekliyoruz. Testin client satırı, 73 numaralı kitaba new_book ile bir PUT isteği gönderiyor. Sonra üç assert satırı geliyor:
 - Durum kodu 200 olmalı.

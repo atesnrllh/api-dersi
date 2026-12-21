@@ -827,7 +827,7 @@ class BookCreate(BaseModel):
     rating: float | None = Field(default=None, ge=0, le=5)  # ← varsayılan değeri olan tek alan
 ```
 
-Öteki alanlar zorunlu, yani her `PUT` isteğinde gönderiliyor. Bu yüzden Deney 2'deki değişiklik yalnızca puan gönderilmediğinde fark yaratır ve aşağıdaki testimiz tam da puana bakıyor. 73 numaralı kitabın puanı `4.5`. `test_server.py` dosyasının başındaki `new_book` sözlüğünde ise puan yok:
+Öteki alanlar zorunlu, yani her `PUT` isteğinde gönderiliyor. Bu yüzden Deney 2'deki değişiklik yalnızca puan gönderilmediğinde fark yaratır ve aşağıdaki testimiz tam da puana bakıyor. 73 numaralı kitabın puanı `4.5`. `test_server.py` dosyasının başındaki `new_book` sözlüğünde ise puan yok. Bu sözlük veritabanındaki bir kitap değil; testlerin istek gövdesi olarak gönderdiği kitap:
 
 ```python
 new_book = {
