@@ -492,7 +492,7 @@ Fark: `is not None` silindi.
 - Eski satır şunu soruyordu: İstekte `available` var mı? Varsa yalnızca uyan kitaplar dönüyordu: `available=true` ile ödünçte olmayanlar, `available=false` ile ödünçte olanlar.
 - Yeni satır şunu soruyor: `available` değeri `True` mu?
 - `available=true` isteğinde bir şey değişmez.
-- `available=false` isteğinde değer `False` olduğu için `if` satırının altı çalışmaz. Kitaplar ayrılmaz ve üç kitabın üçü de gelir.
+- `available=false` isteğinde değer `False` olduğu için `if` satırının altındaki satır çalışmaz ve sorguya koşul eklenmez. Bu yüzden ödünçte olan ve olmayan bütün kitaplar gelir: üç kitabın üçü de.
 
 **2. `replace_book` fonksiyonunda (`PUT /books/{book_id}`).** Arkadaşının gerekçesi: "`update_book` fonksiyonunda böyle yazdık; iki fonksiyon aynı olsun."
 

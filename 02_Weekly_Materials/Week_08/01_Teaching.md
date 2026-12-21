@@ -283,7 +283,7 @@ Hata ayıklamayı Hafta 7'de öğrenmiştik. Bu kez yolun başına bir adım dah
   - Eski satır şunu soruyordu: İstekte available var mı? Varsa yalnızca uyan kitaplar dönüyordu. available true ise ödünçte olmayanlar, false ise ödünçte olanlar.
   - Yeni satır şunu soruyor: available değeri True mu?
   - available true isteğinde bir şey değişmez.
-  - available false isteğinde değer False olduğu için if satırının altı çalışmaz. Kitaplar ayrılmaz ve üç kitabın üçü de gelir.
+  - available false isteğinde değer False olduğu için if satırının altındaki satır çalışmaz ve sorguya koşul eklenmez. Bu yüzden ödünçte olan ve olmayan bütün kitaplar gelir: üç kitabın üçü de.
 
 - **İkincisi replace_book fonksiyonunda, yani PUT işleminde.** Gerekçe: "update_book fonksiyonunda böyle yazdık; iki fonksiyon aynı olsun." Fark: model_dump'ın parantezine "exclude_unset eşittir True" eklendi. Ne değişir?
   - Eski satır gövdedeki bütün alanları kitaba yazıyordu. İstemci puanı göndermezse puan None olarak yazılıyordu.
