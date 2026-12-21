@@ -554,6 +554,8 @@ Föydeki ilk tabloda dört kontrol var. Her satırın üç sütunu var: kontrol,
 - **Testler:** Hafta 7, 7.1.
 - **Hata yanıtları:** Bu haftanın ödevi, 6.1. Bu bölüm belgende henüz yok; ödevde ekleyeceksin.
 
+**Belgen yoksa ya da eksikse:** README ek notu, belgeyi boş bir dosyadan başlayıp bölüm bölüm yazdırıyor. Her bölüm için ne işe yaradığını, ne yazılacağını ve bir örneğini veriyor. Örneklerdeki yanıtlar bu haftanın koduna gerçekten gönderilmiş isteklerden alındı. Belgen varsa da her bölümünü ek nottakiyle karşılaştırabilirsin.
+
 **Belgeyi de dene:** Belgedeki her örnek isteği bir kez gönder ve yanıtın belgedeki gibi olduğunu kontrol et. Belge ile kod arasındaki fark da bir hatadır. Belgeyi okuyup istek gönderen biri, yazanı değil kodun yaptığını görür.
 
 **Bölüm 4'ün sonunda:** Dört tablonun her maddesini kendi projende denedin. Eksik kalan bir adım varsa, yeri son sütunda yazıyor. Onu tamamladığında üçüncü koşul da yerine geliyor: Projen tam.

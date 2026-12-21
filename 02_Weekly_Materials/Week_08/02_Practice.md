@@ -1025,6 +1025,8 @@ Ekip arkadaşının üçüncü değişikliği, yorumlardaki değişiklik, hâlâ
 | `## Testler` | Hafta 7, 7.1 |
 | `## Hata yanıtları` | Bu haftanın ödevi, 6.1 |
 
+İlk dört satırdaki bölümler belgende şimdi olmalı. `## Hata yanıtları` bölümünü 6.1 ödevinde ekleyeceksin. Belgen yoksa ya da bölümlerden biri eksikse, [ek notu](06_Supplement_README.md) izleyerek belgeyi boş bir dosyadan başlayıp baştan yaz.
+
 Belgedeki her örnek isteği bir kez gönder ve yanıtın belgedeki gibi olduğunu kontrol et. Belge ile kod arasındaki fark da bir hatadır: Belgeyi okuyup istek gönderen biri, yazanı değil kodun yaptığını görür.
 
 ---
