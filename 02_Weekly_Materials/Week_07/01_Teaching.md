@@ -320,7 +320,7 @@ def fresh_database():
 
 **2. Daralt.** Dokuz testi her seferinde çalıştırmaya gerek yok. `-k search` seçeneği yalnızca adında `search` geçen testi çalıştırıyor. Çıktıda `8 deselected`: sekiz test seçilmedi.
 
-**3. Bak.** `assert` satırı yalnızca kimlikleri gösteriyor. Yanıtın tamamını görmek için teste geçici bir `print` satırı ekliyoruz. pytest, testin ekrana yazdıklarını saklıyor ve yalnızca test kalınca `Captured stdout call` bölümünde gösteriyor. Yanıt: `200 []`. Demek ki arama gerçekten hiçbir kitap bulamadı.
+**3. Bak, yani değeri yazdır.** `assert` satırı yalnızca kimlikleri gösteriyor. Yanıtın tamamını görmek için teste geçici bir `print` satırı ekliyoruz. pytest, testin ekrana yazdıklarını saklıyor ve yalnızca test kalınca `Captured stdout call` bölümünde gösteriyor. Yanıt: `200 []`. Demek ki arama gerçekten hiçbir kitap bulamadı.
 
 **4. Tahmin et ve dene.** Kitapların adlarında `api` yok, ama `API` var. Tahminimiz: Arama artık büyük ve küçük harfi ayırıyor. Denemek için testte `"api"` yerine `"API"` yazıyoruz. Test geçti; tahmin doğru. Şimdi aramayı yapan koda bakıyoruz ve `contains` yazımını buluyoruz.
 
