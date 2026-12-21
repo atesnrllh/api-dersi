@@ -971,9 +971,15 @@ Ekip arkadaşının üç değişikliğinden ikisini bulduk. Üçüncüsü, yorum
 
 ## 4. Projen tam mı?
 
-Bu bölüm, haftanın üçüncü koşulu için: Kendi projen tam olmalı. Yedi haftada kurduğun proje, dönemin geri kalanında üzerine ekleme yapacağımız temel. Hafta 9 bunların üstüne kurulacak.
+Bu bölüm, haftanın üçüncü koşulu için: Kendi projen tam olmalı. Buradaki "proje", yedi haftada yazdığın kitap kataloğu: `server.py`, `database.py`, `test_server.py` ve `README.md`. Hafta 9'da bu kodun üstüne kullanıcı girişi ekleyeceğiz; temelde bir eksik varsa önce onu kapatmalısın.
 
-Bu bölümde yeni bir şey yazmıyorsun. Her satır, bir haftanın ana becerisi. Her maddeyi kendi projende bir kez dene; föye bakmadan yapabiliyor olmalısın. Yapamadığın bir madde varsa son sütundaki yere dön ve eksik adımı şimdi tamamla.
+Bu bölümde yeni bir şey öğrenmiyorsun. Dört tablo var ve her satır bir haftanın ana becerisi. Her satır için:
+
+1. **Örnek** sütunundakini föye bakmadan yap ya da cevapla.
+2. Sonucu föydeki cevapla karşılaştır.
+3. Yapamadıysan ya da sonucun farklıysa, **Eksikse** sütunundaki bölüme dön ve o adımı şimdi tamamla.
+
+Dört tablonun bütün satırlarını yapabildiğinde Hafta 9'a hazırsın.
 
 Ekip arkadaşının üçüncü değişikliği, yorumlardaki değişiklik, hâlâ kodda; onu 6.2 alıştırmasında düzelteceksin. Bu bölümdeki kontroller yorum eklemiyor, bu yüzden sonuçlarını değiştirmiyor. Ama 4.2'deki "bir okur bir kitaba yalnızca bir yorum yazabilir" kuralının kodda şu an bozuk olduğunu unutma.
 

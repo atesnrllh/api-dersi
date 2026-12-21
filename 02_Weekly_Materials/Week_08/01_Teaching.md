@@ -497,15 +497,22 @@ Föydeki iki sözlüğe bakarsan aralarındaki tek fark, sondaki "rating: None" 
 
 **Neredeydik?** Üç deneyde kataloğa baştan sona baktık. Bir isteğin sunucudaki yolunu izledik. Testlerin neyi koruyup neyi korumadığını gördük. İlk iki koşul tamam. Sırada üçüncüsü var: Kendi projen tam olmalı.
 
-**Bu bölümde ne yapıyoruz?** Bu bölümde yeni bir şey yazmıyorsun. Föyde dört tablo var ve her biri bir soru soruyor:
+**Proje ne demek?** Buradaki proje, yedi haftada yazdığın kitap kataloğu. Yani server.py, database.py, test_server.py ve README.md dosyaların.
+
+**Bu bölümde ne yapıyoruz?** Bu bölümde yeni bir şey öğrenmiyorsun. Föyde dört tablo var ve her biri bir soru soruyor:
 - Projen çalışıyor mu?
 - İstek ve yanıtı açıklayabiliyor musun?
 - Kodu değiştirip kontrol edebiliyor musun?
 - Belgen tam mı?
 
-Tabloların her satırı, bir haftanın ana becerisi. Her maddeyi kendi projende bir kez dene; föye bakmadan yapabiliyor olmalısın. Yapamadığın bir madde varsa, satırın son sütunu sana nereye döneceğini söylüyor. Oraya dön ve eksik adımı şimdi tamamla.
+Tabloların her satırı, bir haftanın ana becerisi. Her satır için üç şey yapıyorsun:
+1. Örnek sütunundakini föye bakmadan yap ya da cevapla.
+2. Sonucu föydeki cevapla karşılaştır.
+3. Yapamadıysan ya da sonucun farklıysa, Eksikse sütunundaki bölüme dön ve o adımı şimdi tamamla.
 
-**Neden?** Yedi haftada kurduğun proje, dönemin geri kalanında üzerine ekleme yapacağımız temel. Hafta 9 bunların üstüne kurulacak. Temelde bir eksik varsa, üstüne eklenen her şey de sallanır.
+Dört tablonun bütün satırlarını yapabildiğinde Hafta 9'a hazırsın.
+
+**Neden?** Hafta 9'da bu kodun üstüne kullanıcı girişi ekleyeceğiz. Temelde bir eksik varsa, üstüne eklenen her şey de sallanır. Bu yüzden eksikleri şimdi kapatıyoruz.
 
 **Bir uyarı:** Ekip arkadaşımızın üçüncü değişikliği, yorumlardaki değişiklik, hâlâ kodda. Onu 6.2 alıştırmasında düzelteceksin. Bu bölümdeki kontroller yorum eklemiyor, bu yüzden sonuçlarını değiştirmiyor. Ama 4.2'deki "bir okur bir kitaba yalnızca bir yorum yazabilir" kuralının kodda şu an bozuk olduğunu unutma.
 
