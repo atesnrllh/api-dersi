@@ -331,7 +331,7 @@ Aradaki üç satır, gelen kitapların kimliklerini bir listeye topluyor. Hafta 
 
 print satırında repr kullanıyoruz. repr, değeri Python'da yazıldığı gibi gösterir; Hafta 5'te boş metni görmek için kullanmıştık. Burada False değerini, tırnak içindeki false metninden ayırmamızı sağlıyor.
 
-**Ne gördük?** Testi yeniden çalıştırıyoruz. Test hâlâ kalıyor; bu yüzden pytest, print satırının çıktısını da gösteriyor. Bunu Hafta 7'nin 4.3 bölümünde görmüştük. Çıktının "Captured stdout call" bölümünde "available: False" yazıyor. Yani parametre doğru gelmiş: FastAPI, adresteki false metnini False değerine çevirmiş. Deney 1'deki adımlarla söylersek ikinci adım doğru çalıştı. Sorun üçüncü adımda, yani fonksiyonun içinde olmalı.
+**Ne gördük?** Testi yeniden çalıştırıyoruz. Test hâlâ kalıyor; bu yüzden pytest, print satırının çıktısını da gösteriyor. Bunu Hafta 7'nin 4.3 bölümünde görmüştük. Çıktının "Captured stdout call" bölümünde "available: False" yazıyor. Yani parametre doğru gelmiş. Testte Python'un False değerini yazdık; 2.2'de gördüğümüz gibi bu değer adreste küçük harfle yazılmış false metni olarak gitti. FastAPI bu metni yeniden False değerine çevirdi. Deney 1'deki adımlarla söylersek ikinci adım doğru çalıştı. Sorun üçüncü adımda, yani fonksiyonun içinde olmalı.
 
 **İsteğin izi:** Föy bu isteği 1.4'teki gibi baştan sona izliyor:
 - **Birinci adım geçti:** Yol ve metot, get_books fonksiyonuyla eşleşti.
@@ -366,7 +366,7 @@ Düzeltmeden sonra get_books fonksiyonu Hafta 7'deki hâline dönüyor; fonksiyo
 1. **Bildirimi teste çevir.** Yeni adım bu. 2.2'de kütüphanecinin isteğini ve beklediği sonucu bir teste yazdık.
 2. **Hatayı tekrar üret.** Yine 2.2'de: Test kaldı; yanıtta 42, 57 ve 73 numaralı kitaplar geldi. Kütüphanecinin gördüğünü biz de gördük.
 3. **Daralt.** Yine 2.2'de: -k not_available ile yalnızca bu testi çalıştırdık.
-4. **Bak.** 2.3'te: print ile fonksiyona gelen değeri gördük: False.
+4. **Bak, yani değeri yazdır.** 2.3'te: print ile fonksiyona gelen değeri gördük: False.
 5. **Tahmin et ve dene.** Yine 2.3'te: Parametre doğru geldiğine göre sorun onu kullanan "if available" satırında olmalı dedik. Satırın üç değerle ne yaptığını tabloda inceledik: False ile None değerini ayırmıyor.
 6. **Düzelt ve bütün testleri çalıştır.** Bu bölümde: "if available is not None" yazımına döndük; on bir test geçti.
 

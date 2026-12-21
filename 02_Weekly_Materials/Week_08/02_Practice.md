@@ -654,7 +654,7 @@ Test hâlâ kalıyor; bu yüzden pytest, `print` satırının çıktısını da 
 available: False
 ```
 
-Parametre doğru gelmiş: `"false"` metni FastAPI tarafından `False` değerine çevrilmiş. Deney 1'deki adımlarla söylersek 2. adım doğru çalıştı; sorun 3. adımda, yani fonksiyonun içinde olmalı. İsteği 1.4'teki gibi baştan sona izleyelim. Geçici `print` satırını burada göstermiyoruz:
+Parametre doğru gelmiş. Testte Python'un `False` değerini yazdık; 2.2'de gördüğümüz gibi bu değer adreste `?available=false` metni olarak gitti. FastAPI bu `"false"` metnini yeniden `False` değerine çevirdi. Deney 1'deki adımlarla söylersek 2. adım doğru çalıştı; sorun 3. adımda, yani fonksiyonun içinde olmalı. İsteği 1.4'teki gibi baştan sona izleyelim. Geçici `print` satırını burada göstermiyoruz:
 
 **İz:** 1. adım geçti → 2. adım geçti → 3. adım: süzme atlandı → 4. adım: `200`, ama liste yanlış.
 
@@ -730,7 +730,7 @@ Aşağıdaki tablo Deney 2'nin özeti; bir hata bildirildiğinde izleyeceğin yo
 | 1. Bildirimi teste çevir (yeni) | 2.2 | Kütüphanecinin isteğini ve beklediği sonucu bir teste yazdık: `test_filter_not_available`. |
 | 2. Hatayı tekrar üret | 2.2 | Test kaldı: `assert [42, 57, 73] == [57]`. Kütüphanecinin gördüğünü biz de gördük. |
 | 3. Daralt | 2.2 | `-k not_available` ile yalnızca bu testi çalıştırdık. |
-| 4. Bak | 2.3 | `print` ile fonksiyona gelen değeri gördük: `False`. |
+| 4. Bak: değeri yazdır | 2.3 | `print` ile fonksiyona gelen değeri gördük: `False`. |
 | 5. Tahmin et ve dene | 2.3 | Parametre doğru geldiğine göre sorun onu kullanan `if available:` satırında olmalı dedik. Satırın üç değerle ne yaptığını tabloda inceledik: `False` ile `None` değerini ayırmıyor. |
 | 6. Düzelt ve bütün testleri çalıştır | 2.4 | `if available is not None:` yazımına döndük; on bir test geçti. |
 
