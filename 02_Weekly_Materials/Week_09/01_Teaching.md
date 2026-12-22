@@ -128,59 +128,24 @@ Parolalar tabloda olduğu gibi duruyorsa, tabloyu ele geçiren kişi bütün par
 
 ### 1.2 passwords.py
 
-**Ne yapıyoruz?** Hazır passwords.py dosyasını açıp okuyoruz. Bu dosyayı değiştirmeyeceğiz. İçinde iki fonksiyon var:
-- **hash_password:** Bir kullanıcı eklenirken parolanın özetini üretir. 1.4'te Ece ile Can bu fonksiyonla eklenecek.
-- **verify_password:** Girişte gönderilen parolanın doğru olup olmadığını söyler. Deney 2'deki giriş işlemi bu fonksiyonu çağıracak.
+**Ne yapıyoruz?** Hazır passwords.py dosyasını okuyoruz. İçinde iki fonksiyon var. hash_password yeni bir kullanıcının parolasını özetler. verify_password ise girişte gönderilen parolanın doğru olup olmadığını söyler.
 
-**Tabloya ne yazılıyor?** hash_password tek bir metin döndürür ve bu metin kullanıcının password_hash sütununa yazılır. Föydeki tablo, metnin üç parçasını Ece'nin kaydı üzerinde gösteriyor:
-- **Tuz:** 32 karakterlik rastgele bir metin. Her kullanıcı için ayrı seçilir.
-- **Ayırıcı:** Bir dolar işareti. Tuzun bittiği, özetin başladığı yeri gösterir.
-- **Özet:** Parola ile tuzun birlikte özetlenmesinden çıkan 64 karakter.
+**Tabloya ne yazılıyor?** Üç parça yan yana yazılıyor: tuz, bir dolar işareti ve özet. Tuz, her kullanıcı için rastgele seçilen bir metin. Yani tabloda tuz da özet de saklanıyor, parola saklanmıyor. Tuz gizli değil, çünkü girişte ona ihtiyacımız var.
 
-Yani tabloda hem tuz hem özet saklanır, parolanın kendisi saklanmaz. Tuz gizli değildir. Girişte parolayı aynı tuzla yeniden özetlememiz gerekiyor; tuzu bu yüzden saklıyoruz.
+**Tuz neden var?** Ece ile Can aynı parolayı seçsin. Tuz olmasaydı özetleri aynı olurdu. Tabloyu çalan biri bunu hemen görürdü. Sık kullanılan parolaların özetlerini önceden hazırlayıp tablodakilerle de karşılaştırabilirdi. Tuz olunca iki özet farklı çıkıyor ve hazır liste işe yaramıyor.
 
-**Tuz ne işe yarıyor?** Tuz, parolaya özetlenmeden önce eklenen rastgele bir metin. Föy bunu bir örnekle anlatıyor: Ece ile Can'ın ikisi de parola olarak 123456 seçmiş olsun.
-- **Tuz olmasaydı:** İki özet aynı olurdu. Tabloyu ele geçiren biri, iki kullanıcının aynı parolayı kullandığını hemen görürdü. Üstelik sık kullanılan parolaların özetlerini önceden hesaplayıp bir listeye yazabilirdi. Tablodaki bir özet bu listede varsa parolayı hiç uğraşmadan bulurdu.
-- **Tuzla:** Her parola, kullanıcının kendi tuzuyla birlikte özetlenir. Ece'nin ve Can'ın tuzları farklı olduğu için özetleri de farklı olur. Önceden hazırlanmış liste işe yaramaz. Saldırgan her kullanıcı için hesabı baştan yapmak zorunda kalır.
+**Girişte ne oluyor?** verify_password üç şey yapıyor:
+1. Kayıttan tuzu alıyor.
+2. Gönderilen parolayı aynı tuzla özetliyor.
+3. Sonucu kayıtla karşılaştırıyor. İkisi aynıysa parola doğru.
 
-**Girişte ne oluyor?** Föy, verify_password'un üç adımını sıralıyor:
-1. Kayıtlı metinden tuzu alır: dolar işaretinden önceki kısım.
-2. Gönderilen parolayı bu tuzla özetler. Bunun için hash_password'u tuzla birlikte çağırır. Tuz verildiği için yeni tuz seçilmez.
-3. Çıkan metni kayıtlı metinle karşılaştırır. İkisi aynıysa parola doğrudur.
+**Neden yüz bin?** Özetleme yüz bin kez tekrarlanıyor, yani bilerek yavaş. Giriş yapan kullanıcı bunu fark etmiyor, çünkü yalnızca bir kez bekliyor. Tabloyu çalan saldırgan ise parolayı tahmin etmek için milyonlarca deneme yapıyor ve her denemede bekliyor.
 
-1.1'deki kuralı hatırla: Aynı metin her seferinde aynı özeti verir. Tuzla birlikte kural şöyle oluyor: Aynı parola, aynı tuzla, her seferinde aynı özeti verir.
+**Dene.** password_check.py dosyası bunları gösteriyor:
+- Aynı parola iki kez özetleniyor ve iki farklı sonuç çıkıyor, çünkü tuzlar farklı.
+- Doğru parola True, yanlış parola False veriyor.
+- Tek bir özetleme yaklaşık 0,047 saniye sürüyor.
 
-**Neden yüz bin?** Kodda yüz bin sayısı var. Bu sayı, özetlemenin kaç kez tekrarlanacağını söyler. Önce parola ile tuz özetlenir. Sonra çıkan sonuç yeniden özetlenir. Bu yüz bin kez sürer. Kodda sayının içinde bir alt çizgi var. Python onu yok sayar; alt çizgi yalnızca okumayı kolaylaştırır. Böylece tek bir özetleme bilerek yavaşlatılır. Föy, bu yavaşlığın kime dokunduğuna bakıyor:
-- **Giriş yapan kullanıcı:** Parolasını bir kez gönderir, sunucu da bir kez özetler. Kullanıcı bunu fark etmez.
-- **Tabloyu ele geçiren saldırgan:** Özetten parolaya geri dönemez. Yapabileceği tek şey tahmin etmek. Bir aday parola seçer, kullanıcının tuzuyla özetler ve tablodaki özetle karşılaştırır. Tutmazsa bir sonrakini dener. Bunu milyonlarca kez yapması gerekir ve her denemesi yüz bin kez özetleme demek.
+Bu süreyle bir kullanıcı için bir milyon tahmin yaklaşık 13 saat sürer. Tekrar sayısı bir olsaydı aynı iş üç saniyede biterdi.
 
-Şifreli bir kilit düşün. Kilit her denemeden sonra bir saniye bekletiyor. Şifreyi bilen sahibi bir kez dener ve bir saniye bekler. Şifreyi bilmeyen hırsız ise binlerce şifre denemek zorunda ve her denemede bekliyor.
-
-**Dene: password_check.py.** Şimdi bunu sayılarla görüyoruz. passwords.py ile aynı klasörde password_check.py dosyasını oluşturuyoruz. Dosya üç şey yapıyor:
-- Aynı parolayı iki kez özetleyip yazdırıyor.
-- verify_password'u bir kez doğru, bir kez yanlış parolayla çağırıyor.
-- Tek bir özetlemenin ne kadar sürdüğünü ölçüyor.
-
-Sonra dosyayı python password_check.py komutuyla çalıştırıyoruz.
-
-**Çıktıda neye bakıyoruz?** Föydeki tablo çıktıyı satır satır okuyor:
-- **İlk iki satır:** Aynı parola iki kez özetlendi, ama iki satır tamamen farklı. Dolar işaretinden önceki tuzlar farklı olduğu için özetler de farklı. Senin çıktında bu değerler başka olacak, çünkü tuz her seferinde yeniden seçiliyor.
-- **True:** Parola doğru. verify_password ilk satırdaki tuzu aldı, parolayı onunla özetledi ve aynı özeti buldu.
-- **False:** Parola yanlış. Aynı tuzla özetlenen başka bir parola, başka bir özet verdi.
-- **Son satır, 0,047 saniye:** Tek bir özetlemenin süresi. time.perf_counter o anki zamanı saniye olarak veriyor; iki değerin farkı, aradaki işin süresi. Senin bilgisayarında bu süre biraz farklı olabilir.
-
-**Saldırganın gözüyle hesap:** Föy son satırı bir hesaba çeviriyor. Bir milyon aday parola denemek, bir milyon çarpı 0,047 saniye eder. Bu 47 bin saniye, yani yaklaşık 13 saat. Üstelik bu yalnızca bir kullanıcı için. Her kullanıcının tuzu farklı olduğu için hesap her kullanıcıda baştan yapılıyor. Tekrar sayısı bir olsaydı aynı bir milyon deneme yaklaşık üç saniye sürerdi. Saldırganın bilgisayarı daha hızlı olabilir, ama oran değişmez.
-
-password_check.py yalnızca bu deneme için. İşin bitince silebilirsin.
-
-**Kodun satırları:** Föydeki son tablo kodu satır satır açıklıyor. Büyük resmi yukarıda gördük; burada ayrıntılar var:
-- **salt eşittir None:** Tuz verilmezse yeni bir tuz seçilir. Kullanıcı eklenirken tuz verilmez. Girişte verify_password kayıtlı tuzu verir.
-- **secrets.token_hex(16):** 16 baytlık rastgele bir değer üretir. Her baytı iki karakterle yazdığı için 32 karakterlik bir metin çıkar. secrets modülü, tahmin edilmesi zor olması gereken değerler için yazılmış.
-- **encode:** Metni bayta çevirir. hashlib metinlerle değil, baytlarla çalışıyor.
-- **hashlib.pbkdf2_hmac:** Parolayı ve tuzu birlikte, yüz bin kez tekrarlayarak özetler. İlk değer olan sha256, her adımda kullanılan özetleme yönteminin adı.
-- **digest.hex:** Özetin baytlarını 64 karakterlik bir metne çevirir. Metinde yalnızca rakamlar ve a'dan f'ye harfler var.
-- **salt artı dolar işareti artı digest.hex:** Tabloya yazılacak metin: tuz, dolar işareti, özet.
-- **split:** Kayıtlı metni dolar işaretinden ikiye böler ve ilk parçayı, yani tuzu alır.
-- **secrets.compare_digest:** İki metni karşılaştırır. Sonuç, iki eşittir işaretiyle karşılaştırmakla aynı. Farkı şu: İki eşittir işareti ilk farklı karakterde durabilir. O zaman karşılaştırmanın süresi, metinlerin baştan kaç karakterinin tuttuğunu ele verebilir. compare_digest ise her zaman metnin tamamına bakar.
-
-**Ek not:** Föy, gerçek projelerde bu iş için hazır paketler kullanıldığını söylüyor. Bu dosyanın neyi basit tuttuğunu haftanın ek notu anlatıyor.
+Kodun satır satır açıklaması föydeki tabloda.
