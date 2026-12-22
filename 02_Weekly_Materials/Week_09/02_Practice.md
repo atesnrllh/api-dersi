@@ -77,6 +77,8 @@ Bu haftanın deneylerinde sunucuyu yalnızca 2.3'te, curl ile denerken `uvicorn`
 
 **Amaç:** Kullanıcıları veritabanına eklemek ve parolanın neden olduğu gibi saklanmadığını görmek.
 
+Giriş yapabilmek için sunucunun önce kullanıcıları ve parolalarını bir yerde tutması gerekiyor. Bu deneyde kullanıcı ve token tablolarını ekleyip iki başlangıç kullanıcısı yazacağız. Parolanın kendisini değil özetini saklayacağız; nedenini 1.1'de, nasıl yapıldığını 1.2'de göreceğiz.
+
 ### 1.1 Parolayı neden olduğu gibi saklamıyoruz?
 
 Veritabanı bir gün başkasının eline geçebilir: Bir yedek dosyası yanlış yere konur, bir sunucuya izinsiz girilir. Parolalar tabloda olduğu gibi duruyorsa, o kişi bütün kullanıcıların parolalarını okur. İnsanlar aynı parolayı birçok yerde kullandığı için zarar yalnızca bizim kataloğumuzla da sınırlı kalmaz.
@@ -302,9 +304,19 @@ Veritabanı Ece'ye `1`, Can'a `2` numarasını verdi (1.4). Tabloda parolalar yo
 
 **Amaç:** Kullanıcı adı ve parolayla giriş yapıp token almak; tokenle gönderilen bir istekten kullanıcıyı bulmak.
 
+Kullanıcılar ve parola özetleri veritabanında. Şimdi istemcinin kimliğini kanıtlamasını sağlayacağız: İstemci kullanıcı adını ve parolasını yalnızca bir kez, girişte gönderecek ve karşılığında bir token alacak. Sonraki isteklerde parolayı değil tokeni gönderecek; sunucu da isteği gönderen kullanıcıyı tokenden bulacak. Böylece sunucu "Bu isteği gönderen kim?" sorusuna ilk kez cevap verebilecek. Giriş işlemini 2.1'de, "Ben kimim?" işlemini 2.2'de yazıp ikisini 2.3'te deneyeceğiz.
+
 ### 2.1 Giriş işlemi
 
-`server.py` dosyasının import satırlarını şöyle değiştir:
+Giriş işlemi kullanıcı adını ve parolayı alır. Parola doğruysa yeni bir token üretir, token tablosuna yazar ve istemciye verir; değilse `401` döner. `server.py` dosyasında üç değişiklik yapacağız:
+
+| Değişiklik | Neden? |
+|---|---|
+| Import satırları | Token üretmek için `secrets`, parolayı doğrulamak için `verify_password`, tablolar için `User` ve `Token`. `Depends` ve `get_current_user` 2.2'de kullanılacak. |
+| `LoginData` ve `UserPublic` modelleri | Giriş isteğinin gövdesi ve kullanıcıyı gösteren yanıt. |
+| `login` fonksiyonu | Giriş işleminin kendisi. |
+
+Önce import satırlarını şöyle değiştir:
 
 ```python
 import secrets
@@ -364,7 +376,7 @@ def login(login_data: LoginData):
 
 ### 2.2 "Ben kimim?" işlemi
 
-Giriş yapan kullanıcının kendisini görebileceği bir işlem ekleyelim. Önce hazır `auth.py` dosyasını oku:
+Giriş yapan kullanıcının kendisini görebileceği bir işlem ekleyelim: `GET /me`. Bu işlem, isteği gönderen kullanıcıyı tokenden bulup döndürecek; böylece sunucunun bizi tokenden tanıdığını göreceğiz. Tokenden kullanıcıyı bulan kısım hazır `auth.py` dosyasında. Onu bir kez yazıyoruz ve korumak istediğimiz her işlemde kullanacağız: Deney 3'te yorum yazmada, Deney 4'te yorum silmede. Önce bu dosyayı oku:
 
 ```python
 from fastapi import Depends, HTTPException
@@ -409,7 +421,7 @@ def read_me(user: User = Depends(get_current_user)):
 
 ### 2.3 curl ile dene
 
-Bu deneyde tokeni kendi gözümüzle görmek için gerçek sunucuyu kullanacağız. Sunucuyu başlat:
+Bu deneyde tokeni kendi gözümüzle görmek için gerçek sunucuyu kullanacağız. Ece olarak giriş yapıp token alacağız ve yanlış parolayı deneyeceğiz. Sonra `/me` adresini üç kez isteyeceğiz: tokensiz, doğru tokenle ve uydurma bir tokenle. Sunucuyu başlat:
 
 ```bash
 python -m uvicorn server:app
@@ -532,9 +544,11 @@ Tabloda tek token var: Ece'nin başarılı girişinde üretilen token. Yanlış 
 
 **Amaç:** Yorum yazma işlemini giriş yapmış kullanıcılara açmak ve okurun adını tokenden almak.
 
+Bölüm 0'daki sorun bu deneyde çözülüyor. Yorum yazmak için artık giriş yapmak gerekecek ve okurun adı gövdeden değil, tokenden bulunan kullanıcıdan gelecek. Önce `reader` alanını istek modelinden çıkaracağız (3.1), sonra `create_review` fonksiyonunu tokenden kullanıcıyı alacak şekilde değiştireceğiz (3.2) ve beş istekle deneyeceğiz (3.3).
+
 ### 3.1 Okur artık gövdede değil
 
-`ReviewCreate` ve `ReviewPublic` modellerini şöyle değiştir:
+Okurun adı gövdede kaldıkça istemci istediği adı yazabilir. Bu yüzden `reader` alanını istemcinin gönderdiği modelden çıkarıp yalnızca yanıt modelinde bırakacağız. `ReviewCreate` ve `ReviewPublic` modellerini şöyle değiştir:
 
 ```python
 class ReviewCreate(BaseModel):
@@ -556,7 +570,7 @@ class ReviewPublic(ReviewCreate):
 
 ### 3.2 `create_review` fonksiyonu
 
-`create_review` fonksiyonunu şöyle değiştir:
+Okurun adını artık sunucu yazacak. `create_review`, isteği gönderen kullanıcıyı 2.2'deki gibi tokenden alacak, yorumu ona bağlayacak ve "Bu okur bu kitaba yorum yazmış mı?" kontrolünü adla değil kimlikle yapacak. 1.3'teki `500` hatası da burada kapanıyor, çünkü `user_id` artık dolduruluyor. `create_review` fonksiyonunu şöyle değiştir:
 
 ```python
 # Yeni yorum: giriş yapan kullanıcının adıyla ekler, 201 döner; kitap yoksa 404, kullanıcının bu kitaba yorumu varsa 409.
@@ -588,6 +602,8 @@ def create_review(review_data: ReviewCreate, book_id: int = Path(gt=0), user: Us
 | `new_review["user_id"] = user.id` ve `new_review["reader"] = user.username` | Yorumun sahibi ve okurun adı, gövdeden değil tokenden bulunan kullanıcıdan geliyor. |
 
 ### 3.3 Dene
+
+Yeni kuralları beş istekle deneyeceğiz: tokensiz bir yorum, Can'ın ve Ece'nin aynı yorumu göndermesi, Ece'nin aynı kitaba ikinci yorumu ve Can'ın gövdeye Ece'nin adını yazması. Son istek, Bölüm 0'daki sorunun kapandığını gösterecek.
 
 `server.py` ile aynı klasörde `review_client.py` dosyasını oluştur. Giriş yapıp `Authorization` başlığını hazırlayan küçük bir fonksiyon, istekleri kısaltıyor:
 
@@ -666,7 +682,11 @@ Yanıtlarda `reader` alanı artık en sonda; 0. bölümdeki yanıtta baştaydı.
 
 **Amaç:** Bir yorumu yalnızca onu yazan kullanıcının silebilmesini sağlamak; `401` ile `403` yanıtlarını ayırmak.
 
+Şimdiye kadar yalnızca "Bu isteği gönderen kim?" sorusunu sorduk. Bu deneyde ikinci soruya geçiyoruz: "Bu kişi bu işlemi yapabilir mi?" Yorum silme işlemini ekleyip bir yorumu yalnızca sahibinin silebilmesini sağlayacağız (4.1). Sonra silmeyi tokensiz, başkası olarak ve sahibi olarak deneyip `401`, `403` ve `404` yanıtlarını yan yana göreceğiz (4.2).
+
 ### 4.1 Yorum silme işlemi
+
+Haftanın ilk yetkilendirme kuralını bir silme işlemiyle yazacağız: Bir yorumu yalnızca onu yazan kullanıcı silebilsin.
 
 Tek bir yorumu silen `delete_review` fonksiyonunu Hafta 4'ün 5.3 alıştırmasında yazmış, Hafta 6'nın 8.2 alıştırmasında veritabanına taşımıştık. Ana koda eklemediğimiz için başlangıç dosyalarında yok. `server.py` dosyasında `create_review` fonksiyonunun altına şu işlemi ekle; alıştırmadan kalan bir `delete_review` fonksiyonun varsa onu bununla değiştir:
 
@@ -696,6 +716,8 @@ def delete_review(book_id: int = Path(gt=0), review_id: int = Path(gt=0), user: 
 Kontrollerin sırasına dikkat: Önce yorumun var olup olmadığına, sonra sahibine bakıyoruz. Olmayan bir yorumun sahibi sorulamaz (Hafta 8, kontrollerin sırası).
 
 ### 4.2 Dene
+
+Silme işlemini beş istekle deneyeceğiz: tokensiz silmek, Can olarak Ece'nin yorumunu silmek, Ece olarak olmayan bir yorumu silmek ve Ece olarak kendi yorumunu silmek; en sonda da yorum listesine bakmak. Amaç, `401`, `403` ve `404` yanıtlarının hangi durumda geldiğini görmek.
 
 `delete_client.py` dosyasını oluştur. Baştaki satırlar ve `login_as` fonksiyonu `review_client.py` dosyasındakiyle aynı:
 
@@ -766,9 +788,11 @@ python delete_client.py
 
 **Amaç:** API'deki bir değişikliğin hangi testleri bozduğunu görmek; testleri yeni kurallara göre güncellemek ve yeni kurallar için test yazmak.
 
+Bu hafta API'nin kuralları değişti: Yorum yazmak giriş istiyor, okur tokenden geliyor, bir yorumu yalnızca sahibi silebiliyor. Hafta 7'den beri yazdığımız testler ise eski kurallara göre yazıldı. Önce hangi testin bozulduğunu göreceğiz (5.1). Sonra testlerin giriş yapmasını sağlayıp bozulan testi düzelteceğiz (5.2). En sonda yeni kurallar için dört test yazacağız (5.3).
+
 ### 5.1 Hangi test kaldı?
 
-`review_client.py` ve `delete_client.py` dosyalarını sil; bundan sonra aynı istekleri testler gönderecek. Testleri `--tb=short` ile çalıştır:
+Önce testleri hiç değiştirmeden çalıştırıp yeni kuralların hangi testi bozduğunu görelim. `review_client.py` ve `delete_client.py` dosyalarını sil; bundan sonra aynı istekleri testler gönderecek. Testleri `--tb=short` ile çalıştır:
 
 ```bash
 python -m pytest --tb=short
@@ -804,6 +828,8 @@ Testlerin süresi de uzadı: Hafta 8'de iki saniyenin altındaydı, şimdi üç 
 
 ### 5.2 `login_as` fonksiyonunu teste taşı
 
+Yorum gönderen testlerin artık giriş yapması gerekiyor. Her testte giriş kodunu yeniden yazmamak için `review_client.py` dosyasındaki `login_as` fonksiyonunu test dosyasına taşıyacağız; sonra 5.1'de kalan testi onunla düzelteceğiz.
+
 `test_server.py` dosyasında `new_book` sözlüğünün altına, `fresh_database` fonksiyonunun üstüne `login_as` fonksiyonunu ekle. `review_client.py` dosyasındakinin aynısı:
 
 ```python
@@ -831,6 +857,8 @@ def test_second_review_conflict():
 > **Hafta 7 ve Hafta 8 ödevlerinin testleri:** Yorum gönderen başka testlerin varsa (`test_create_review`, `test_review_for_missing_book`, `test_review_other_book`), onları da aynı şekilde değiştir: Gövdeden `reader` alanını çıkar, isteğe okurun `login_as` başlığını ekle. Can için parola `can-parola`.
 
 ### 5.3 Yeni kurallar için testler
+
+5.2'deki düzeltme yalnızca eski bir kuralın testini yeniden çalışır hâle getirdi. Bu haftanın yeni kurallarını ise henüz hiçbir test korumuyor: Biri `delete_review` fonksiyonundaki sahip kontrolünü silse bile bütün testler geçer. Her yeni kural için bir test yazacağız: yanlış parola, tokensiz yorum, okurun tokenden gelmesi ve başkasının yorumunu silmek.
 
 Dosyanın sonuna dört test ekle:
 
@@ -907,7 +935,7 @@ test_server.py::test_delete_other_users_review PASSED                    [100%]
 
 ## 6. Bu haftanın sonundaki dosyalar
 
-Hafta 10'a bu dosyalarla başlayacağız.
+Hafta 10'a bu dosyalarla başlayacağız. Tablo, her dosyada bu hafta neyin değiştiğini ve bunun föyün hangi bölümünde yapıldığını gösteriyor.
 
 | Dosya | Bu hafta |
 |---|---|
@@ -923,6 +951,8 @@ Dosyaların tamamını [ek notta](04_Supplement_Final_Files.md) bulabilirsin.
 ---
 
 ## 7. Ödev: belge ve iki işlem
+
+Ödevin üç parçası var. 7.1'de bu haftanın değişikliklerini `README.md` belgesine yazacaksın; Hafta 8'deki kurala göre belge kodla aynı kalmalı. 7.2 ve 7.3'te iki yeni işlem yazacaksın: çıkış ve "benim yorumlarım". İkisinde de deneylerde gördüğün yöntemleri kendin kullanacaksın: tokeni istekten okumak ve tokenden bulunan kullanıcının kayıtlarını seçmek.
 
 ### 7.1 `README.md` belgesini güncellemek
 
@@ -1079,6 +1109,8 @@ Son olarak her yeni ve değişen örneği bir kez gönder ve yanıtın belgedeki
 Kodunu yazıp denedikten sonra [ek nottaki cevapla](05_Supplement_Exercise_7_2_Answer.md) karşılaştır.
 
 ### 7.3 Kendin yaz: benim yorumlarım
+
+Bir kullanıcı hangi kitaplara yorum yazdığını görmek isteyebilir. Şu an bunun için bütün kitapların yorumlarını tek tek okuması gerekir. Giriş yapan kullanıcının bütün yorumlarını tek bir istekle getiren işlemi yazacaksın.
 
 **İstenenler:**
 
