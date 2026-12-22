@@ -179,7 +179,15 @@ Gerçek projelerde bu iş için hazır paketler kullanılır; [ek notta](03_Supp
 
 ### 1.3 Kullanıcı tablosu
 
-`database.py` dosyasında import satırlarının altına şu satırı ekle:
+Giriş yapabilmek için sunucunun kullanıcıları ve parolalarının özetlerini bir yerde tutması gerekiyor; Deney 2'de vereceği tokenleri de. Ayrıca her yorumun kime ait olduğu belli olmalı. Bu bölümde `database.py` dosyasında üç değişiklik yapacağız:
+
+| Değişiklik | Neden? |
+|---|---|
+| `hash_password` içe aktarılır | 1.4'te başlangıç kullanıcılarının parolaları bu fonksiyonla özetlenecek. |
+| `User` ve `Token` tabloları eklenir | Girişte gönderilen parola, kullanıcının kayıtlı özetiyle karşılaştırılacak; girişte verilen tokenler de bir yerde durmalı. |
+| `Review` tablosuna `user_id` eklenir | Yorumun sahibi belli olmalı: "Bir yorumu yalnızca sahibi silebilir" kuralı (Deney 4) bu sütuna dayanacak. |
+
+Önce import satırlarının altına şu satırı ekle:
 
 ```python
 from passwords import hash_password
@@ -208,6 +216,7 @@ class Token(SQLModel, table=True):
 | `__tablename__ = "users"` | Tablonun adını belirler. SQLModel, tabloya sınıfın adını küçük harfle verir: `book`, `review`. Ama `user`, PostgreSQL'de ayrılmış bir kelime: `SELECT * FROM user` komutu tabloyu değil, veritabanına bağlı olan kullanıcıyı gösterir. Karışıklığı önlemek için tabloya `users` adını veriyoruz. |
 | `username: str = Field(unique=True)` | Kullanıcı adları **tekil (unique)** olmalı: Veritabanı, aynı kullanıcı adıyla ikinci bir kaydı reddeder. |
 | `class Token` | Verilen tokenleri saklar. Tokenin kendisi tablonun birincil anahtarı (`value`); her token bir kullanıcıya bağlı (`user_id`). Hafta 6'da yorumları kitaplara bağladığımız yabancı anahtarın aynısı. |
+| `foreign_key="users.id"` | Yabancı anahtarda sınıfın değil, tablonun adı yazılır: `users` tablosunun `id` sütunu. |
 
 `Review` modeline, yorumu yazan kullanıcıyı gösteren bir alan ekle. Açıklama satırını da güncelle:
 
@@ -222,7 +231,9 @@ class Review(SQLModel, table=True):
     score: int
 ```
 
-`reader` alanı kalıyor: Yanıtlarda okurun adını göstermeye devam edeceğiz. Ama yorumun **sahibi** artık `user_id`. Ad değişebilir ya da iki kişi aynı adı kullanabilir; kimlik değişmez.
+`reader` alanı kalıyor: Yanıtlarda okurun adını göstermeye devam edeceğiz. Ama yorumun **sahibi** artık `user_id`. Hafta 6'da yorumları kitaplara da adlarıyla değil `book_id` ile bağlamıştık: Ad değişebilir, kimlik değişmez.
+
+> **Yorum ekleme Deney 3'e kadar çalışmaz:** `create_review` yorumu oluştururken `user_id` vermiyor; `Review` modeli bu alanı zorunlu tuttuğu için istek `500` alır. Deney 3'te `user_id` alanını tokenin sahibinden alacağız.
 
 ### 1.4 Başlangıç kullanıcıları
 

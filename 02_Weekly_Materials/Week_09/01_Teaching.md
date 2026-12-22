@@ -152,3 +152,18 @@ Kısacası: Aynı parola, aynı tuzla, her seferinde aynı özeti verir.
 Bu süreyle bir kullanıcı için bir milyon tahmin yaklaşık 13 saat sürer. Tekrar sayısı bir olsaydı aynı iş üç saniyede biterdi. Deneme bitince password_check.py dosyasını silebilirsin.
 
 Kodun satır satır açıklaması föydeki tabloda.
+
+### 1.3 Kullanıcı tablosu
+
+**Ne yapıyoruz?** Giriş yapabilmek için sunucunun kullanıcıları ve parolalarının özetlerini bir yerde tutması gerekiyor. Her yorumun kime ait olduğu da belli olmalı. Bu yüzden database.py dosyasında üç değişiklik yapıyoruz. Föydeki tablo, her birinin nedenini yazıyor:
+- **hash_password'u içe aktarıyoruz:** 1.4'te başlangıç kullanıcılarının parolalarını bu fonksiyonla özetleyeceğiz.
+- **Kullanıcı ve token tablolarını ekliyoruz:** Girişte gönderilen parolayı, kullanıcının kayıtlı özetiyle karşılaştıracağız. Girişte vereceğimiz tokenler de bir yerde durmalı.
+- **Yorum tablosuna user_id ekliyoruz:** Yorumun sahibi belli olmalı. Deney 4'teki "bir yorumu yalnızca sahibi silebilir" kuralı bu sütuna dayanacak.
+
+**İki yeni tablo:**
+- **Kullanıcı tablosu:** Her kullanıcının numarası, kullanıcı adı ve 1.2'deki tuzlu özeti burada duruyor. Kullanıcı adları tekil, yani iki tane Ece olamaz. Tablonun adı users, çünkü user kelimesi PostgreSQL'de başka bir anlama geliyor. Yabancı anahtarlarda da bu adı yazıyoruz: users.id.
+- **Token tablosu:** Verilen tokenler burada duruyor. Her token bir kullanıcıya bağlı. İlk tokeni Deney 2'de, giriş yaparken üreteceğiz.
+
+**Neden ad değil de numara?** Yorum tablosundaki reader alanı yerinde duruyor, çünkü okurun adını yanıtlarda göstermeye devam edeceğiz. Ama yorumun sahibini numarayla tutuyoruz. Hafta 6'da yorumları kitaplara da book_id ile bağlamıştık. Ad değişebilir, numara değişmez.
+
+**Dikkat:** Bu değişiklikten sonra yorum ekleme Deney 3'e kadar çalışmıyor ve 500 dönüyor. Çünkü Review artık user_id istiyor, create_review ise bu alanı doldurmuyor. Deney 3'te bunu düzelteceğiz.
