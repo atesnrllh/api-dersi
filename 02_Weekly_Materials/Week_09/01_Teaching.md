@@ -197,3 +197,16 @@ password_hash ile token farklı şeyler. password_hash parolanın özeti. Yalnı
 - Parolanın kendisi değil, tuzla hesaplanmış özeti saklanıyor.
 - Girişte gönderilen parola aynı tuzla yeniden özetleniyor ve kayıtlı özetle karşılaştırılıyor.
 - Kayıtların sahibini adıyla değil, değişmeyen numarasıyla, yani user_id ile tutuyoruz.
+
+---
+
+## Deney 2 — Giriş ve token
+
+**Neredeydik?** Deney 1'de kullanıcıları veritabanına ekledik ve parolalarının yalnızca tuzlu özetini sakladık. Token tablosunu da kurduk, ama tablo henüz boş.
+
+**Bu deneyde ne yapıyoruz?** Föy amacı şöyle yazıyor: Kullanıcı adı ve parolayla giriş yapıp token almak, tokenle gönderilen bir istekten kullanıcıyı bulmak. Föy deneyi üç alt bölüme ayırıyor:
+- **2.1:** Giriş işlemini yazıyoruz. Parola doğruysa sunucu yeni bir token üretiyor, token tablosuna yazıyor ve istemciye veriyor.
+- **2.2:** "Ben kimim?" işlemini yazıyoruz. Sunucu, isteği gönderen kullanıcıyı tokenden buluyor.
+- **2.3:** Sunucuyu başlatıp ikisini curl ile deniyoruz: doğru ve yanlış parolayla giriş, ardından tokensiz, doğru tokenle ve uydurma tokenle "Ben kimim?" isteği.
+
+**Neden?** Bölüm 0'daki birinci soru şuydu: Bu isteği gönderen kim? Sunucu bu soruya ilk kez bu deneyde cevap verebilecek. Cevap veremediğinde de 401 dönecek.
