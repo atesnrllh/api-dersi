@@ -130,22 +130,25 @@ Parolalar tabloda olduğu gibi duruyorsa, tabloyu ele geçiren kişi bütün par
 
 **Ne yapıyoruz?** Hazır passwords.py dosyasını okuyoruz. İçinde iki fonksiyon var. hash_password yeni bir kullanıcının parolasını özetler. verify_password ise girişte gönderilen parolanın doğru olup olmadığını söyler.
 
-**Tabloya ne yazılıyor?** Üç parça yan yana yazılıyor: tuz, bir dolar işareti ve özet. Tuz, her kullanıcı için rastgele seçilen bir metin. Yani tabloda tuz da özet de saklanıyor, parola saklanmıyor. Tuz gizli değil, çünkü girişte ona ihtiyacımız var.
+**Tabloya ne yazılıyor?** hash_password tek bir metin döndürüyor: tuz, bir dolar işareti ve özet. Tuz, her kullanıcı için rastgele seçilen 32 karakterlik bir metin. Özet ise parola ile tuzun birlikte özetlenmesinden çıkan 64 karakter. Yani tabloda tuz da özet de saklanıyor, parola saklanmıyor. Tuz gizli değil, çünkü girişte ona ihtiyacımız var.
 
-**Tuz neden var?** Ece ile Can aynı parolayı seçsin. Tuz olmasaydı özetleri aynı olurdu. Tabloyu çalan biri bunu hemen görürdü. Sık kullanılan parolaların özetlerini önceden hazırlayıp tablodakilerle de karşılaştırabilirdi. Tuz olunca iki özet farklı çıkıyor ve hazır liste işe yaramıyor.
+**Tuz neden var?** Ece ile Can aynı parolayı seçsin. Tuz olmasaydı özetleri aynı olurdu. Tabloyu ele geçiren biri bunu görürdü. Sık kullanılan parolaların önceden hesaplanmış özetlerini tablodakilerle de karşılaştırabilirdi. Tuz olunca iki özet farklı çıkıyor ve hazır liste işe yaramıyor.
 
 **Girişte ne oluyor?** verify_password üç şey yapıyor:
-1. Kayıttan tuzu alıyor.
+1. Kayıttan tuzu alıyor: dolar işaretinden önceki kısım.
 2. Gönderilen parolayı aynı tuzla özetliyor.
 3. Sonucu kayıtla karşılaştırıyor. İkisi aynıysa parola doğru.
 
-**Neden yüz bin?** Özetleme yüz bin kez tekrarlanıyor, yani bilerek yavaş. Giriş yapan kullanıcı bunu fark etmiyor, çünkü yalnızca bir kez bekliyor. Tabloyu çalan saldırgan ise parolayı tahmin etmek için milyonlarca deneme yapıyor ve her denemede bekliyor.
+Kısacası: Aynı parola, aynı tuzla, her seferinde aynı özeti verir.
 
-**Dene.** password_check.py dosyası bunları gösteriyor:
-- Aynı parola iki kez özetleniyor ve iki farklı sonuç çıkıyor, çünkü tuzlar farklı.
-- Doğru parola True, yanlış parola False veriyor.
-- Tek bir özetleme yaklaşık 0,047 saniye sürüyor.
+**Neden yüz bin?** Özetleme yüz bin kez tekrarlanıyor, yani bilerek yavaş. Bu yavaşlık, tablonun çalındığı gün için. O gün saldırgan bizim giriş ekranımızı kullanmıyor. Tabloyu kendi bilgisayarında açıyor ve verify_password'un yaptığını kendisi yapıyor: Bir parola seçiyor, tablodaki tuzla özetliyor ve tablodaki özetle karşılaştırıyor. Tutmazsa sıradakini deniyor. Onu durduran bir sınır yok; tek engel her denemenin süresi. Giriş yapan kullanıcı ise yalnızca bir kez bekliyor ve bunu fark etmiyor. Giriş ekranından art arda parola denemek ayrı bir konu. Onu yanlış denemeleri sınırlayarak durduruyoruz; Hafta 10'da buna döneceğiz.
 
-Bu süreyle bir kullanıcı için bir milyon tahmin yaklaşık 13 saat sürer. Tekrar sayısı bir olsaydı aynı iş üç saniyede biterdi.
+**Dene.** passwords.py ile aynı klasörde password_check.py dosyasını oluşturup python password_check.py komutuyla çalıştırıyoruz. Föydeki tablo çıktıyı satır satır okuyor:
+- **İlk iki satır:** Aynı parola iki kez özetlendi, ama sonuçlar farklı, çünkü tuzlar farklı. Senin değerlerin başka olacak.
+- **True:** Doğru parola kabul edildi.
+- **False:** Yanlış parola reddedildi.
+- **Son satır:** Tek bir özetlemenin süresi, yaklaşık 0,047 saniye. Süreyi time.perf_counter ile ölçüyoruz.
+
+Bu süreyle bir kullanıcı için bir milyon tahmin yaklaşık 13 saat sürer. Tekrar sayısı bir olsaydı aynı iş üç saniyede biterdi. Deneme bitince password_check.py dosyasını silebilirsin.
 
 Kodun satır satır açıklaması föydeki tabloda.

@@ -115,7 +115,9 @@ def verify_password(password, password_hash):
 
 **Girişte ne oluyor?** `verify_password` kayıttan tuzu alır (`$` işaretinden önceki kısım), gönderilen parolayı aynı tuzla özetler ve sonucu kayıtla karşılaştırır. Sonuç aynıysa parola doğrudur. Kısacası: Aynı parola, aynı tuzla, her seferinde aynı özeti verir.
 
-**Neden `100_000`?** Özetleme yüz bin kez tekrarlanır, yani **bilerek yavaştır**. Giriş yapan kullanıcı yalnızca bir kez bekler ve bunu fark etmez. Tabloyu ele geçiren saldırgan ise özetten parolaya geri dönemez. Parolayı tahmin etmek için milyonlarca deneme yapar ve her denemede bekler. `100_000` yüz bin demektir; Python sayının içindeki alt çizgiyi yok sayar.
+**Neden `100_000`?** Özetleme yüz bin kez tekrarlanır, yani **bilerek yavaştır**. Bu yavaşlık 1.1'deki durum için: Tablo başkasının eline geçmiş olsun. Saldırgan artık bizim giriş işlemimizi kullanmaz. Tabloyu kendi bilgisayarında açar ve `verify_password` fonksiyonunun yaptığını kendisi yapar: Bir aday parola seçer, tablodaki tuzla özetler, tablodaki özetle karşılaştırır; tutmazsa sıradakini dener. Kendi bilgisayarında onu durduran bir sınır yoktur; tek engel her denemenin süresidir. Giriş yapan kullanıcı ise yalnızca bir kez bekler ve bunu fark etmez. `100_000` yüz bin demektir; Python sayının içindeki alt çizgiyi yok sayar.
+
+> Giriş işleminden (`POST /login`) art arda parola denemek ayrı bir saldırıdır. Onu yanlış denemeleri sınırlayarak durdururuz. Bu föydeki giriş işlemi bunu yapmıyor; Hafta 10'da döneceğiz.
 
 **Dene.** `passwords.py` ile aynı klasörde `password_check.py` dosyasını oluştur:
 
