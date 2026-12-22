@@ -57,15 +57,19 @@ Bu hafta iki **hazır dosya** ekliyoruz. Bunları sıfırdan yazmayacağız; ne 
 
 İki dosyayı [başlangıç klasöründen](Starting_Code/) alıp `server.py` ile aynı klasöre koy. Kendi dosyalarından emin değilsen öteki dosyaları da oradan al: [server.py](Starting_Code/server.py), [database.py](Starting_Code/database.py), [reset_db.py](Starting_Code/reset_db.py), [test_server.py](Starting_Code/test_server.py). Föydeki çıktılar bu dosyalarla alındı.
 
-> **Hafta 8'in ödevini yaptıysan:** 6.2 ve 6.3 alıştırmalarının testleri dosyanda kalabilir. Yorum gönderen testleri Deney 5'te ötekilerle birlikte güncelleyeceğiz.
+> **Hafta 7 ve Hafta 8'in ödevlerini yaptıysan:** Hafta 7'nin 7.2 ve 7.3, Hafta 8'in 6.2 ve 6.3 alıştırmalarında eklediğin testler dosyanda durabilir; o zaman Deney 5'teki test sayıların föydekinden farklı olur. Yorum gönderen testler bu hafta geçmeyecek, çünkü yorum yazmak artık giriş istiyor. Onları Deney 5'te ötekilerle birlikte güncelleyeceğiz.
 
 ### 0.2 Veritabanını başlat
+
+Kullanıcılar ve tokenler de kitapların ve yorumların durduğu veritabanında saklanacak; `book-db` kapsayıcısı çalışıyor olmalı. Bilgisayarını kapatıp açtıysan Hafta 6'nın [yeniden başlatma ek notundaki](../Week_06/04_Supplement_Restart.md) dört adımı izle.
 
 ```bash
 docker start book-db
 ```
 
 Yeni paket kurmuyoruz: Parola özeti ve token için Python'un kendi `hashlib` ve `secrets` modüllerini, tokeni istekten okumak için FastAPI'nin kendi parçalarını kullanacağız.
+
+Bu haftanın deneylerinde sunucuyu yalnızca 2.3'te, curl ile denerken `uvicorn` ile başlatacaksın. Öteki deneylerde, Hafta 7'deki gibi, istekleri `TestClient` doğrudan uygulamaya iletiyor.
 
 ---
 
@@ -84,7 +88,7 @@ Bu yüzden parolanın kendisini değil, **özetini (hash)** saklarız. Özet, bi
 
 ### 1.2 `passwords.py`
 
-Hazır dosyayı aç:
+Hazır dosyayı aç. İçinde iki fonksiyon var: `hash_password` bir kullanıcı eklenirken parolanın özetini üretir; `verify_password` girişte gönderilen parolanın doğru olup olmadığını söyler.
 
 ```python
 import hashlib
@@ -105,16 +109,92 @@ def verify_password(password, password_hash):
     return secrets.compare_digest(hash_password(password, salt), password_hash)
 ```
 
+**Tabloya ne yazılıyor?** `hash_password` tek bir metin döndürür ve bu metin kullanıcının `password_hash` sütununa yazılır. Metin üç parçadan oluşur. Örnek, 1.5'te tabloda göreceğin Ece'nin kaydı:
+
+| Parça | Örnek | Ne? |
+|---|---|---|
+| Tuz | `0cfb564b094c5e7e81519b0fb4897b4a` | 32 karakterlik rastgele metin. Her kullanıcı için ayrı seçilir. |
+| Ayırıcı | `$` | Tuzun bittiği, özetin başladığı yer. |
+| Özet | `01abfbd39e31a87b2d127526b85fb87af4951b08d3c6a3272c8f0c1675b44288` | Parola ile tuzun birlikte özetlenmesinden çıkan 64 karakter. |
+
+Yani tabloda tuz da özet de saklanır; parolanın kendisi saklanmaz. Tuz gizli değildir: Girişte parolayı aynı tuzla yeniden özetleyebilmek için ona ihtiyacımız var.
+
+**Tuz ne işe yarıyor?** **Tuz (salt)**, parolaya özetlenmeden önce eklenen rastgele metindir. Ece ile Can'ın ikisi de parola olarak `123456` seçmiş olsun:
+
+- **Tuz olmasaydı** iki özet aynı olurdu. Tabloyu ele geçiren biri, iki kullanıcının aynı parolayı kullandığını hemen görürdü. Üstelik `123456`, `qwerty` gibi sık kullanılan parolaların özetlerini önceden hesaplayıp bir listeye yazabilirdi. Tablodaki bir özet bu listede varsa parolayı hiç uğraşmadan bulurdu.
+- **Tuzla** her parola, kullanıcının kendi tuzuyla birlikte özetlenir. Ece'nin ve Can'ın tuzları farklı olduğu için özetleri de farklı çıkar. Önceden hesaplanmış liste işe yaramaz: Saldırgan her kullanıcı için, o kullanıcının tuzuyla hesabı baştan yapmak zorunda kalır.
+
+**Girişte ne oluyor?** `verify_password` üç adımda çalışır:
+
+1. Kayıtlı metinden tuzu alır: `$` işaretinden önceki kısım.
+2. Gönderilen parolayı bu tuzla özetler. Bunun için `hash_password` fonksiyonunu tuzla birlikte çağırır; tuz verildiği için yeni bir tuz seçilmez.
+3. Çıkan metni kayıtlı metinle karşılaştırır. İkisi aynıysa parola doğrudur.
+
+1.1'deki "aynı metin her seferinde aynı özeti verir" kuralı tuzla birlikte şöyle işler: Aynı parola, aynı tuzla, her seferinde aynı özeti verir.
+
+**Neden `100_000`?** Bu sayı, özetlemenin kaç kez tekrarlanacağını söyler: Parola ile tuz özetlenir, çıkan sonuç yeniden özetlenir ve bu yüz bin kez sürer. Python sayının içindeki alt çizgiyi yok sayar; alt çizgi yalnızca okumayı kolaylaştırır. Böylece tek bir özetleme **bilerek yavaşlatılır**. Bu yavaşlığın kime dokunduğuna bak:
+
+- **Giriş yapan kullanıcı** parolasını bir kez gönderir, sunucu da bir kez özetler. Kullanıcı bunu fark etmez.
+- **Tabloyu ele geçiren saldırgan** özetten parolaya geri dönemez. Yapabileceği tek şey tahmin etmek: Bir aday parola seçer, kullanıcının tuzuyla özetler ve tablodaki özetle karşılaştırır. Tutmazsa bir sonrakini dener. Bunu milyonlarca kez yapması gerekir ve her denemesi yüz bin kez özetleme demektir.
+
+**Dene.** `passwords.py` ile aynı klasörde `password_check.py` dosyasını oluştur:
+
+```python
+import time
+
+from passwords import hash_password, verify_password
+
+# Aynı parola iki kez özetleniyor.
+first = hash_password("123456")
+second = hash_password("123456")
+print(first)
+print(second)
+
+# Doğru ve yanlış parola.
+print(verify_password("123456", first))
+print(verify_password("654321", first))
+
+# Tek bir özetleme ne kadar sürüyor?
+start = time.perf_counter()
+hash_password("123456")
+print(round(time.perf_counter() - start, 3), "saniye")
+```
+
+```bash
+python password_check.py
+```
+
+```text
+a8a7df0cfa1a6548fb519ee00f3ae8ce$da9ef004819cbe7776d5d43e93f5e926930353d4433ad6c5f0a6bbc36ae8c91b
+d9b930db0947f34d7768df1d6dccbd4e$92dfe43a75677c70bbd72952b988046e259e514b3510f500bad58c7aa759d0ad
+True
+False
+0.047 saniye
+```
+
+| Çıktı | Ne gösteriyor? |
+|---|---|
+| İlk iki satır | Aynı parola iki kez özetlendi, ama iki satır tamamen farklı: `$` işaretinden önceki tuzlar farklı olduğu için özetler de farklı. Senin çıktında bu değerler başka olur, çünkü tuz her seferinde yeniden seçilir. |
+| `True` | Doğru parola: `verify_password` ilk satırdaki tuzu aldı, `123456` parolasını onunla özetledi ve aynı özeti buldu. |
+| `False` | Yanlış parola: Aynı tuzla özetlenen `654321` başka bir özet verdi. |
+| `0.047 saniye` | Tek bir özetlemenin süresi. `time.perf_counter()` o anki zamanı saniye olarak verir; iki değerin farkı, aradaki işin süresidir. Senin bilgisayarında bu süre biraz farklı olabilir. |
+
+Son satırı saldırganın gözüyle hesapla: Bir milyon aday parola denemek 1 000 000 × 0,047 saniye = 47 000 saniye eder, yani yaklaşık 13 saat. Üstelik bu yalnızca bir kullanıcı için; her kullanıcının tuzu farklı olduğu için hesap her kullanıcı için baştan yapılır. Tekrar sayısı `1` olsaydı aynı bir milyon deneme, föyün hazırlandığı bilgisayarda yaklaşık üç saniye sürerdi. Saldırganın bilgisayarı daha hızlı olabilir, ama oran değişmez: Her denemesi yine yüz bin kez özetleme demektir.
+
+`password_check.py` yalnızca bu deneme için; işin bitince silebilirsin.
+
+**Kodun satırları:**
+
 | Kod | Ne yapar? |
 |---|---|
-| `secrets.token_hex(16)` | Rastgele, 32 karakterlik bir metin üretir. `secrets` modülü, tahmin edilmesi zor olması gereken değerler için yazılmıştır. |
-| `salt` | **Tuz (salt):** Parolaya özetlenmeden önce eklenen rastgele metin. İki kullanıcının parolası aynı olsa bile tuzları farklı olduğu için özetleri farklı olur. Saldırgan da sık kullanılan parolaların özetlerini önceden hesaplayıp tablodaki özetlerle karşılaştıramaz: Her tuz için hesabı baştan yapması gerekir. |
+| `salt=None`, `if salt is None:` | Tuz verilmezse yeni bir tuz seçilir. Kullanıcı eklenirken tuz verilmez; girişte `verify_password` kayıtlı tuzu verir. |
+| `secrets.token_hex(16)` | 16 baytlık rastgele bir değer üretir ve her baytı iki karakterle yazar: 32 karakterlik bir metin. `secrets` modülü, tahmin edilmesi zor olması gereken değerler için yazılmıştır. |
 | `password.encode()`, `salt.encode()` | Metni **bayta (bytes)** çevirir. `hashlib` metinlerle değil, baytlarla çalışır. |
-| `hashlib.pbkdf2_hmac("sha256", ..., 100_000)` | Parolayı ve tuzu birlikte özetler. Son sayı, özetleme işleminin kaç kez tekrarlanacağı: Özetlemeyi **bilerek yavaşlatır**. Doğru parolayı bilen biri için bu yavaşlık fark edilmez; milyonlarca parolayı deneyerek özeti tutturmaya çalışan biri için iş çok uzar. `100_000` yüz bin demek: Python sayının içindeki alt çizgiyi yok sayar; alt çizgi yalnızca okumayı kolaylaştırır. |
-| `digest.hex()` | Özetin baytlarını, tabloya yazılabilen 64 karakterlik bir metne çevirir. Metinde yalnızca `0`–`9` rakamları ve `a`–`f` harfleri bulunur. |
-| `salt + "$" + digest.hex()` | Kaydedilecek değer: tuz, ayırıcı `$` ve özet. Tuzun gizli olması gerekmez; doğrulama için tuzu bilmemiz gerekir. |
-| `password_hash.split("$")[0]` | Kayıtlı değerden tuzu, yani `$` işaretinden önceki kısmı alır. |
-| `secrets.compare_digest(a, b)` | İki metni karşılaştırır. `a == b` ile aynı sonucu verir, ama karşılaştırmanın süresi metinlerin nerede farklılaştığını ele vermez. |
+| `hashlib.pbkdf2_hmac("sha256", ..., 100_000)` | Parolayı ve tuzu birlikte, yüz bin kez tekrarlayarak özetler. `"sha256"` her adımda kullanılan özetleme yönteminin adı. |
+| `digest.hex()` | Özetin baytlarını 64 karakterlik bir metne çevirir. Metinde yalnızca `0`–`9` rakamları ve `a`–`f` harfleri bulunur. |
+| `salt + "$" + digest.hex()` | Tabloya yazılacak metin: tuz, `$`, özet. |
+| `password_hash.split("$")[0]` | Kayıtlı metni `$` işaretinden ikiye böler ve ilk parçayı, yani tuzu alır. |
+| `secrets.compare_digest(a, b)` | İki metni karşılaştırır; sonuç `a == b` ile aynıdır. Farkı şu: `==` ilk farklı karakterde durabilir. Bu yüzden karşılaştırmanın süresi, metinlerin baştan kaç karakterinin tuttuğunu ele verebilir. `compare_digest` her zaman metnin tamamına bakar. |
 
 Gerçek projelerde bu iş için hazır paketler kullanılır; [ek notta](03_Supplement_Password_Hashing.md) bu dosyanın neyi basit tuttuğunu ve hazır paketlerin neden tercih edildiğini görebilirsin.
 
@@ -314,7 +394,7 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer)
 | Kod | Ne yapar? |
 |---|---|
 | `HTTPBearer()` | İsteğin `Authorization` başlığını okuyan bir FastAPI parçası. Başlık `Bearer <token>` biçiminde olmalı. Başlık yoksa ya da biçimi yanlışsa isteği kendisi `401` ile reddeder. |
-| `Depends(bearer)` | **Bağımlılık (dependency):** "Bu parametrenin değerini `bearer` üretsin." FastAPI, fonksiyonu çağırmadan önce `bearer` parçasını çalıştırır ve sonucunu `credentials` parametresine verir. |
+| `Depends(bearer)` | **Bağımlılık (dependency):** "Bu parametrenin değerini `bearer` üretsin." FastAPI, fonksiyonu çağırmadan önce `bearer` parçasını çalıştırır ve sonucunu `credentials` parametresine verir. Hafta 1'de paketler için duyduğumuz "bağımlılık" kelimesiyle ilgisi yok: Aynı kelime, başka bir anlam. |
 | `credentials.credentials` | Başlıktaki tokenin kendisi: `Bearer ` kısmından sonrası. |
 | `session.get(Token, ...)` | Tokeni veritabanında arar. Böyle bir token hiç verilmediyse `None` gelir ve istek `401` alır. |
 | `headers={"WWW-Authenticate": "Bearer"}` | `401` yanıtının başlığı: İstemciye "kimliğini `Bearer` tokeniyle kanıtla" der. HTTP, `401` yanıtlarında bu başlığı ister. |
