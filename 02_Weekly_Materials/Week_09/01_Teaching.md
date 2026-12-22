@@ -183,3 +183,17 @@ password_hash ile token farklı şeyler. password_hash parolanın özeti. Yalnı
 - Parolalar kodda açıkça duruyor, çünkü bunlar yalnızca deneme kullanıcıları. Gerçek bir uygulamada kullanıcılar parolalarını bir kayıt işlemiyle kendileri seçer.
 
 **Çalıştır.** reset_db.py dosyasının son satırını güncelleyip dosyayı çalıştırıyoruz. Çıktı artık "3 books, 1 review, 2 users" diyor.
+
+### 1.5 Tabloya bak
+
+**Ne yapıyoruz?** 1.4'te iki kullanıcıyı yazdık. Şimdi veritabanına doğrudan bakıyoruz. Komut, Hafta 6'da kitap tablosuna baktığımız komutun aynısı; yalnızca tablo adı users.
+
+**Çıktıda ne görüyoruz?**
+- İki satır var: Ece 1 numarayı, Can 2 numarayı almış.
+- password_hash sütununda parola yok. Dolar işaretinden önceki 32 karakter tuz, sonraki 64 karakter özet.
+- Senin tablonda bu değerler farklı olacak, çünkü tuz her sıfırlamada yeniden seçiliyor. reset_db.py'yi bir kez daha çalıştırıp yeniden bakarsan, parolalar aynı kaldığı hâlde özetlerin değiştiğini görürsün.
+
+**Deney 1'in sonunda:** Föyün "Ana fikir" kutusu deneyi üç cümlede topluyor:
+- Parolanın kendisi değil, tuzla hesaplanmış özeti saklanıyor.
+- Girişte gönderilen parola aynı tuzla yeniden özetleniyor ve kayıtlı özetle karşılaştırılıyor.
+- Kayıtların sahibini adıyla değil, değişmeyen numarasıyla, yani user_id ile tutuyoruz.

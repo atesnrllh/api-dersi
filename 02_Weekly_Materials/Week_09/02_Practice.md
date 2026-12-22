@@ -278,6 +278,8 @@ Database reset: 3 books, 1 review, 2 users
 
 ### 1.5 Tabloya bak
 
+1.4'te iki kullanıcıyı yazdık. Şimdi veritabanına doğrudan bakıp tabloda parola değil özet durduğunu görelim. Komut, Hafta 6'da `book` tablosuna baktığımız komutun aynısı; yalnızca tablo adı `users`:
+
 ```bash
 docker exec book-db psql -U student -d catalog -c "SELECT * FROM users;"
 ```
@@ -290,7 +292,7 @@ docker exec book-db psql -U student -d catalog -c "SELECT * FROM users;"
 (2 rows)
 ```
 
-Tabloda parolalar yok. `$` işaretinden önceki 32 karakter tuz, sonraki 64 karakter özet. Senin tablonda bu değerler farklı olur: Tuz her sıfırlamada yeniden, rastgele seçiliyor. `python reset_db.py` komutunu bir kez daha çalıştırıp tabloya yeniden bakarsan, parolalar değişmediği hâlde özetlerin değiştiğini görürsün.
+Veritabanı Ece'ye `1`, Can'a `2` numarasını verdi (1.4). Tabloda parolalar yok. `$` işaretinden önceki 32 karakter tuz, sonraki 64 karakter özet. Senin tablonda bu değerler farklı olur: Tuz her sıfırlamada yeniden, rastgele seçiliyor. `python reset_db.py` komutunu bir kez daha çalıştırıp tabloya yeniden bakarsan, parolalar değişmediği hâlde özetlerin değiştiğini görürsün.
 
 > **Ana fikir:** Parolanın kendisi değil, tuzla birlikte hesaplanmış özeti saklanır. Özetten parolaya geri dönülemez; girişte gönderilen parola aynı tuzla yeniden özetlenir ve kayıtlı özetle karşılaştırılır. Kayıtların sahibini adıyla değil, değişmeyen kimliğiyle (`user_id`) tutarız.
 
