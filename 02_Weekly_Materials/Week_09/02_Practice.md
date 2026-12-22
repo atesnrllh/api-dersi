@@ -187,6 +187,8 @@ Giriş yapabilmek için sunucunun kullanıcıları ve parolalarının özetlerin
 | `User` ve `Token` tabloları eklenir | Girişte gönderilen parola, kullanıcının kayıtlı özetiyle karşılaştırılacak; girişte verilen tokenler de bir yerde durmalı. |
 | `Review` tablosuna `user_id` eklenir | Yorumun sahibi belli olmalı: "Bir yorumu yalnızca sahibi silebilir" kuralı (Deney 4) bu sütuna dayanacak. |
 
+`password_hash` ile token farklı şeylerdir. `password_hash` parolanın özetidir; yalnızca girişte parolayı doğrulamak için kullanılır ve istemciye hiç gönderilmez. Token ise girişte rastgele üretilir ve parolayla bir ilgisi yoktur. İstemciye verilir ve sonraki isteklerde kimliği kanıtlar.
+
 Önce import satırlarının altına şu satırı ekle:
 
 ```python

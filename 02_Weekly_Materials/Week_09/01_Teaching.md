@@ -160,6 +160,8 @@ Kodun satır satır açıklaması föydeki tabloda.
 - **Kullanıcı ve token tablolarını ekliyoruz:** Girişte gönderilen parolayı, kullanıcının kayıtlı özetiyle karşılaştıracağız. Girişte vereceğimiz tokenler de bir yerde durmalı.
 - **Yorum tablosuna user_id ekliyoruz:** Yorumun sahibi belli olmalı. Deney 4'teki "bir yorumu yalnızca sahibi silebilir" kuralı bu sütuna dayanacak.
 
+password_hash ile token farklı şeyler. password_hash parolanın özeti. Yalnızca girişte parolayı doğrulamak için kullanılıyor ve istemciye hiç gönderilmiyor. Token ise girişte rastgele üretiliyor; parolayla bir ilgisi yok. İstemciye veriliyor ve sonraki isteklerde kimliği kanıtlıyor.
+
 **İki yeni tablo:**
 - **Kullanıcı tablosu:** Her kullanıcının numarası, kullanıcı adı ve 1.2'deki tuzlu özeti burada duruyor. Kullanıcı adları tekil, yani iki tane Ece olamaz. Tablonun adı users, çünkü user kelimesi PostgreSQL'de başka bir anlama geliyor. Yabancı anahtarlarda da bu adı yazıyoruz: users.id.
 - **Token tablosu:** Verilen tokenler burada duruyor. Her token bir kullanıcıya bağlı. İlk tokeni Deney 2'de, giriş yaparken üreteceğiz.
