@@ -239,7 +239,9 @@ class Review(SQLModel, table=True):
 
 ### 1.4 Başlangıç kullanıcıları
 
-`database.py` dosyasındaki `reset_database` fonksiyonunda `session.add(Review(` ile başlayan bloğu, yani Ece'nin yorumunu ekleyen satırları, şunlarla değiştir. Önce iki kullanıcı ekleniyor, sonra Ece'nin yorumu `user_id=1` ile yazılıyor:
+Girişi denemek için veritabanında kullanıcı olmalı. En az iki kullanıcı gerekiyor: Deney 3'te iki kişi aynı yorumu gönderecek, Deney 4'te biri ötekinin yorumunu silmeye çalışacak. Kullanıcıları `reset_database` fonksiyonuna ekliyoruz, böylece her sıfırlamada yeniden yazılırlar. Parolalar kodda açıkça duruyor, çünkü bunlar yalnızca deneme kullanıcıları; gerçek bir uygulamada kullanıcılar parolalarını bir kayıt işlemiyle kendileri seçer.
+
+`database.py` dosyasındaki `reset_database` fonksiyonunda `session.add(Review(` ile başlayan bloğu, yani Ece'nin yorumunu ekleyen satırları, şunlarla değiştir. Önce iki kullanıcı ekleniyor, sonra Ece'nin yorumu `user_id=1` ile yazılıyor. Bloğun altındaki `session.commit()` satırı yerinde kalır:
 
 ```python
         session.add(User(username="Ece", password_hash=hash_password("ece-parola")))

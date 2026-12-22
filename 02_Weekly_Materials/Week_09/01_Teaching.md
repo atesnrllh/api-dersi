@@ -169,3 +169,17 @@ password_hash ile token farklı şeyler. password_hash parolanın özeti. Yalnı
 **Neden ad değil de numara?** Yorum tablosundaki reader alanı yerinde duruyor, çünkü okurun adını yanıtlarda göstermeye devam edeceğiz. Ama yorumun sahibini numarayla tutuyoruz. Hafta 6'da yorumları kitaplara da book_id ile bağlamıştık. Ad değişebilir, numara değişmez.
 
 **Dikkat:** Bu değişiklikten sonra yorum ekleme Deney 3'e kadar çalışmıyor ve 500 dönüyor. Çünkü Review artık user_id istiyor, create_review ise bu alanı doldurmuyor. Deney 3'te bunu düzelteceğiz.
+
+### 1.4 Başlangıç kullanıcıları
+
+**Ne yapıyoruz?** Veritabanına iki kullanıcı ekliyoruz: Ece ve Can. Bunu reset_database fonksiyonunda yapıyoruz, böylece her sıfırlamada ikisi de yeniden yazılıyor. Ece'nin yorumunu da ona bağlıyoruz.
+
+**Neden iki kullanıcı?** Deney 3'te iki kişi aynı yorumu gönderecek ve okur adlarının farklı çıktığını göreceğiz. Deney 4'te de biri ötekinin yorumunu silmeye çalışacak. Bunun için en az iki kullanıcı gerekiyor.
+
+**Kodda neye dikkat ediyoruz?**
+- Parolaları hash_password ile özetleyip yazıyoruz. Tabloya parolanın kendisi değil, 1.2'deki tuzlu özet gidiyor.
+- Kullanıcılara numara vermiyoruz. Veritabanı onları sırayla numaralandırıyor: Ece 1, Can 2.
+- Kullanıcıları yorumdan önce ayrı bir commit ile yazıyoruz. Ece'nin yorumu user_id 1 ile ona bağlanıyor; bunun için Ece'nin önce tabloda olması gerekiyor.
+- Parolalar kodda açıkça duruyor, çünkü bunlar yalnızca deneme kullanıcıları. Gerçek bir uygulamada kullanıcılar parolalarını bir kayıt işlemiyle kendileri seçer.
+
+**Çalıştır.** reset_db.py dosyasının son satırını güncelleyip dosyayı çalıştırıyoruz. Çıktı artık "3 books, 1 review, 2 users" diyor.
