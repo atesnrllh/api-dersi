@@ -252,18 +252,28 @@ Dördüncü adım önemli. Sunucu bu tokeni bir daha gördüğünde yanındaki n
 
 ### 2.2 "Ben kimim?" işlemi
 
-**Ne yapıyoruz?** GET /me işlemini ekliyoruz. İşlem, isteği gönderen kullanıcıyı tokenden bulup döndürüyor. Böylece sunucunun bizi tokenden tanıdığını göreceğiz.
+**Ne yapıyoruz?** 2.1'de sunucu Ece'ye bir token verdi. Şimdi işin öbür yarısını yapıyoruz: Ece bu tokenle geldiğinde sunucu onu tanıyacak.
 
-**Hazır auth.py dosyası.** Tokenden kullanıcıyı bulan kısım bu dosyada, get_current_user fonksiyonunda. Fonksiyon üç şey yapıyor:
-1. İsteğin Authorization başlığını okuyor. Bu işi HTTPBearer adlı FastAPI parçası yapıyor. Başlık yoksa ya da Bearer kelimesiyle başlamıyorsa istek orada 401 alıyor.
-2. Başlıktaki tokeni token tablosunda arıyor. Böyle bir token yoksa 401 dönüyor. Bu 401 yanıtına WWW-Authenticate başlığı da ekleniyor; HTTP, 401 yanıtlarında bu başlığı istiyor.
-3. Tokenin sahibi olan kullanıcıyı döndürüyor.
+Bunu görmek için küçük bir işlem ekliyoruz. Adresi /me, Türkçesi "ben". İstemci "Ben kimim?" diye soruyor, sunucu da kullanıcının numarasını ve adını söylüyor.
 
-Bu fonksiyonu bir kez yazıyoruz ve korumak istediğimiz her işlemde kullanıyoruz: Deney 3'te yorum yazmada, Deney 4'te yorum silmede.
+**Sunucu Ece'yi nasıl tanıyor?** Bu işi hazır auth.py dosyasındaki get_current_user fonksiyonu yapıyor. Üç adımı var:
+1. İsteğin Authorization başlığından tokeni alıyor. Başlığı, FastAPI'nin HTTPBearer adlı parçası okuyor. Başlık yoksa istek 401 alıyor.
+2. Tokeni token tablosunda arıyor. Tabloda yoksa istek yine 401 alıyor.
+3. Token tablodaysa yanındaki numaraya bakıyor. Numara 1 ise bu kullanıcı Ece. Ece'nin kaydını bulup döndürüyor.
 
-**Depends ne demek?** read_me fonksiyonunun parametresinde Depends ile get_current_user yazıyor. Bu, "Bu parametrenin değerini get_current_user üretsin" demek. Hafta 8'deki sırayla düşünelim: FastAPI, 2. adımda, parametreleri hazırlarken get_current_user'ı çalıştırıyor. Token yoksa ya da geçersizse istek orada 401 alıyor ve read_me hiç çalışmıyor. Token geçerliyse read_me kullanıcıyı parametrede hazır buluyor. Bu yüzden read_me'nin içinde tek bir satır var: kullanıcıyı döndürmek.
+İstekte Ece'nin adı da yok, parolası da. Sunucu onu yalnızca tokeninden tanıyor.
 
-Hastanedeki kapı görevlisini düşün. Kartı olmayanı içeri almıyor. Kartı olanın kim olduğunu da içeriye haber veriyor. get_current_user bu görevli.
+**/me işlemi bu fonksiyonu nasıl kullanıyor?** Burada yeni bir kelime var: Depends. İşlemin fonksiyonu read_me, bir kullanıcı istiyor ve FastAPI'ye şunu söylüyor: "Bu kullanıcıyı bana get_current_user bulsun." FastAPI de önce get_current_user'ı çalıştırıyor. Hafta 8'deki sırayla bu, 2. adım: Fonksiyon daha başlamadı.
+- **Token geçerliyse** read_me kullanıcıyı hazır buluyor. Tek yaptığı onu döndürmek.
+- **Token yoksa ya da geçersizse** istek 401 alıyor. read_me hiç çalışmıyor.
+
+Hastanedeki kapı görevlisini düşün. Kartı olmayanı içeri almıyor. Kartı olanın kim olduğunu da içeriye haber veriyor, içeride kimse yeniden kimlik sormuyor. get_current_user bu görevli.
+
+**Neden ayrı bir fonksiyon?** Kontrolü bir kez yazıyoruz, her yerde kullanıyoruz. Deney 3'te yorum yazmayı, Deney 4'te yorum silmeyi aynı fonksiyonla koruyacağız. Bir işlemi korumak için ona tek bir parametre eklemek yetiyor.
+
+**Yanıtta ne var?** Yalnızca numara ve ad. Yanıtın modeli, 2.1'de eklediğimiz UserPublic. Bu yüzden parolanın özeti yanıtta görünmüyor.
+
+**Bölümün sonunda:** Sunucu artık hem token veriyor hem de tokenden kullanıcıyı buluyor. İkisini 2.3'te deneyeceğiz.
 
 ### 2.3 curl ile dene
 

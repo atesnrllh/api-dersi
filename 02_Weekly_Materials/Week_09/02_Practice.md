@@ -421,6 +421,8 @@ def read_me(user: User = Depends(get_current_user)):
 
 `user: User = Depends(get_current_user)`, Hafta 8'deki sırayla şu demek: FastAPI, 2. adımda, yani parametreleri hazırlarken `get_current_user` fonksiyonunu çalıştırır. O da önce `bearer` parçasını çalıştırır. Token yoksa ya da geçersizse istek orada `401` alır ve `read_me` hiç çalışmaz. Token geçerliyse `read_me`, kullanıcıyı `user` parametresinde hazır bulur.
 
+`response_model=UserPublic` sayesinde yanıtta yalnızca `id` ve `username` görünür; `password_hash` yanıta girmez.
+
 ### 2.3 curl ile dene
 
 Bu deneyde tokeni kendi gözümüzle görmek için gerçek sunucuyu kullanacağız. Ece olarak giriş yapıp token alacağız ve yanlış parolayı deneyeceğiz. Sonra `/me` adresini üç kez isteyeceğiz: tokensiz, doğru tokenle ve uydurma bir tokenle. Sunucuyu başlat:
