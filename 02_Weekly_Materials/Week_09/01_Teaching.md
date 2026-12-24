@@ -225,17 +225,30 @@ Hastane örneğini hatırla. Giriş yapmak, danışmada kimlik göstermek gibi. 
 
 ### 2.1 Giriş işlemi
 
-**Ne yapıyoruz?** Giriş işlemini yazıyoruz. İşlem kullanıcı adını ve parolayı alıyor. Parola doğruysa yeni bir token üretiyor, token tablosuna yazıyor ve istemciye veriyor. Parola yanlışsa 401 dönüyor. Föydeki tablo, server.py dosyasındaki üç değişikliği ve nedenlerini sıralıyor:
-- **Import satırları:** Token üretmek için secrets, parolayı doğrulamak için verify_password, tablolar için User ve Token geliyor. Depends ile get_current_user'ı 2.2'de kullanacağız.
-- **İki model:** LoginData, giriş isteğinin gövdesi. UserPublic ise kullanıcıyı yanıtta gösteren model. UserPublic'te password_hash yok. Hafta 4'te internal_note alanını yanıtlardan gizlemiştik; parolanın özeti de hiçbir yanıtta görünmemeli.
-- **login fonksiyonu:** Giriş işleminin kendisi.
+**Ne yapıyoruz?** Sunucuya giriş işlemini ekliyoruz. İstemci kullanıcı adını ve parolasını gönderiyor, karşılığında token alıyor. Değişikliklerin hepsi server.py dosyasında.
 
-**login fonksiyonunda neye dikkat ediyoruz?** Föydeki ikinci tablo beş noktayı açıklıyor:
-- **Neden POST?** Parola gövdede gitmeli. GET isteğinde parola adreste görünür; sunucunun kayıtlarına ve tarayıcının geçmişine yazılırdı.
-- **Kullanıcıyı adıyla buluyoruz.** Hafta 6'da yorumları okurun adıyla bulduğumuz sorgunun aynısı.
-- **Kullanıcı yoksa da parola yanlışsa da yanıt aynı.** İki duruma ayrı açıklama yazsaydık, istemci hangi kullanıcı adlarının kayıtlı olduğunu öğrenebilirdi.
-- **Token rastgele üretiliyor.** Tokeni tahmin eden biri o kullanıcı olur; bu yüzden token tahmin edilemez olmalı. Bunun için secrets modülünü kullanıyoruz.
-- **Yanıtın biçimi:** access_token ve token_type alanları. Bearer "taşıyıcı" demek: Bu tokeni taşıyan, kullanıcı sayılır. Alan adları, token veren servislerin ortak kullandığı adlar.
+**Ece giriş yapınca ne oluyor?** login fonksiyonunu beş adımda okuyalım:
+1. Ece'nin kullanıcı adı ve parolası isteğin gövdesinde geliyor.
+2. Sunucu, kullanıcı tablosunda adı Ece olan kaydı arıyor. Böyle bir kayıt yoksa parolaya hiç bakmıyor ve 401 dönüyor.
+3. Kayıt varsa parolayı kontrol ediyor. Bunu Deney 1'deki verify_password yapıyor. Parola yanlışsa yanıt yine 401.
+4. Parola doğruysa rastgele bir token üretiyor ve token tablosuna yazıyor. Yanına Ece'nin numarasını, yani 1'i de yazıyor.
+5. Tokeni Ece'ye gönderiyor.
+
+Dördüncü adım önemli. Sunucu bu tokeni bir daha gördüğünde yanındaki numaraya bakacak ve isteği Ece'nin gönderdiğini anlayacak. Bu kısmı 2.2'de ekleyeceğiz.
+
+**Neden POST?** Parola gövdede gitmeli. GET isteği kullansaydık parola adreste görünürdü. Adresler de sunucunun kayıtlarına ve tarayıcının geçmişine yazılıyor.
+
+**Neyin yanlış olduğunu neden söylemiyoruz?** Kullanıcı adı yanlışsa da parola yanlışsa da aynı yanıtı veriyoruz: Kullanıcı adı ya da parola yanlış. "Böyle bir kullanıcı yok" deseydik, dışarıdan biri tek tek ad deneyip kimlerin kayıtlı olduğunu öğrenebilirdi.
+
+**Token neden rastgele?** Tokeni taşıyan, o kullanıcı sayılıyor. Tokenler bir, iki, üç diye gitseydi herkes başkasının tokenini tahmin ederdi. Bu yüzden 32 karakterlik rastgele bir metin üretiyoruz. Deney 1'de tuzu da aynı fonksiyonla üretmiştik.
+
+**İki de model ekliyoruz:**
+- **LoginData**, giriş isteğinin gövdesi: kullanıcı adı ve parola.
+- **UserPublic**, kullanıcıyı yanıtta gösteren model. Onu 2.2'de kullanacağız. İçinde parolanın özeti yok. Hafta 4'te internal_note alanını yanıtlardan gizlemiştik, burada da aynısını yapıyoruz.
+
+**Yanıtta ne var?** İki alan: tokenin kendisi ve türü. Türü bearer, yani "taşıyıcı". Alan adlarını biz uydurmadık; token veren servisler bu adları ortak kullanıyor.
+
+**Bölümün sonunda:** Giriş işlemi hazır, ama henüz denemedik. Denemeyi 2.3'te yapacağız.
 
 ### 2.2 "Ben kimim?" işlemi
 

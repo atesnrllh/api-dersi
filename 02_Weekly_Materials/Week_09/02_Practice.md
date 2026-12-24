@@ -372,8 +372,8 @@ def login(login_data: LoginData):
 |---|---|
 | `@app.post("/login")` | Giriş bir `POST` isteği, çünkü parola gövdede gitmeli. `GET` isteğinde parola sorgu parametresi olarak adreste görünür; sunucunun kayıtlarına ve tarayıcının geçmişine yazılırdı. |
 | `select(User).where(User.username == ...)` | Kullanıcıyı adıyla bulur. Hafta 6'da yorumları okurun adıyla bulduğumuz sorgunun aynısı. |
-| `if user is None or not verify_password(...)` | Kullanıcı yoksa ya da parola yanlışsa aynı yanıtı verir. İki durum için ayrı açıklamalar yazsaydık, istemci hangi kullanıcı adlarının kayıtlı olduğunu öğrenebilirdi. |
-| `Token(value=secrets.token_hex(16), ...)` | Rastgele bir token üretir ve kullanıcıya bağlar. Tahmin edilemez olması gerekir: Tokeni tahmin eden biri o kullanıcı olur. |
+| `if user is None or not verify_password(...)` | Kullanıcı yoksa ya da parola yanlışsa aynı yanıtı verir. İki durum için ayrı açıklamalar yazsaydık, istemci hangi kullanıcı adlarının kayıtlı olduğunu öğrenebilirdi. Sıra önemli: Kullanıcı yoksa `or` kelimesinden sonraki kısım hiç çalışmaz. Ters sırada yazsaydık, olmayan kullanıcının özeti okunamaz ve istek `500` alırdı. |
+| `Token(value=secrets.token_hex(16), ...)` | Rastgele bir token üretir ve kullanıcıya bağlar. `secrets.token_hex(16)` 32 karakter üretir; 1.2'de tuzu üreten fonksiyonun aynısı. Token tahmin edilemez olmalı: Tokeni tahmin eden biri o kullanıcı olur. |
 | `{"access_token": ..., "token_type": "bearer"}` | Yanıt. `bearer` "taşıyıcı" demek: Bu tokeni taşıyan, kullanıcı sayılır. Alan adları, token veren servislerin ortak kullandığı adlar. |
 
 ### 2.2 "Ben kimim?" işlemi
