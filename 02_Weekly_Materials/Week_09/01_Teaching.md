@@ -254,48 +254,48 @@ Bu süreyle bir kullanıcı için bir milyon tahmin yaklaşık 13 saat sürer. 9
 
 ### 2.1 Parola varken token neden var?
 
-**Soru ne?** Ece'nin zaten bir parolası var; kimliğini onunla kanıtlayabiliyor. O zaman token neden var? Bu bölümde yalnızca bu soruya cevap veriyoruz. Sunucuya henüz dokunmuyoruz.
+**Neredeyiz?** Deney 2'nin girişinde iki adım gördük. Ece girişte parolasını gönderiyor. Sonraki isteklerde ise parolasını değil, tokeni gönderiyor. Bu bölümde ikinci adıma bakıyoruz: Sonraki isteklerde neden parola değil de token gidiyor? Sunucuya henüz dokunmuyoruz.
 
-**Nereden başlıyoruz?** Sunucu bir önceki isteği hatırlamaz. Ece giriş yaptı ve bir saniye sonra yorum göndermek istiyor. Sunucu için bu yepyeni bir istek. İçinde kimliği gösteren bir bilgi yoksa, sunucu bu isteğin Ece'den geldiğini bilemez. Yani Ece her istekte bir kanıt göndermek zorunda.
+**Önce şunu bilelim: Her istekte kanıt gerekiyor.** Sunucu bir önceki isteği hatırlamıyor. Ece giriş yaptı ve bir saniye sonra yorum gönderiyor. Sunucu için bu yepyeni bir istek. İçinde Ece'yi gösteren bir kanıt yoksa, sunucu onun Ece'den geldiğini bilemez.
 
-**Bu kanıt neden parola değil?** Parola da olabilirdi. Ece her isteğe parolasını eklerdi, sunucu da her seferinde kontrol ederdi. Çalışırdı, ama üç sorunu olurdu:
-- **Parola hep elde tutulurdu.** Her istekte yeniden gönderileceği için, Ece'nin kullandığı uygulama parolayı saklamak zorunda kalırdı.
-- **Çalınırsa zarar büyük olurdu.** Parolayı ele geçiren kişi, Ece aynı parolayı başka nerede kullanıyorsa oraya da girerdi. Ece parolasını hepsinde değiştirmek zorunda kalırdı.
+**Bu kanıt parola olsaydı ne olurdu?** Çalışırdı. Ece her isteğe parolasını eklerdi, sunucu da her seferinde kontrol ederdi. Ama üç sorun çıkardı:
+- **Parola hep elde tutulurdu.** Ece'nin kullandığı uygulama, parolayı her istekte yeniden göndermek için saklamak zorunda kalırdı.
+- **Çalınırsa zarar büyük olurdu.** Ece aynı parolayı e-postasında da kullanıyorsa, hırsız oraya da girerdi. Ece parolasını kullandığı her yerde değiştirmek zorunda kalırdı.
 - **Yavaş olurdu.** Parola kontrolü bilerek yavaş; bunu 1.2'de gördük. Yüz istekte yaklaşık beş saniye yalnızca parola kontrolüne giderdi.
 
-**Token bu üç sorunu da çözüyor:**
-- Ece parolasını bir kez, girişte gönderiyor. Uygulama parolayı saklamıyor, yalnızca tokeni saklıyor.
-- Token çalınırsa yalnızca bizim sunucumuzda işe yarıyor. Tokenden parola öğrenilemiyor. Sunucu o tokeni tablosundan silince iş bitiyor, parola aynı kalıyor.
-- Tokeni tabloda aramak hızlı. Yüz istekte bir saniye bile sürmüyor.
+**Token ile ne değişiyor?**
+- Uygulama parolayı saklamıyor. Parola bir kez, girişte gidiyor. Saklanan yalnızca token.
+- Token çalınırsa yalnızca bizim sunucumuzda işe yarıyor. Sunucu o tokeni tablosundan silince artık geçmiyor. Ece'nin parolası aynı kalıyor.
+- Kontrol hızlı. Sunucu tokeni tabloda arıyor; yüz istekte bir saniye bile sürmüyor.
 
-Yani token parolayı gereksiz kılmıyor. Tokeni almak için yine parola gerekiyor, ama yalnızca bir kez.
+Yani token parolanın yerini tamamen almıyor. Tokeni almak için yine parola gerekiyor, ama yalnızca bir kez.
 
-**Token, parolanın başka bir hâli mi?** Hayır. Burada üç ayrı şey var:
+**Token, parolanın başka bir hâli mi?** Hayır. Burada üç ayrı şey var. Föydeki ikinci tablo bunları yan yana koyuyor:
 - **Parola:** Ece seçiyor. Yalnızca girişte gönderiliyor.
-- **password_hash, yani parolanın özeti:** Paroladan hesaplanıyor. Sunucuda duruyor ve hiçbir zaman gönderilmiyor. Girişte gelen parolanın doğru olup olmadığını kontrol etmeye yarıyor.
-- **Token:** Rastgele üretiliyor. Paroladan hesaplanmıyor. Girişten sonraki her istekte gönderiliyor.
+- **Parolanın özeti, yani password_hash:** Paroladan hesaplanıyor. Sunucuda duruyor ve hiçbir zaman gönderilmiyor. Girişte gelen parolanın doğru olup olmadığını kontrol etmeye yarıyor.
+- **Token:** Sunucu rastgele üretiyor. Paroladan hesaplanmıyor. Girişten sonraki her istekte gönderiliyor.
 
-Yani paroladan hesaplanan şey özettir; token paroladan hesaplanmaz. Bir tokeni Ece'nin tokeni yapan tek şey, sunucunun tablosundaki kayıt: Bu token Ece'ye verildi.
+Token rastgele bir metinse, Ece'nin olduğu nereden belli? Sunucunun tablosundan. Orada bu tokenin Ece'ye verildiği yazıyor. Başka hiçbir yerde yazmıyor.
 
-**Şimdi küçük bir örnek.** Aynı işi sunucu ve veritabanı olmadan yapıyoruz. Dosyanın adı token_example.py. Önce parçalarına bakalım:
+**Şimdi bunu küçük bir örnekte görelim.** Dosyanın adı token_example.py. Sunucu yok, veritabanı yok; yalnızca iki sözlük ve iki fonksiyon var:
 - **6. satır:** Birinci sözlük, password_hashes. Her kullanıcının parola özeti burada.
-- **7. satır:** İkinci sözlük, tokens. Hangi token kime verildi, burada yazacak. Başta boş.
-- **11. satır:** login fonksiyonu başlıyor. 12. satır parolayı kontrol ediyor; yanlışsa 13. satır None döndürüyor. Parola doğruysa 14. satır rastgele bir token üretiyor. 15. satır da sözlüğe şunu yazıyor: Bu token Ece'nin.
-- **20. satır:** who_is fonksiyonu başlıyor. Yalnızca tokeni alıyor; parola yok. 21. satır tokeni sözlükte arıyor ve kime verildiğini söylüyor.
+- **7. satır:** İkinci sözlük, tokens. Hangi token kime verildi, buraya yazılacak. Başta boş.
+- **11. satır:** login fonksiyonu, yani birinci adım. 12. satır parolayı kontrol ediyor. Parola yanlışsa 13. satır None döndürüyor. Doğruysa 14. satır rastgele bir token üretiyor, 15. satır da sözlüğe yazıyor: Bu token Ece'nin.
+- **20. satır:** who_is fonksiyonu, yani ikinci adım. Yalnızca tokeni alıyor; parola yok. 21. satır tokeni sözlükte arıyor ve kime verildiğini döndürüyor.
 
-**Çalıştırınca ne görüyoruz?** Dosya 32 satır. 34 ile 39 arasındaki satırlar, kodun altındaki çıktı kutusunda.
-- **24. satırda** Ece giriş yapıyor. Aldığı token çıktının ilk satırında, yani 34'te: rastgele bir metin.
-- **26. satırda** parola yanlış. Çıktıda, 35. satırda None var, yani token üretilmedi.
-- **27. satırda** tokenin sahibini soruyoruz. 36. satırda cevap: Ece. Parola göndermedik, token yetti.
-- **28. satırda** uydurma bir token gönderiyoruz. 37. satırda None var: Sunucu bu tokeni kimseye vermemiş.
-- **30. satır** Ece'nin tokenini siliyor, 31. satır aynı tokeni yeniden soruyor. 38. satırda None var. Biraz önce çalışan token artık çalışmıyor.
-- **32. satırda** Ece aynı parolayla yeniden giriş yapıyor. 39. satırda yeni bir token var. Yani tokeni silmek parolaya dokunmadı.
+**Çalıştırınca ne görüyoruz?** Kod 32 satır. Çıktı, altındaki kutuda 34. satırdan başlıyor.
+- **24. satırda** Ece giriş yapıyor. Çıktıda, 34. satırda aldığı token var: rastgele bir metin.
+- **26. satırda** parola yanlış. 35. satırda None var, yani token üretilmedi.
+- **27. satırda** tokenin kime ait olduğunu soruyoruz. 36. satırda cevap: Ece. Parola göndermedik, token yetti.
+- **28. satırda** uydurma bir token deniyoruz. 37. satırda None var, çünkü sunucu bu tokeni kimseye vermemiş.
+- **30. satır** Ece'nin tokenini siliyor. 31. satır aynı tokeni yeniden soruyor ve 38. satırda None var. Biraz önce çalışan token artık geçmiyor.
+- **32. satırda** Ece aynı parolayla yeniden giriş yapıyor. 39. satırda yeni bir token var. Tokeni silmek parolaya dokunmamış.
 
-**Bu örnek, deneyin tamamının küçük hâli.** Gerçek sunucuda iki sözlüğün yerinde iki tablo var: users ve token. login fonksiyonu giriş işlemi olacak; onu 2.2'de yazıyoruz. who_is fonksiyonunun gerçek hâli get_current_user; onu 2.3'te okuyoruz. 30. satırdaki silme ise ödevde yazacağın çıkış işlemi.
+**Gerçek sunucuda ne değişecek?** İki sözlüğün yerinde iki tablo olacak: users ve token. login fonksiyonunun gerçeğini 2.2'de yazıyoruz. who_is fonksiyonunun gerçeği get_current_user; onu 2.3'te okuyoruz. 30. satırdaki silmenin gerçeğini ise ödevde, çıkış işleminde sen yazacaksın.
 
-**Token çalınırsa ne olur?** 21. satıra bir daha bak: Yalnızca tokene bakıyor, onu kimin gönderdiğini bilemiyor. Can, Ece'nin tokenini ele geçirip gönderirse sunucu onu Ece sanır. Bu, token silinene kadar sürer. Bu yüzden token da parola gibi gizli tutulur. Parolanın çalınmasından farkı şu: Can bu tokenden Ece'nin parolasını öğrenemez ve onunla başka bir siteye giremez.
+**Token çalınırsa ne olur?** 21. satıra bir daha bak: Yalnızca tokene bakıyor, onu kimin gönderdiğini bilemiyor. Can, Ece'nin tokenini ele geçirip gönderirse sunucu onu Ece sanır. Bu, token silinene kadar sürer. O yüzden token da parola gibi gizli tutulur. Ama Can bu tokenden Ece'nin parolasını öğrenemez.
 
-**Bölümün sonunda:** Parola, Ece'nin kim olduğunu girişte bir kez kanıtlıyor. Token, sonraki isteklerde parolanın yerine gidiyor ve gerektiğinde silinebiliyor.
+**Bölümün sonunda:** Parola, Ece'nin kim olduğunu girişte bir kez kanıtlıyor. Sonraki isteklerde bu işi token yapıyor, çünkü çalındığında zararı daha az ve silinebiliyor.
 
 ### 2.2 Giriş işlemi
 
