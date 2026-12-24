@@ -1,6 +1,6 @@
 # Ek Not — Hafta 9'un Sonundaki Dosyalar
 
-Föyün 6. bölümü bu haftanın değişikliklerini listeliyor. Bu notta dosyaların tamamı var. `passwords.py` ve `auth.py` hazır dosyalar; föyün 1.2 ve 2.2 bölümlerindeki hâlleriyle kalıyor.
+Föyün 6. bölümü bu haftanın değişikliklerini listeliyor. Bu notta dosyaların tamamı var. `passwords.py` ve `auth.py` hazır dosyalar; föyün 1.2 ve 2.3 bölümlerindeki hâlleriyle kalıyor.
 
 ---
 

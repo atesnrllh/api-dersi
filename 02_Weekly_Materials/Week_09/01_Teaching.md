@@ -8,7 +8,7 @@ Bu dosya, [uygulama föyünü](02_Practice.md) büyük resimle anlatır. Her bö
 
 ## Bölüm 0: Bu isteği kim gönderdi?
 
-**Neredeydik?** Hafta 8'de kataloğa bir bütün olarak baktık ve şunu sorduk: Katalog, üstüne yeni şeyler eklemeye hazır mı? Eksikleri bulup düzelttik. O hafta şunu da söylemiştik: İlk sırada kullanıcılar ve giriş var. Bu hafta o konuya geçiyoruz.
+**Neredeydik?** Elimizde çalışan bir kitap kataloğu var. Kitap ekleyebiliyor, arayabiliyor, değiştirebiliyor ve silebiliyoruz. Kitaplara yorum yazılabiliyor. Kayıtlar veritabanında duruyor, testlerimiz de var. Ama sunucu kimseyi tanımıyor: Kullanıcı yok, giriş yok. Bu hafta bu eksiği gideriyoruz.
 
 **Bir sorun var.** Föy bir istekle başlıyor. 10. satırda isteğin gövdesi var: okurun adı Ece, yorum "Hiç beğenmedim", puan 1. 11. satır bu gövdeyi 73 numaralı kitaba yorum olarak gönderiyor. Yanıt 13. satırda: Sunucu yorumu kabul ediyor ve 201 dönüyor. Bu kodu şimdilik yalnızca okuyoruz. Benzer bir isteği Deney 3'te kendimiz göndereceğiz.
 
@@ -20,12 +20,17 @@ Peki bu isteği gerçekten Ece mi gönderdi? Belki gönderen Can'dı. Sunucu bun
 
 Sıra önemli. Önce kim olduğunu bilmek gerekir. Kim olduğunu bilmediğin biri için "bu işlemi yapabilir mi?" diye soramazsın.
 
-**Kimlik nasıl kanıtlanır?** Bilinen yol parola. Ama parolayı her isteğe eklemek istemeyiz. Bunun yerine istemci bir kez giriş yapar, yani kullanıcı adını ve parolasını gönderir. Sunucu parolayı doğrularsa istemciye uzun, rastgele bir metin verir. Bu metnin adı token. İstemci sonraki her isteğe bu tokeni ekler. Token, "Giriş yapmış olan bu kullanıcıyım" demenin kanıtı; bir tür geçici anahtar.
+**Kimlik nasıl kanıtlanır?** Önce bir şeyi bilmek gerekiyor: Sunucu bir önceki isteği hatırlamaz. Her isteğe ilk kez geliyormuş gibi bakar. Ece bir dakika önce kimliğini kanıtlamış olsa bile, yeni gelen istekte bunu gösteren bir bilgi yoksa sunucu onu tanımaz. Demek ki kimliği gösteren bilgi her istekte gönderilmeli.
 
-**Neden böyle?** Hafta 8'deki hastaneyi hatırla. Bir ziyaretçi danışmaya gelir ve kimliğini gösterir. Danışma kimliği kontrol eder ve ona bir ziyaretçi kartı verir. Ziyaretçi bundan sonra her kapıda kimliğini değil, kartını gösterir. Kart, kimliğin bir kez kontrol edildiğini kanıtlar. Ama kart her odaya girmeye izin vermez. Başka bir hastanın odasına girmek isteyen ziyaretçiye "Seni tanıyoruz, ama buraya giremezsin" denir.
-- Parola kimliğe benziyor, token ziyaretçi kartına.
-- Kartı olmadan gelen 401 alır.
-- Kartı olup yanlış odaya girmek isteyen 403 alır.
+Bu bilgi parola olabilirdi. Ama biz parolayı yalnızca bir kez, girişte göndereceğiz. Sonraki isteklerde onun yerine token kullanacağız. Token, sunucunun rastgele ürettiği uzun bir metin. Föydeki tablo iki adımı gösteriyor:
+1. **Giriş, bir kez:** İstemci kullanıcı adını ve parolayı gönderir. Sunucu parolayı doğrular ve bir token üretir. Tokeni kime verdiğini tablosuna yazar, sonra tokeni istemciye gönderir.
+2. **Sonraki her istek:** İstemci yalnızca tokeni gönderir. Sunucu tokeni tablosunda arar ve kime ait olduğunu bulur.
+
+Parola varken neden bir de token kullanıyoruz? Bu sorunun cevabını 2.1'de küçük bir örnekle göreceğiz.
+
+**401 ile 403 karışmasın.** Yorum silmeyi düşünelim:
+- Token göndermeyen ya da uydurma bir token gönderen kişi 401 alır. Sunucu onun kim olduğunu bilmiyor.
+- Can kendi tokeniyle Ece'nin yorumunu silmek isterse 403 alır. Sunucu onun Can olduğunu biliyor, ama buna izin vermiyor.
 
 **Haftanın sorusu:** Föy, haftanın sonunda cevap verebileceğin soruyu yazıyor: Sunucu, bir isteği kimin gönderdiğini nasıl bilir? Bir kaydı yalnızca sahibinin değiştirmesini nasıl sağlar? Bu haftaki her deney, bu sorunun bir parçasına cevap veriyor.
 
@@ -53,13 +58,14 @@ Föy beş deneyi sırayla veriyor. İlk üçü birinci soru için: Bu isteği g�
 
 Bu hafta birkaç yeni kelimeyi sık duyacaksın. Hepsini burada bir kez tanıyalım. Kodlarını deneylerde göreceğiz.
 
-- **Özet (hash):** Bir metinden hesaplanan bir değer. Aynı metin her seferinde aynı özeti verir, ama özetten metne geri dönülemez. Parolanın kendisini değil, özetini saklayacağız. Parmak izini düşün: Parmak izi bir kişiyi tanımaya yeter, ama ona bakarak kişinin yüzünü çizemezsin. Özeti Deney 1'de göreceğiz.
+- **Özet (hash):** Bir metinden hesaplanan bir değer. Aynı metin her seferinde aynı özeti verir, ama özetten metne geri dönülemez. Parolanın kendisini değil, özetini saklayacağız. Örneğin 123456 metninin özeti her bilgisayarda aynı 64 karakter. Ama o 64 karaktere bakıp 123456'yı hesaplayamazsın. Bunu 1.1'de deneyeceğiz.
 - **Tuz (salt):** Parola özetlenmeden önce ona eklenen rastgele bir metin. Tuz sayesinde iki kullanıcının parolası aynı olsa bile özetleri farklı olur. Bunu da Deney 1'de göreceğiz.
-- **Authorization başlığı:** İstemci tokeni isteğe bu başlıkla ekler. Başlıkları Hafta 2'de görmüştük. Bu başlığın değeri "Bearer" kelimesiyle başlar, ardından bir boşluk ve token gelir. Bearer "taşıyıcı" demek: Bu tokeni taşıyan, o kullanıcı sayılır. Deney 2'de curl komutlarına bu başlığı kendimiz ekleyeceğiz.
-- **Bağımlılık (dependency):** FastAPI'de bir parametrenin değerini başka bir fonksiyonun üretmesi. Kodda Depends olarak yazılır. FastAPI, işlemin fonksiyonunu çağırmadan önce o fonksiyonu çalıştırır. Token kontrolünü bir kez yazacağız ve korumak istediğimiz her işlemde bağımlılık olarak kullanacağız. Bu kelimeyi Hafta 1'de de duymuştuk, ama orada anlamı başkaydı: Bir paketin çalışması için gereken öteki paketler. Bu hafta kelimeyi hep FastAPI'deki anlamıyla kullanacağız.
+- **Token:** Sunucunun girişte rastgele üretip istemciye verdiği metin. Paroladan hesaplanmaz; kime ait olduğu sunucunun tablosunda yazar. Deney 2'nin konusu.
+- **Authorization başlığı:** İstemci tokeni isteğe bu başlıkla ekler. Başlık, isteğin gövdesinden ayrı taşınan kısa bir bilgi: bir ad ve bir değer. Bu başlığın değeri "Bearer" kelimesiyle başlar, ardından bir boşluk ve token gelir. Bearer "taşıyıcı" demek: Bu tokeni taşıyan, o kullanıcı sayılır. Deney 2'de curl komutlarına bu başlığı kendimiz ekleyeceğiz.
+- **Bağımlılık (dependency):** FastAPI'de bir parametrenin değerini başka bir fonksiyonun üretmesi. Kodda Depends olarak yazılır. FastAPI, işlemin fonksiyonunu çağırmadan önce o fonksiyonu çalıştırır. Token kontrolünü bir kez yazacağız ve korumak istediğimiz her işlemde bağımlılık olarak kullanacağız. Projeye kurulan paketlere de bağımlılık denir; bu hafta kelimeyi o anlamda kullanmıyoruz.
 - **Kaydın sahibi:** Bir kaydı oluşturan kullanıcı. Bir yorumun sahibi, onu yazan kullanıcıdır. Deney 4'teki kural buna dayanıyor: Bir yorumu yalnızca sahibi silebilir.
 
-**Hatırlatma:** Hafta 8'deki bir sıra bu hafta da çok geçecek: isteğin yolu. Bir istek sunucuda sırayla dört adımdan geçer:
+**İsteğin yolu:** Bir istek sunucuda sırayla dört adımdan geçer. Bu sıra bu hafta çok geçecek:
 1. Yolu ve metodu eşleştirmek.
 2. Parametreleri ve gövdeyi kontrol etmek.
 3. Fonksiyonu çalıştırmak.
@@ -69,7 +75,7 @@ Bir adım isteği reddederse sonraki adımlara geçilmez. Bu hafta bu yola yeni 
 
 ### 0.1 Başlangıç dosyaları
 
-**Ne yapıyoruz?** Hafta 8'in sonundaki dört dosyayla başlıyoruz: server.py, database.py, reset_db.py ve test_server.py. test_server.py dosyasında on iki test var.
+**Ne yapıyoruz?** Geçen haftanın sonundaki dört dosyayla başlıyoruz: server.py, database.py, reset_db.py ve test_server.py. test_server.py dosyasında on iki test var.
 
 Bu hafta bunlara iki hazır dosya ekliyoruz. Bu iki dosyayı sıfırdan yazmayacağız. Ne yaptıklarını okuyup kullanacağız. Föydeki tablo ikisinin görevini söylüyor:
 - **passwords.py:** Parolanın özetini üretir. Girişte gönderilen parolayı da kayıtlı özetle karşılaştırır. Bu dosyayı Deney 1'de okuyacağız.
@@ -91,9 +97,9 @@ Bu hafta bunlara iki hazır dosya ekliyoruz. Bu iki dosyayı sıfırdan yazmayac
 
 **Akılda kalsın:**
 - Bilgisayarını kapatıp açtıysan önce Hafta 6'nın yeniden başlatma ek notundaki dört adımı izle. En çok unutulan adım docker start book-db.
-- Sunucuyu yalnızca Deney 2'de, curl ile denerken başlatacağız. Öteki deneylerde istekleri, Hafta 7'deki gibi, TestClient doğrudan uygulamaya iletiyor.
+- Sunucuyu yalnızca Deney 2'de, curl ile denerken başlatacağız. Öteki deneylerde sunucuyu başlatmıyoruz; TestClient, istekleri doğrudan uygulamaya iletiyor.
 
-**Bölüm 0'ın sonunda:** Elimizde Hafta 8'in projesi ve iki hazır dosya var. Şimdi birinci soruya geçiyoruz: Bu isteği gönderen kim? İlk adım, kullanıcıları bir yerde tutmak.
+**Bölüm 0'ın sonunda:** Elimizde geçen haftanın projesi ve iki hazır dosya var. Şimdi birinci soruya geçiyoruz: Bu isteği gönderen kim? İlk adım, kullanıcıları bir yerde tutmak.
 
 ---
 
@@ -112,7 +118,7 @@ Bu hafta bunlara iki hazır dosya ekliyoruz. Bu iki dosyayı sıfırdan yazmayac
 
 ### 1.1 Parolayı neden olduğu gibi saklamıyoruz?
 
-**Ne yapıyoruz?** Bu alt bölümde kod yok. Önce bir soruya cevap veriyoruz: Parolayı tabloya neden olduğu gibi yazmıyoruz?
+**Ne yapıyoruz?** Bir soruya cevap veriyoruz: Parolayı tabloya neden olduğu gibi yazmıyoruz? Sonra özetin ne olduğunu üç satırlık bir örnekle görüyoruz.
 
 **Sorun ne?** Föy şöyle başlıyor: Veritabanı bir gün başkasının eline geçebilir. Föy bunun için iki örnek veriyor:
 - Bir yedek dosyası yanlış yere konur.
@@ -120,11 +126,15 @@ Bu hafta bunlara iki hazır dosya ekliyoruz. Bu iki dosyayı sıfırdan yazmayac
 
 Parolalar tabloda olduğu gibi duruyorsa, tabloyu ele geçiren kişi bütün parolaları okur. Zarar yalnızca bizim kataloğumuzla da sınırlı kalmaz, çünkü insanlar aynı parolayı birçok yerde kullanıyor. Ece'nin katalogdaki parolası, e-postasının parolasıyla aynı olabilir.
 
-**Çözüm: özet.** Parolanın kendisini değil, özetini saklıyoruz. Bu kelimeyi bölümün başında tanımıştık. Föy özetin iki özelliğini yazıyor ve ikisi de burada işimize yarıyor:
+**Çözüm: özet.** Parolanın kendisini değil, özetini saklıyoruz. Bu kelimeyi haftanın başında tanımıştık. Föy özetin iki özelliğini yazıyor ve ikisi de burada işimize yarıyor:
 - **Aynı metin her seferinde aynı özeti verir.** Giriş bu özelliğe dayanıyor. Kullanıcı giriş yaparken parolasını gönderir. Sunucu gönderilen parolanın özetini hesaplar ve tablodaki özetle karşılaştırır. İkisi aynıysa parola doğrudur. Yani sunucunun parolayı doğrulamak için parolanın kendisini saklaması gerekmiyor.
 - **Özetten metne geri dönülemez.** Güvenlik bu özelliğe dayanıyor. Tabloyu ele geçiren kişi yalnızca özetleri görür, parolaları göremez.
 
-1.2'de bu yönteme bir parça daha eklenecek: tuz. O zaman birinci özellik şöyle olacak: Aynı parola, aynı tuzla, her seferinde aynı özeti verir.
+**İki özelliği örnekte görelim.** hash_example.py dosyası üç metni özetliyor:
+- **3 ve 4. satır** aynı metni özetliyor: 123456. Sonuçlar 7 ve 8. satırda ve birbirinin aynısı. Senin bilgisayarında da aynı değerler çıkacak.
+- **5. satırda** yalnızca son rakam değişti: 123457. Sonuç 9. satırda ve bambaşka. Yani özete bakıp "parola buna yakın bir şey" bile diyemezsin.
+
+**Peki tabloyu ele geçiren kişi ne yapabilir?** 7. satırdaki özeti 123456'ya çeviren bir işlem yok. Tek yolu tahmin etmek: Bir parola seçer, özetini hesaplar ve tablodakiyle karşılaştırır. Kısa ve yaygın parolalar böyle bulunabilir. 1.2'deki passwords.py bu tahmini iki yolla zorlaştırıyor: tuz ve yavaşlık.
 
 **Akılda kalsın:** Sunucu parolanı bilmez, yalnızca doğru olup olmadığını kontrol edebilir.
 
@@ -139,7 +149,9 @@ Parolalar tabloda olduğu gibi duruyorsa, tabloyu ele geçiren kişi bütün par
 
 Tabloya 10. satırın döndürdüğü bu metin yazılıyor. Yani tabloda tuz da özet de var, parola yok. Tuz gizli değil, çünkü girişte ona ihtiyacımız var.
 
-**8. satırdaki tuz neden var?** Ece ile Can aynı parolayı seçsin. Tuz olmasaydı özetleri aynı olurdu. Tabloyu ele geçiren biri bunu görürdü. Sık kullanılan parolaların önceden hesaplanmış özetlerini tablodakilerle de karşılaştırabilirdi. Tuz olunca iki özet farklı çıkıyor ve hazır liste işe yaramıyor.
+**8. satırdaki tuz neden var?** 1.1'de gördük: 123456 parolasının özeti herkeste aynı çıkıyor. Saldırgan sık kullanılan parolaların özetlerini bir kez hesaplayıp liste yapar. Sonra tabloda bu değerleri arar. Ece ile Can aynı parolayı seçtiyse ikisini birden bulur.
+
+Tuz olunca parola tek başına değil, tuzla birlikte özetleniyor. Her kullanıcının tuzu farklı. Bu yüzden aynı parola farklı özetler veriyor ve hazır liste işe yaramıyor.
 
 **Girişte verify_password ne yapıyor?**
 - **15. satır:** Kayıtlı metnin dolar işaretinden önceki kısmını, yani tuzu alıyor.
@@ -180,7 +192,14 @@ Bu süreyle bir kullanıcı için bir milyon tahmin yaklaşık 13 saat sürer. 9
 
 **8. satırdaki password_hash ile 13. satırdaki token farklı şeyler.** password_hash parolanın özeti. Yalnızca girişte parolayı doğrulamak için kullanılıyor ve istemciye hiç gönderilmiyor. Token ise girişte rastgele üretiliyor; parolayla bir ilgisi yok. İstemciye veriliyor ve sonraki isteklerde kimliği kanıtlıyor.
 
-**Yorum tablosunda neden hem ad hem numara var?** 20. satırdaki reader yerinde duruyor, çünkü okurun adını yanıtlarda göstermeye devam edeceğiz. Ama yorumun sahibi 19. satırdaki user_id. Hafta 6'da yorumları kitaplara da numarayla bağlamıştık: 18. satırdaki book_id. Ad değişebilir, numara değişmez.
+**Yorum tablosunda neden hem ad hem numara var?** 20. satırdaki reader yerinde duruyor, çünkü okurun adını yanıtlarda göstermeye devam edeceğiz. Ama yorumun sahibi 19. satırdaki user_id. Yorumlar kitaplara da numarayla bağlı: 18. satırdaki book_id. Nedeni aynı: Ad değişebilir, numara değişmez.
+
+**Üç tablo birbirine nasıl bağlanıyor?** Föydeki örnek, Ece giriş yaptıktan sonra tablolarda ne duracağını gösteriyor. 26. satırı soldan sağa okuyalım:
+- Kullanıcı tablosunda Ece'nin numarası 1.
+- Token tablosunda Ece'nin tokeni var, yanında user_id 1.
+- Yorum tablosunda 42 numaralı kitabın yorumu var, onun da user_id'si 1.
+
+Üçünü bağlayan bu 1 numarası. Yorum tablosunun ilk sütununda da bir 1 var, ama o yorumun kendi numarası; Ece ile ilgisi yok. Token gelince sunucu yanındaki 1'e bakıyor ve isteğin Ece'den geldiğini anlıyor. Yorumdaki 1'e bakınca da yorumun Ece'nin olduğunu biliyor. Deney 3 ve Deney 4'teki kontroller bu numaraya bakacak.
 
 **Dikkat:** Bu değişiklikten sonra yorum ekleme Deney 3'e kadar çalışmıyor ve 500 dönüyor. Çünkü 19. satır user_id'yi zorunlu tutuyor, create_review ise bu alanı doldurmuyor. Deney 3'te bunu düzelteceğiz.
 
@@ -201,7 +220,7 @@ Bu süreyle bir kullanıcı için bir milyon tahmin yaklaşık 13 saat sürer. 9
 
 ### 1.5 Tabloya bak
 
-**Ne yapıyoruz?** 1.4'te iki kullanıcıyı yazdık. Şimdi veritabanına doğrudan bakıyoruz. 1. satırdaki komut, Hafta 6'da kitap tablosuna baktığımız komutun aynısı; yalnızca tablo adı users.
+**Ne yapıyoruz?** 1.4'te iki kullanıcıyı yazdık. Şimdi veritabanına doğrudan bakıyoruz. 1. satırdaki komut, kapsayıcının içindeki psql programını çalıştırıp users tablosunun bütün satırlarını istiyor.
 
 **Çıktıda ne görüyoruz?**
 - **4. satır:** Ece 1 numarayı almış. **5. satır:** Can 2 numarayı almış.
@@ -221,39 +240,75 @@ Bu süreyle bir kullanıcı için bir milyon tahmin yaklaşık 13 saat sürer. 9
 
 Yani sunucu artık hangi kullanıcıların olduğunu biliyor. Ama bir istek geldiğinde, onu kimin gönderdiğini hâlâ bilmiyor.
 
-**Bu deneyde ne yapıyoruz?** Bu eksiği gideriyoruz. İş iki adımda oluyor.
+**Bu deneyde ne yapıyoruz?** Haftanın birinci sorusuna cevap veriyoruz: Bu isteği gönderen kim?
+- **2.1'de** parola varken neden token kullandığımızı küçük bir örnekle görüyoruz.
+- **2.2'de** giriş işlemini yazıyoruz. Parola doğruysa sunucu yeni bir token üretiyor, tabloya yazıyor ve istemciye veriyor. Parola yanlışsa 401 dönüyor.
+- **2.3'te** "Ben kimim?" işlemini yazıyoruz. Sunucu, isteği gönderen kullanıcıyı tokenden buluyor.
+- **2.4'te** sunucuyu başlatıp ikisini de deniyoruz.
 
-Birinci adım giriş. İstemci kullanıcı adını ve parolasını gönderiyor. Parola doğruysa sunucu ona bir token veriyor.
+**Neden önemli?** Sunucu bu soruya ilk kez bu deneyde cevap verecek. Cevap veremediğinde 401 dönecek. Deney 3'te yorumu yazan okurun adını da buradan alacağız.
 
-İkinci adım tokeni kullanmak. İstemci sonraki isteklerde parolayı değil, tokeni gönderiyor. Sunucu bu tokeni kendi tablosunda arıyor ve kime ait olduğunu buluyor.
+### 2.1 Parola varken token neden var?
 
-Hastane örneğini hatırla. Giriş yapmak, danışmada kimlik göstermek gibi. Token da danışmanın verdiği ziyaretçi kartı. Kartı alan kişi artık her kapıda kimliğini çıkarmıyor, kartını gösteriyor.
+**Soru ne?** Ece'nin zaten bir parolası var; kimliğini onunla kanıtlayabiliyor. O zaman token neden var? Bu bölümde yalnızca bu soruya cevap veriyoruz. Sunucuya henüz dokunmuyoruz.
 
-**Parolayı neden her istekte göndermiyoruz?** İki nedeni var. Birincisi, parola ne kadar az gönderilirse başkasının eline geçme ihtimali o kadar azalıyor. İkincisi, token kolayca iptal edilebiliyor. Sunucu tokeni tablodan sildiği anda o token çalışmaz oluyor, parola ise aynı kalıyor. Ödevde yazacağın çıkış işlemi tam olarak bunu yapacak.
+**Nereden başlıyoruz?** Sunucu bir önceki isteği hatırlamaz. Ece giriş yaptı ve bir saniye sonra yorum göndermek istiyor. Sunucu için bu yepyeni bir istek. İçinde kimliği gösteren bir bilgi yoksa, sunucu bu isteğin Ece'den geldiğini bilemez. Yani Ece her istekte bir kanıt göndermek zorunda.
 
-**Deneyin üç bölümü var:**
-- **2.1'de** giriş işlemini yazıyoruz. Parola doğruysa sunucu yeni bir token üretiyor, tabloya yazıyor ve istemciye veriyor. Parola yanlışsa 401 dönüyor.
-- **2.2'de** "Ben kimim?" işlemini yazıyoruz. Sunucu, isteği gönderen kullanıcıyı tokenden buluyor.
-- **2.3'te** sunucuyu başlatıp ikisini de deniyoruz. Önce doğru ve yanlış parolayla giriş yapıyoruz. Sonra "Ben kimim?" isteğini üç kez gönderiyoruz: tokensiz, doğru tokenle ve uydurma bir tokenle.
+**Bu kanıt neden parola değil?** Parola da olabilirdi. Ece her isteğe parolasını eklerdi, sunucu da her seferinde kontrol ederdi. Çalışırdı, ama üç sorunu olurdu:
+- **Parola hep elde tutulurdu.** Her istekte yeniden gönderileceği için, Ece'nin kullandığı uygulama parolayı saklamak zorunda kalırdı.
+- **Çalınırsa zarar büyük olurdu.** Parolayı ele geçiren kişi, Ece aynı parolayı başka nerede kullanıyorsa oraya da girerdi. Ece parolasını hepsinde değiştirmek zorunda kalırdı.
+- **Yavaş olurdu.** Parola kontrolü bilerek yavaş; bunu 1.2'de gördük. Yüz istekte yaklaşık beş saniye yalnızca parola kontrolüne giderdi.
 
-**Neden önemli?** Haftanın birinci sorusu şuydu: Bu isteği gönderen kim? Sunucu bu soruya ilk kez bu deneyde cevap verecek. Cevap veremediğinde de 401 dönecek. Deney 3'te yorumu yazan okurun adını da buradan alacağız.
+**Token bu üç sorunu da çözüyor:**
+- Ece parolasını bir kez, girişte gönderiyor. Uygulama parolayı saklamıyor, yalnızca tokeni saklıyor.
+- Token çalınırsa yalnızca bizim sunucumuzda işe yarıyor. Tokenden parola öğrenilemiyor. Sunucu o tokeni tablosundan silince iş bitiyor, parola aynı kalıyor.
+- Tokeni tabloda aramak hızlı. Yüz istekte bir saniye bile sürmüyor.
 
-### 2.1 Giriş işlemi
+Yani token parolayı gereksiz kılmıyor. Tokeni almak için yine parola gerekiyor, ama yalnızca bir kez.
 
-**Ne yapıyoruz?** Sunucuya giriş işlemini ekliyoruz. İstemci kullanıcı adını ve parolasını gönderiyor, karşılığında token alıyor. Değişikliklerin hepsi server.py dosyasında:
+**Token, parolanın başka bir hâli mi?** Hayır. Burada üç ayrı şey var:
+- **Parola:** Ece seçiyor. Yalnızca girişte gönderiliyor.
+- **password_hash, yani parolanın özeti:** Paroladan hesaplanıyor. Sunucuda duruyor ve hiçbir zaman gönderilmiyor. Girişte gelen parolanın doğru olup olmadığını kontrol etmeye yarıyor.
+- **Token:** Rastgele üretiliyor. Paroladan hesaplanmıyor. Girişten sonraki her istekte gönderiliyor.
+
+Yani paroladan hesaplanan şey özettir; token paroladan hesaplanmaz. Bir tokeni Ece'nin tokeni yapan tek şey, sunucunun tablosundaki kayıt: Bu token Ece'ye verildi.
+
+**Şimdi küçük bir örnek.** Aynı işi sunucu ve veritabanı olmadan yapıyoruz. Dosyanın adı token_example.py. Önce parçalarına bakalım:
+- **6. satır:** Birinci sözlük, password_hashes. Her kullanıcının parola özeti burada.
+- **7. satır:** İkinci sözlük, tokens. Hangi token kime verildi, burada yazacak. Başta boş.
+- **11. satır:** login fonksiyonu başlıyor. 12. satır parolayı kontrol ediyor; yanlışsa 13. satır None döndürüyor. Parola doğruysa 14. satır rastgele bir token üretiyor. 15. satır da sözlüğe şunu yazıyor: Bu token Ece'nin.
+- **20. satır:** who_is fonksiyonu başlıyor. Yalnızca tokeni alıyor; parola yok. 21. satır tokeni sözlükte arıyor ve kime verildiğini söylüyor.
+
+**Çalıştırınca ne görüyoruz?** Dosya 32 satır. 34 ile 39 arasındaki satırlar, kodun altındaki çıktı kutusunda.
+- **24. satırda** Ece giriş yapıyor. Aldığı token çıktının ilk satırında, yani 34'te: rastgele bir metin.
+- **26. satırda** parola yanlış. Çıktıda, 35. satırda None var, yani token üretilmedi.
+- **27. satırda** tokenin sahibini soruyoruz. 36. satırda cevap: Ece. Parola göndermedik, token yetti.
+- **28. satırda** uydurma bir token gönderiyoruz. 37. satırda None var: Sunucu bu tokeni kimseye vermemiş.
+- **30. satır** Ece'nin tokenini siliyor, 31. satır aynı tokeni yeniden soruyor. 38. satırda None var. Biraz önce çalışan token artık çalışmıyor.
+- **32. satırda** Ece aynı parolayla yeniden giriş yapıyor. 39. satırda yeni bir token var. Yani tokeni silmek parolaya dokunmadı.
+
+**Bu örnek, deneyin tamamının küçük hâli.** Gerçek sunucuda iki sözlüğün yerinde iki tablo var: users ve token. login fonksiyonu giriş işlemi olacak; onu 2.2'de yazıyoruz. who_is fonksiyonunun gerçek hâli get_current_user; onu 2.3'te okuyoruz. 30. satırdaki silme ise ödevde yazacağın çıkış işlemi.
+
+**Token çalınırsa ne olur?** 21. satıra bir daha bak: Yalnızca tokene bakıyor, onu kimin gönderdiğini bilemiyor. Can, Ece'nin tokenini ele geçirip gönderirse sunucu onu Ece sanır. Bu, token silinene kadar sürer. Bu yüzden token da parola gibi gizli tutulur. Parolanın çalınmasından farkı şu: Can bu tokenden Ece'nin parolasını öğrenemez ve onunla başka bir siteye giremez.
+
+**Bölümün sonunda:** Parola, Ece'nin kim olduğunu girişte bir kez kanıtlıyor. Token, sonraki isteklerde parolanın yerine gidiyor ve gerektiğinde silinebiliyor.
+
+### 2.2 Giriş işlemi
+
+**Ne yapıyoruz?** 2.1'deki login fonksiyonunu şimdi gerçek sunucuya yazıyoruz. İstemci kullanıcı adını ve parolasını gönderiyor, karşılığında token alıyor. Değişikliklerin hepsi server.py dosyasında:
 - **1. satırdan 9. satıra kadar** import satırları var. 1. satırdaki secrets tokeni üretecek, 9. satırdaki verify_password parolayı kontrol edecek.
 - **10. satırda** LoginData başlıyor. Giriş isteğinin gövdesi bu: kullanıcı adı ve parola.
-- **17. satırda** UserPublic başlıyor. Kullanıcıyı yanıtta gösteren model bu; onu 2.2'de kullanacağız. 18 ve 19. satırda yalnızca numara ve ad var, parolanın özeti yok. Hafta 4'te internal_note alanını yanıtlardan gizlemiştik, burada da aynısını yapıyoruz.
+- **17. satırda** UserPublic başlıyor. Kullanıcıyı yanıtta gösteren model bu; onu 2.3'te kullanacağız. 18 ve 19. satırda yalnızca numara ve ad var, parolanın özeti yok. Yanıtta yalnızca modeldeki alanlar görünüyor, yani özet istemciye hiç gitmiyor.
 - **22. satırda** giriş işleminin kendisi başlıyor: login fonksiyonu.
 
 **Ece giriş yapınca ne oluyor?** login fonksiyonunu beş adımda okuyalım:
 1. **22. satır:** Ece'nin kullanıcı adı ve parolası isteğin gövdesinden, login_data parametresine geliyor.
 2. **24 ve 25. satır:** Sunucu, kullanıcı tablosunda adı Ece olan kaydı arıyor.
 3. **27. satır:** İki şeye bakıyor. Böyle bir kayıt yoksa parolaya hiç bakmıyor. Kayıt varsa parolayı, Deney 1'deki verify_password ile kontrol ediyor. Kayıt yoksa ya da parola yanlışsa 28. satır 401 dönüyor.
-4. **30. satır:** Rastgele bir token üretiyor ve yanına Ece'nin numarasını, yani 1'i koyuyor. 31 ve 32. satır bunu token tablosuna yazıyor.
+4. **30. satır:** Rastgele bir token üretiyor ve yanına Ece'nin numarasını, yani 1'i koyuyor. 31 ve 32. satır bunu token tablosuna yazıyor. 2.1'in 14 ve 15. satırı da aynı işi sözlükle yapıyordu.
 5. **33. satır:** Tokeni Ece'ye gönderiyor.
 
-En önemlisi 30. satır. Sunucu bu tokeni bir daha gördüğünde yanındaki numaraya bakacak ve isteği Ece'nin gönderdiğini anlayacak. Bu kısmı 2.2'de ekleyeceğiz.
+En önemlisi 30. satır. Sunucu bu tokeni bir daha gördüğünde yanındaki numaraya bakacak ve isteği Ece'nin gönderdiğini anlayacak. Bu kısmı 2.3'te ekleyeceğiz.
 
 **21. satırda neden POST var?** Parola gövdede gitmeli. GET isteği kullansaydık parola adreste görünürdü. Adresler de sunucunun kayıtlarına ve tarayıcının geçmişine yazılıyor.
 
@@ -263,45 +318,50 @@ En önemlisi 30. satır. Sunucu bu tokeni bir daha gördüğünde yanındaki num
 
 **33. satırdaki yanıtta ne var?** İki alan: tokenin kendisi ve türü. Türü bearer, yani "taşıyıcı". Alan adlarını biz uydurmadık; token veren servisler bu adları ortak kullanıyor.
 
-**Bölümün sonunda:** Giriş işlemi hazır, ama henüz denemedik. Denemeyi 2.3'te yapacağız.
+**Bölümün sonunda:** Giriş işlemi hazır, ama henüz denemedik. Denemeyi 2.4'te yapacağız.
 
-### 2.2 "Ben kimim?" işlemi
+### 2.3 "Ben kimim?" işlemi
 
-**Ne yapıyoruz?** 2.1'de sunucu Ece'ye bir token verdi. Şimdi işin öbür yarısını yapıyoruz: Ece bu tokenle geldiğinde sunucu onu tanıyacak.
+**Ne yapıyoruz?** 2.2'de sunucu Ece'ye bir token verdi. Şimdi işin öbür yarısını yapıyoruz: Ece bu tokenle geldiğinde sunucu onu tanıyacak.
 
 Bunu görmek için küçük bir işlem ekliyoruz. Adresi /me, Türkçesi "ben". İstemci "Ben kimim?" diye soruyor, sunucu da kullanıcının numarasını ve adını söylüyor.
 
-**Sunucu Ece'yi nasıl tanıyor?** Bu işi hazır auth.py dosyasındaki get_current_user fonksiyonu yapıyor. 11. satırda başlıyor ve üç adımı var:
+**Token isteğin neresinde?** Gövdede değil, adreste de değil. Authorization adlı başlıkta. Başlıkta önce Bearer kelimesi, sonra token yazıyor.
+
+**Sunucu Ece'yi nasıl tanıyor?** Bu işi hazır auth.py dosyasındaki get_current_user fonksiyonu yapıyor. 2.1'deki who_is fonksiyonunun gerçek hâli. 11. satırda başlıyor ve üç adımı var:
 1. **11. satır:** İsteğin Authorization başlığından tokeni alıyor. Başlığı, 7. satırdaki HTTPBearer okuyor. Bu, FastAPI'nin hazır bir parçası. Başlık yoksa istek 401 alıyor.
 2. **13. satır:** Tokeni token tablosunda arıyor. Tabloda yoksa 16. satır yine 401 dönüyor.
 3. **18. satır:** Token tablodaysa yanındaki numaraya bakıyor. Numara 1 ise bu kullanıcı Ece. Ece'nin kaydını bulup döndürüyor.
 
 İstekte Ece'nin adı da yok, parolası da. Sunucu onu yalnızca tokeninden tanıyor.
 
-**/me işlemi bu fonksiyonu nasıl kullanıyor?** Burada yeni bir kelime var: Depends. 21. satırda read_me bir kullanıcı istiyor ve FastAPI'ye şunu söylüyor: "Bu kullanıcıyı bana get_current_user bulsun." FastAPI de önce get_current_user'ı çalıştırıyor. Hafta 8'deki sırayla bu, 2. adım: read_me daha başlamadı.
-- **Token geçerliyse** read_me kullanıcıyı hazır buluyor. Tek yaptığı 22. satırda: onu döndürmek.
-- **Token yoksa ya da geçersizse** istek 401 alıyor. 22. satır hiç çalışmıyor.
+**/me işlemi bu fonksiyonu nasıl kullanıyor?** read_me fonksiyonunu biz çağırmıyoruz, FastAPI çağırıyor. 21. satırdaki Depends ona şunu söylüyor: "user parametresini doldurmak için önce get_current_user'ı çalıştır."
 
-Hastanedeki kapı görevlisini düşün. Kartı olmayanı içeri almıyor. Kartı olanın kim olduğunu da içeriye haber veriyor, içeride kimse yeniden kimlik sormuyor. get_current_user bu görevli.
+Föyde FastAPI'nin yaptığı iş üç satırda yazılı. Bu üç satırı dosyana eklemiyorsun, yalnızca okuyorsun:
+- **23. satır:** Authorization başlığını oku. Başlık yoksa istek burada 401 alır.
+- **24. satır:** Tokenden kullanıcıyı bul. Token tabloda yoksa istek burada 401 alır.
+- **25. satır:** Bulunan kullanıcıyla read_me'yi çağır.
+
+İlk iki satırdan biri isteği reddederse üçüncüye gelinmiyor, yani read_me hiç çalışmıyor. read_me çalıştıysa kullanıcı kesinlikle giriş yapmış biri. Fonksiyonun içinde bunu yeniden kontrol etmiyoruz; tek yaptığı 22. satırda kullanıcıyı döndürmek.
 
 **Neden ayrı bir fonksiyon?** Kontrolü bir kez yazıyoruz, her yerde kullanıyoruz. Bir işlemi korumak için ona 21. satırdaki parametreyi eklemek yetiyor. Deney 3'te yorum yazmayı, Deney 4'te yorum silmeyi böyle koruyacağız.
 
-**Yanıtta ne var?** Yalnızca numara ve ad. 20. satır yanıtın modelini söylüyor: 2.1'de eklediğimiz UserPublic. Bu yüzden parolanın özeti yanıtta görünmüyor.
+**Yanıtta ne var?** Yalnızca numara ve ad. 20. satır yanıtın modelini söylüyor: 2.2'de eklediğimiz UserPublic. Bu yüzden parolanın özeti yanıtta görünmüyor.
 
-**Bölümün sonunda:** Sunucu artık hem token veriyor hem de tokenden kullanıcıyı buluyor. İkisini 2.3'te deneyeceğiz.
+**Bölümün sonunda:** Sunucu artık hem token veriyor hem de tokenden kullanıcıyı buluyor. İkisini 2.4'te deneyeceğiz.
 
-### 2.3 curl ile dene
+### 2.4 curl ile dene
 
 **Ne yapıyoruz?** Tokeni kendi gözümüzle görmek istiyoruz. Bu yüzden 1. satırdaki komutla gerçek sunucuyu başlatıyoruz. İstekleri ikinci bir terminalden curl ile gönderiyoruz. Komutlardaki i seçeneği, yanıtın başlıklarını da gösteriyor.
 
 **Önce iki giriş isteği:**
 - **2. satır:** Ece doğru parolayla giriş yapıyor. Yanıt 3. satırda başlıyor: 200. Token 9. satırda, access_token alanında. Senin tokenin farklı olacak, çünkü her giriş yeni bir token üretiyor.
-- **10. satır:** Aynı istek, ama parola yanlış. Yanıt 11. satırda: 401. Açıklaması 17. satırda. Bu, 2.1'in 28. satırındaki açıklama.
+- **10. satır:** Aynı istek, ama parola yanlış. Yanıt 11. satırda: 401. Açıklaması 17. satırda. Bu, 2.2'in 28. satırındaki açıklama.
 
 **Sonra "Ben kimim?" için üç istek:**
-- **18. satır, tokensiz:** Yanıt 19. satırda: 401. 26. satır "Not authenticated" diyor. Reddeden HTTPBearer, yani 2.2'nin 7. satırı, çünkü istekte Authorization başlığı yok. Başlık olsaydı ama Bearer ile başlamasaydı da aynı yanıt gelirdi.
+- **18. satır, tokensiz:** Yanıt 19. satırda: 401. 26. satır "Not authenticated" diyor. Reddeden HTTPBearer, yani 2.3'nin 7. satırı, çünkü istekte Authorization başlığı yok. Başlık olsaydı ama Bearer ile başlamasaydı da aynı yanıt gelirdi.
 - **27. satır, Ece'nin tokeniyle:** TOKEN yazan yere girişte aldığın tokeni koyuyorsun. Yanıt 28. satırda: 200. 34. satırda Ece'nin numarası ve adı var. Sunucu Ece'yi gövdeden ya da adresten değil, yalnızca tokenden buldu.
-- **35. satır, uydurma bir tokenle, 1234:** Yanıt 36. satırda: 401. 43. satır "Invalid token" diyor. Başlığın biçimi doğru, ama böyle bir token hiç verilmemiş. Reddeden get_current_user, yani 2.2'nin 16. satırı.
+- **35. satır, uydurma bir tokenle, 1234:** Yanıt 36. satırda: 401. 43. satır "Invalid token" diyor. Başlığın biçimi doğru, ama böyle bir token hiç verilmemiş. Reddeden get_current_user, yani 2.3'nin 16. satırı.
 
 **Dikkat:** 19. satırda 401 yerine 403 görüyorsan FastAPI'nin eski bir sürümü kurulu. 44. satırdaki komutla FastAPI'yi güncelleyip sunucuyu yeniden başlatıyorsun.
 
@@ -335,12 +395,22 @@ Hastanedeki kapı görevlisini düşün. Kartı olmayanı içeri almıyor. Kart�
 
 **Neden?** Okurun adı gövdede kaldıkça istemci istediği adı yazabilir. 2. satırdaki extra forbid ayarı, modelde olmayan alanları kabul etmiyor. Yani reader gönderen istek artık 422 alıyor. Yanıtta ise okurun adı görünmeye devam ediyor. O adı artık sunucu yazacak, tokenden bulduğu kullanıcıdan.
 
+**Bölüm 0'daki istekle karşılaştıralım.** O istekte gövdede üç alan vardı: okurun adı, yorum ve puan. Kimliği gösteren bir başlık yoktu. İstemci okur adına ne yazdıysa o kabul ediliyordu. Yeni istekte gövdede yalnızca yorum ve puan var. Kimlik başlıkta, token olarak gidiyor. Okurun adı da sunucunun tablosundan geliyor.
+
 ### 3.2 create_review fonksiyonu
 
 **Ne yapıyoruz?** create_review fonksiyonunda üç yeri değiştiriyoruz:
-- **3. satır, sondaki user parametresi:** Yorum yazmak artık giriş istiyor. 2.2'nin 21. satırındaki parametrenin aynısı. Token yoksa istek 401 alıyor ve fonksiyon hiç çalışmıyor.
+- **3. satır, sondaki user parametresi:** Yorum yazmak artık giriş istiyor. 2.3'nin 21. satırındaki parametrenin aynısı. Token yoksa istek 401 alıyor ve fonksiyon hiç çalışmıyor.
 - **8. satır, ikinci yorum kontrolü:** "Bu okur bu kitaba yorum yazmış mı?" sorusu artık ada değil, user_id'ye bakıyor. Yazmışsa 10. satır 409 dönüyor.
 - **14 ve 15. satır:** Yorumun sahibini ve okurun adını yazıyor. İkisi de gövdeden değil, 3. satırdaki user'dan, yani tokenden bulunan kullanıcıdan geliyor.
+
+**Can yorum gönderince ne oluyor?** new_review sözlüğünün nasıl dolduğunu izleyelim. Can'ın numarası 2:
+- **12. satır:** Yorum ve puan ekleniyor. Bunlar isteğin gövdesinden.
+- **13. satır:** Kitabın numarası ekleniyor: 73. Bu, isteğin adresinden.
+- **14. satır:** user_id ekleniyor: 2. Bu, tokenin sahibinden.
+- **15. satır:** Okurun adı ekleniyor: Can. Bu da tokenin sahibinden.
+
+Can'ın gönderdiği gövde yalnızca 12. satırı etkiliyor. Başkasının adını yazabileceği bir yer kalmadı.
 
 1.3'ten beri süren 500 hatası da burada kapanıyor, çünkü 14. satır user_id'yi dolduruyor.
 
@@ -353,7 +423,7 @@ Hastanedeki kapı görevlisini düşün. Kartı olmayanı içeri almıyor. Kart�
 - **18 ve 19. satırda** Ece ve Can için birer başlık hazırlıyoruz.
 - **20. satırda** ikisinin de göndereceği yorum var. İçinde okurun adı yok.
 
-İsteğe başlığı headers ile ekliyoruz; ilk örneği 25. satırda. Hafta 2'den beri yanıtın başlıklarını okuyorduk; bu kez isteğe biz başlık ekliyoruz.
+İsteğe başlığı headers ile ekliyoruz; ilk örneği 25. satırda. Tokeni isteğin Authorization başlığına burada biz yazıyoruz.
 
 **Şimdi beş istek ve çıktıları:**
 - **22. satır, tokensiz yorum.** Çıktısı 38. satırda: 401. Gövde ve kitap doğru, ama gönderen bilinmiyor.
@@ -375,11 +445,11 @@ Hastanedeki kapı görevlisini düşün. Kartı olmayanı içeri almıyor. Kart�
 - **4.1:** Yorum silme işlemini yazıyoruz.
 - **4.2:** Silmeyi tokensiz, başkası olarak ve sahibi olarak deniyoruz.
 
-**Neden?** Bölüm 0'daki hastaneyi hatırla. Ziyaretçi kartı olan biri hastaneye girebilir, ama her odaya giremez. Deney 2 ve 3'te kartları dağıttık. Şimdi odalara kural koyuyoruz.
+**Neden?** Kimliği bilmek tek başına yetmiyor. Silme işleminde yalnızca tokene baksaydık, Can giriş yapıp Ece'nin yorumunu silebilirdi. Bunun için ikinci bir kontrol gerekiyor: Yorumun sahibi, isteği gönderen kişi mi?
 
 ### 4.1 Yorum silme işlemi
 
-**Ne yapıyoruz?** delete_review fonksiyonunu ekliyoruz. Bu fonksiyonu Hafta 4'ün 5.3 alıştırmasında yazmış, Hafta 6'nın 8.2 alıştırmasında veritabanına taşımıştık; ama ana koda eklememiştik. Alıştırmadan kalan bir delete_review fonksiyonun varsa onu föydekiyle değiştiriyorsun.
+**Ne yapıyoruz?** delete_review fonksiyonunu ekliyoruz. Başlangıç dosyalarında tek bir yorumu silen bir işlem yok. Önceki alıştırmalardan kalan bir delete_review fonksiyonun varsa onu föydekiyle değiştiriyorsun.
 
 Tek bir yorumun adresi 2. satırda: önce kitabın numarası, sonra yorumun numarası.
 
@@ -390,7 +460,11 @@ Tek bir yorumun adresi 2. satırda: önce kitabın numarası, sonra yorumun numa
 
 Üç kontrolden de geçerse 13 ve 14. satır yorumu siliyor.
 
-**Sıraya dikkat:** 7. satır 10. satırdan önce gelmek zorunda. Olmayan bir yorumun sahibi sorulamaz. Kontrollerin sırasını Hafta 8'de görmüştük.
+**10. satırı iki kişiyle deneyelim.** Yorum Ece'nin, yani yorumdaki user_id 1:
+- Can silmek istiyor. Can'ın numarası 2. 1 ile 2 farklı, yani koşul doğru. Can 403 alıyor ve yorum yerinde kalıyor.
+- Ece silmek istiyor. Ece'nin numarası 1. 1 ile 1 aynı, yani koşul yanlış. 11. satır atlanıyor ve yorum siliniyor.
+
+**Sıraya dikkat:** 7. satır 10. satırdan önce gelmek zorunda. Olmayan bir yorumun sahibi sorulamaz.
 
 ### 4.2 Dene
 
@@ -414,14 +488,14 @@ Tek bir yorumun adresi 2. satırda: önce kitabın numarası, sonra yorumun numa
 
 ## Deney 5 — Testleri güncelle
 
-**Neredeydik?** Bu hafta API'nin kuralları değişti: Yorum yazmak giriş istiyor, okur tokenden geliyor, bir yorumu yalnızca sahibi silebiliyor. Testlerimiz ise Hafta 7 ve Hafta 8'deki kurallara göre yazıldı.
+**Neredeydik?** Bu hafta API'nin kuralları değişti: Yorum yazmak giriş istiyor, okur tokenden geliyor, bir yorumu yalnızca sahibi silebiliyor. Elimizdeki on iki test ise eski kurallara göre yazıldı.
 
 **Bu deneyde ne yapıyoruz?** Föy amacı şöyle yazıyor: API'deki bir değişikliğin hangi testleri bozduğunu görmek, testleri yeni kurallara göre güncellemek ve yeni kurallar için test yazmak.
 - **5.1:** Hangi testin bozulduğunu görüyoruz.
 - **5.2:** Testlerin giriş yapmasını sağlayıp bozulan testi düzeltiyoruz.
 - **5.3:** Yeni kurallar için dört test yazıyoruz.
 
-**Neden?** Hafta 7'de bir test kaldığında iki olasılık olduğunu söylemiştik: Ya kod yanlış ya da beklenti. Bu deneyde ikincisini görüyoruz.
+**Neden?** Bir test kaldığında iki olasılık var: Ya kod yanlış ya da testin beklentisi. Bu deneyde ikincisini görüyoruz.
 
 ### 5.1 Hangi test kaldı?
 
@@ -432,16 +506,16 @@ Tek bir yorumun adresi 2. satırda: önce kitabın numarası, sonra yorumun numa
 - **5. satır:** Kalan testin adı: test_second_review_conflict.
 - **8. satır:** Kalma nedeni. Test 409 bekliyordu, 401 geldi.
 
-**Bu bir hata mı?** Hayır. API bilerek değişti. Test eski kuralı kontrol ediyordu: Herkes yorum yazabilir. Hafta 7'deki iki olasılıktan ikincisi bu: Beklenti yanlış, yani test güncellenmeli.
+**Bu bir hata mı?** Hayır. API bilerek değişti. Test eski kuralı kontrol ediyordu: Herkes yorum yazabilir. Yani kod doğru, yanlış olan testin beklentisi. Test güncellenmeli.
 
 **8. satırda neden 422 değil de 401 var?** Testin gövdesinde hâlâ reader var; reader gönderen istek 422 almalıydı. Ama 401 geldi. Föydeki tablo, giriş gerektiren bir işlemde kontrollerin sırasını gösteriyor:
 1. Token. Başarısız olursa 401.
 2. Gövde ve parametreler. Başarısız olursa 422.
 3. Fonksiyonun içindeki kontroller: Kayıt var mı, sahibi kim? Başarısız olursa 404, 409 ya da 403.
 
-Bağımlılıklar, Hafta 8'deki 2. adımın başında, gövdeden önce çalışıyor. Kimliği belirsiz bir isteğin gövdesine hiç bakılmıyor. Aynı nedenle tokensiz bir silme isteği, kitap numarası sıfır olsa bile 422 değil 401 alıyor.
+FastAPI önce Depends ile istenen fonksiyonu çalıştırıyor, gövdeye ondan sonra bakıyor. İstek, takıldığı ilk kontrolde yanıtını alıyor. Kimliği belirsiz bir isteğin gövdesine hiç bakılmıyor. Aynı nedenle tokensiz bir silme isteği, kitap numarası sıfır olsa bile 422 değil 401 alıyor.
 
-**12. satırdaki süre:** Testler uzadı. Hafta 8'de iki saniyenin altındaydı, şimdi üç buçuk saniye. Her testten önce reset_database iki parolayı özetliyor ve özetleme bilerek yavaş. 1.2'nin 9. satırındaki yüz bin tekrar burada da hissediliyor.
+**12. satırdaki süre:** Testler uzadı. Bu haftaki değişikliklerden önce iki saniyenin altındaydı, şimdi üç buçuk saniye. Her testten önce reset_database iki parolayı özetliyor ve özetleme bilerek yavaş. 1.2'nin 9. satırındaki yüz bin tekrar burada da hissediliyor.
 
 ### 5.2 login_as fonksiyonunu teste taşı
 
@@ -462,7 +536,7 @@ Bağımlılıklar, Hafta 8'deki 2. adımın başında, gövdeden önce çalış�
 - **18. satır, test_reader_comes_from_token:** 21. satırda yorumu Can'ın tokeniyle gönderiyoruz. 24. satır, yanıttaki okurun Can olmasını bekliyor.
 - **28. satır, test_delete_other_users_review:** 29. satırda Can, Ece'nin yorumunu silmeye çalışıyor. 30. satır 403 bekliyor.
 
-**Son test neden iki şeye bakıyor?** 30. satır durum kodunu kontrol ediyor. 33. satır ise yorumun hâlâ yerinde olduğunu. Bir yetki kontrolünün doğru durum kodunu vermesi yetmez; işlemin gerçekten yapılmadığından da emin olmalıyız. Hafta 7'deki test_patch_null_title da böyle iki şeye bakıyordu.
+**Son test neden iki şeye bakıyor?** 30. satır durum kodunu kontrol ediyor. 33. satır ise yorumun hâlâ yerinde olduğunu. Bir yetki kontrolünün doğru durum kodunu vermesi yetmez; işlemin gerçekten yapılmadığından da emin olmalıyız.
 
 **Çalıştır.** 34. satırdaki komutla bütün testleri çalıştırıyoruz. Yeni dört test 49. satırdan 52. satıra kadar. 54. satır sonucu söylüyor: On altı testin hepsi geçti.
 
@@ -490,7 +564,7 @@ Dosyaların tamamı bir ek notta. password_check.py, review_client.py ve delete_
 **Neredeydik?** Kod yeni kurallarla çalışıyor ve on altı test geçiyor. Ama belge hâlâ eski kuralları anlatıyor. Tokenler de hiç geçersiz olmuyor.
 
 **Ne yapıyoruz?** Ödevin üç parçası var:
-- **7.1:** Bu haftanın değişikliklerini README belgesine yazıyorsun. Hafta 8'deki kurala göre belge kodla aynı kalmalı.
+- **7.1:** Bu haftanın değişikliklerini README belgesine yazıyorsun. Belge kodla aynı kalmalı; yoksa belgeyi okuyan kişi çalışmayan bir komut gönderir.
 - **7.2:** Çıkış işlemini yazıyorsun.
 - **7.3:** Giriş yapan kullanıcının yorumlarını getiren işlemi yazıyorsun.
 
@@ -512,13 +586,13 @@ En sonda her yeni ve değişen örneği bir kez gönderip yanıtın belgedeki gi
 
 ### 7.2 Kendin yaz: çıkış
 
-**Neden?** Şu an bir token hiç geçersiz olmuyor. Kullanıcı ortak bir bilgisayardan çıkmak istese bile tokeni çalışmaya devam ediyor.
+**Neden?** Şu an bir token hiç geçersiz olmuyor. Kullanıcı ortak bir bilgisayardan çıkmak istese bile tokeni çalışmaya devam ediyor. 2.1'in 30. satırı tokeni sözlükten siliyordu; şimdi aynı işi gerçek sunucuya yazıyorsun.
 
 **İstenenler:**
 1. **POST /logout işlemi:** İsteğin tokeni veritabanından silinsin ve yanıt 204 olsun. Token yoksa ya da geçersizse yanıt 401 olsun.
 2. **test_logout testi:** Ece giriş yapsın, çıkış yapsın ve 204 alsın. Sonra aynı tokenle /me istesin ve 401 alsın.
 
-**İpucu:** Bu işlem kullanıcıya değil, tokenin kendisine ihtiyaç duyuyor. auth.py'deki get_current_user fonksiyonunun ilk yarısı işine yarar: 2.2'nin 11. satırından 16. satırına kadar. 2.2'nin 7. satırındaki bearer nesnesini server.py'ye import edebilirsin. Parametrenin türü için HTTPAuthorizationCredentials adını da fastapi.security modülünden import etmen gerekiyor; 2.2'nin 2. satırındaki gibi.
+**İpucu:** Bu işlem kullanıcıya değil, tokenin kendisine ihtiyaç duyuyor. auth.py'deki get_current_user fonksiyonunun ilk yarısı işine yarar: 2.3'nin 11. satırından 16. satırına kadar. 2.3'nin 7. satırındaki bearer nesnesini server.py'ye import edebilirsin. Parametrenin türü için HTTPAuthorizationCredentials adını da fastapi.security modülünden import etmen gerekiyor; 2.3'nin 2. satırındaki gibi.
 
 **Kontrol et:** Sonuç 17 passed olmalı. Önceki haftaların ödev testleri varsa sayı daha fazla çıkar.
 
@@ -540,10 +614,10 @@ Cevaplar iki ek notta. Önce kendin dene, sonra karşılaştır.
 
 ## Bölüm 8: Haftanın sonu
 
-Föyün 8. bölümünde yedi soru var. Cevapları 8.1'de; önce kendin cevapla.
+Föyün 8. bölümünde sekiz soru var. Cevapları 8.1'de; önce kendin cevapla.
 
 Sorulara geçmeden önce haftanın sorusuna dönelim. Soru iki parçalıydı:
-- **Sunucu, bir isteği kimin gönderdiğini nasıl bilir?** İstemci bir kez giriş yapar ve token alır. Sonraki her isteğe tokeni Authorization başlığıyla ekler. Sunucu tokeni token tablosunda arar ve sahibini bulur. Bunu 2.2'deki get_current_user yapıyor; korunan her işlem onu Depends ile çağırıyor. Token yoksa ya da tanınmıyorsa yanıt 401.
+- **Sunucu, bir isteği kimin gönderdiğini nasıl bilir?** Sunucu önceki istekleri hatırlamaz, bu yüzden kimlik her istekte gösterilmeli. İstemci parolasını bir kez, girişte gönderir ve token alır. Sonraki her isteğe tokeni Authorization başlığıyla ekler. Sunucu tokeni token tablosunda arar ve sahibini bulur. Bunu 2.3'teki get_current_user yapıyor; korunan her işlem onu Depends ile çağırıyor. Token yoksa ya da tanınmıyorsa yanıt 401.
 - **Bir kaydı yalnızca sahibinin değiştirmesini nasıl sağlar?** Kayıtta sahibinin numarası, yani user_id duruyor. Sunucu bu numarayı tokenden bulunan kullanıcının numarasıyla karşılaştırır. Tutmazsa yanıt 403.
 
 Parolaların kendisi de tabloda değil; yalnızca tuzlu özetleri duruyor. Tablo çalınsa bile parolaları bulmak çok uzun sürüyor.
