@@ -202,14 +202,26 @@ password_hash ile token farklı şeyler. password_hash parolanın özeti. Yalnı
 
 ## Deney 2 — Giriş ve token
 
-**Neredeydik?** Deney 1'de kullanıcıları veritabanına ekledik ve parolalarının yalnızca tuzlu özetini sakladık. Token tablosunu da kurduk, ama tablo henüz boş.
+**Neredeydik?** Deney 1'de kullanıcıları veritabanına ekledik. Ece 1 numarayı aldı, Can 2 numarayı. Parolalarının kendisini değil, tuzlu özetini sakladık. Token tablosunu da kurduk, ama içi henüz boş.
 
-**Bu deneyde ne yapıyoruz?** Föy amacı şöyle yazıyor: Kullanıcı adı ve parolayla giriş yapıp token almak, tokenle gönderilen bir istekten kullanıcıyı bulmak. Föy deneyi üç alt bölüme ayırıyor:
-- **2.1:** Giriş işlemini yazıyoruz. Parola doğruysa sunucu yeni bir token üretiyor, token tablosuna yazıyor ve istemciye veriyor.
-- **2.2:** "Ben kimim?" işlemini yazıyoruz. Sunucu, isteği gönderen kullanıcıyı tokenden buluyor.
-- **2.3:** Sunucuyu başlatıp ikisini curl ile deniyoruz: doğru ve yanlış parolayla giriş, ardından tokensiz, doğru tokenle ve uydurma tokenle "Ben kimim?" isteği.
+Yani sunucu artık hangi kullanıcıların olduğunu biliyor. Ama bir istek geldiğinde, onu kimin gönderdiğini hâlâ bilmiyor.
 
-**Neden?** Bölüm 0'daki birinci soru şuydu: Bu isteği gönderen kim? Sunucu bu soruya ilk kez bu deneyde cevap verebilecek. Cevap veremediğinde de 401 dönecek.
+**Bu deneyde ne yapıyoruz?** Bu eksiği gideriyoruz. İş iki adımda oluyor.
+
+Birinci adım giriş. İstemci kullanıcı adını ve parolasını gönderiyor. Parola doğruysa sunucu ona bir token veriyor.
+
+İkinci adım tokeni kullanmak. İstemci sonraki isteklerde parolayı değil, tokeni gönderiyor. Sunucu bu tokeni kendi tablosunda arıyor ve kime ait olduğunu buluyor.
+
+Hastane örneğini hatırla. Giriş yapmak, danışmada kimlik göstermek gibi. Token da danışmanın verdiği ziyaretçi kartı. Kartı alan kişi artık her kapıda kimliğini çıkarmıyor, kartını gösteriyor.
+
+**Parolayı neden her istekte göndermiyoruz?** İki nedeni var. Birincisi, parola ne kadar az gönderilirse başkasının eline geçme ihtimali o kadar azalıyor. İkincisi, token kolayca iptal edilebiliyor. Sunucu tokeni tablodan sildiği anda o token çalışmaz oluyor, parola ise aynı kalıyor. Ödevde yazacağın çıkış işlemi tam olarak bunu yapacak.
+
+**Deneyin üç bölümü var:**
+- **2.1'de** giriş işlemini yazıyoruz. Parola doğruysa sunucu yeni bir token üretiyor, tabloya yazıyor ve istemciye veriyor. Parola yanlışsa 401 dönüyor.
+- **2.2'de** "Ben kimim?" işlemini yazıyoruz. Sunucu, isteği gönderen kullanıcıyı tokenden buluyor.
+- **2.3'te** sunucuyu başlatıp ikisini de deniyoruz. Önce doğru ve yanlış parolayla giriş yapıyoruz. Sonra "Ben kimim?" isteğini üç kez gönderiyoruz: tokensiz, doğru tokenle ve uydurma bir tokenle.
+
+**Neden önemli?** Haftanın birinci sorusu şuydu: Bu isteği gönderen kim? Sunucu bu soruya ilk kez bu deneyde cevap verecek. Cevap veremediğinde de 401 dönecek. Deney 3'te yorumu yazan okurun adını da buradan alacağız.
 
 ### 2.1 Giriş işlemi
 

@@ -306,6 +306,8 @@ Veritabanı Ece'ye `1`, Can'a `2` numarasını verdi (1.4). Tabloda parolalar yo
 
 Kullanıcılar ve parola özetleri veritabanında. Şimdi istemcinin kimliğini kanıtlamasını sağlayacağız: İstemci kullanıcı adını ve parolasını yalnızca bir kez, girişte gönderecek ve karşılığında bir token alacak. Sonraki isteklerde parolayı değil tokeni gönderecek; sunucu da isteği gönderen kullanıcıyı tokenden bulacak. Böylece sunucu "Bu isteği gönderen kim?" sorusuna ilk kez cevap verebilecek. Giriş işlemini 2.1'de, "Ben kimim?" işlemini 2.2'de yazıp ikisini 2.3'te deneyeceğiz.
 
+**Parolayı neden her istekte göndermiyoruz?** Parola ne kadar az gönderilirse başkasının eline geçme ihtimali o kadar azalır. Token ise kolayca iptal edilebilir: Sunucu tokeni tablodan silince o token çalışmaz, parola aynı kalır. Ödevde yazacağın çıkış işlemi (7.2) bunu yapacak.
+
 ### 2.1 Giriş işlemi
 
 Giriş işlemi kullanıcı adını ve parolayı alır. Parola doğruysa yeni bir token üretir, token tablosuna yazar ve istemciye verir; değilse `401` döner. `server.py` dosyasında üç değişiklik yapacağız:
