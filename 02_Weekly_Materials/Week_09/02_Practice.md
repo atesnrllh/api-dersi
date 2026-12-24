@@ -1,29 +1,12 @@
 # Hafta 09 — Uygulama Föyü
 
-> **Satır numaraları:** Kod kutularının solundaki sayılar satır numarasıdır; açıklamalar bu numaraları kullanır. Numaralar her bölümde (1.2, 1.3, …) 1'den başlar ve o bölümün bütün kutularında devam eder; kendi dosyandaki satır numaralarından farklıdır. Kodu kopyalarken yalnızca sağdaki kutuyu al.
+> **Satır numaraları:** Kod kutularının solundaki sayılar satır numarasıdır; açıklamalar bu numaraları kullanır. Numaralar her bölümde (1.2, 1.3, …) 1'den başlar ve o bölümün bütün kutularında devam eder; kendi dosyandaki satır numaralarından farklıdır. Numaralar kodun parçası değildir; kodu kopyaladığında onlar gelmez.
 
 ## 0. Bu isteği kim gönderdi?
 
 Şu an kataloğumuza herkes, herkesin adıyla yorum yazabiliyor. Geçen haftadan kalan sunucuya şu isteği gönderdiğimizi düşün. Kodu şimdilik yalnızca oku, sonucu aşağıda; benzer bir isteği Deney 3'te kendin göndereceksin:
 
-<table><tr valign="top"><td>
-
-```text
- 1
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-```
-
-</td><td>
+<img align="left" width="24" height="252" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 from fastapi.testclient import TestClient
@@ -40,21 +23,11 @@ response = client.post("/books/73/reviews", json=review)
 print(response.status_code, response.json())
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-13
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s13">
 
 ```text
 201 {'reader': 'Ece', 'comment': 'Hiç beğenmedim.', 'score': 1, 'id': 2, 'book_id': 73}
 ```
-
-</td></tr></table>
 
 Bu isteği Ece göndermemiş olabilir. Sunucu bunu bilemez: İstekte gönderenin kim olduğunu kanıtlayan hiçbir şey yok; okurun adı gövdede (10. satır), ve gövdeye herkes istediğini yazabilir.
 
@@ -107,19 +80,11 @@ Bu hafta iki **hazır dosya** ekliyoruz. Bunları sıfırdan yazmayacağız; ne 
 
 Kullanıcılar ve tokenler de kitapların ve yorumların durduğu veritabanında saklanacak; `book-db` kapsayıcısı çalışıyor olmalı. Bilgisayarını kapatıp açtıysan Hafta 6'nın [yeniden başlatma ek notundaki](../Week_06/04_Supplement_Restart.md) dört adımı izle.
 
-<table><tr valign="top"><td>
-
-```text
-1
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```bash
 docker start book-db
 ```
-
-</td></tr></table>
 
 Yeni paket kurmuyoruz: Parola özeti ve token için Python'un kendi `hashlib` ve `secrets` modüllerini, tokeni istekten okumak için FastAPI'nin kendi parçalarını kullanacağız.
 
@@ -144,17 +109,7 @@ Bu yüzden parolanın kendisini değil, **özetini (hash)** saklarız. Özet, bi
 
 İki özelliği küçük bir örnekle görelim. `hash_example.py` dosyasını oluştur:
 
-<table><tr valign="top"><td>
-
-```text
-1
-2
-3
-4
-5
-```
-
-</td><td>
+<img align="left" width="24" height="114" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 import hashlib
@@ -164,39 +119,19 @@ print(hashlib.sha256("123456".encode()).hexdigest())
 print(hashlib.sha256("123457".encode()).hexdigest())
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-6
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s6">
 
 ```bash
 python hash_example.py
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-7
-8
-9
-```
-
-</td><td>
+<img align="left" width="24" height="75" alt="" src="../Gorseller/satir_numaralari.svg#s7">
 
 ```text
 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92
 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92
 54b688a517f7654563a6c64d945a3670880a4c602ec67a065bbebbcd2b22edd5
 ```
-
-</td></tr></table>
 
 - İlk iki özet aynı (7. ve 8. satır), çünkü iki kez aynı metni özetledik. Bu değerler senin bilgisayarında da aynı çıkar.
 - Üçüncü özet bambaşka (9. satır), oysa metinde yalnızca son rakam değişti (5. satır). Yani özete bakıp "parola buna yakın bir şey" bile denemez.
@@ -207,28 +142,7 @@ python hash_example.py
 
 Hazır dosyayı aç. `hash_password` yeni bir kullanıcının parolasını özetler; `verify_password` girişte gönderilen parolanın doğru olup olmadığını söyler.
 
-<table><tr valign="top"><td>
-
-```text
- 1
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-13
-14
-15
-16
-```
-
-</td><td>
+<img align="left" width="24" height="331" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 import hashlib
@@ -249,8 +163,6 @@ def verify_password(password, password_hash):
     return secrets.compare_digest(hash_password(password, salt), password_hash)
 ```
 
-</td></tr></table>
-
 **Tabloya ne yazılıyor?** `hash_password` tek bir metin döndürür: tuz, `$` ve özet (10. satır). **Tuz (salt)**, her kullanıcı için rastgele seçilen 32 karakterlik bir metindir (8. satır). Özet ise parola ile tuzun birlikte özetlenmesinden (9. satır) çıkan 64 karakterdir. Yani tabloda tuz da özet de saklanır, parola saklanmaz. Bundan sonra "kayıtlı özet" ya da `password_hash` dediğimizde bu metnin tamamını kastediyoruz: tuz, `$` ve özet. Tuz gizli değildir, çünkü girişte ona ihtiyacımız var.
 
 **Tuz neden var?** 1.1'de gördük: `123456` parolasının özeti herkeste `8d969eef…` çıkar. Saldırgan sık kullanılan parolaların özetlerini bir kez hesaplayıp liste yapar ve tabloda bu değerleri arar; Ece ile Can aynı parolayı seçtiyse ikisini birden bulur. Tuz olunca parola tek başına değil, tuzla birlikte özetlenir. Her kullanıcının tuzu farklı olduğu için aynı parola farklı özetler verir ve hazır liste işe yaramaz.
@@ -263,30 +175,7 @@ def verify_password(password, password_hash):
 
 **Dene.** `passwords.py` ile aynı klasörde `password_check.py` dosyasını oluştur:
 
-<table><tr valign="top"><td>
-
-```text
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-34
-```
-
-</td><td>
+<img align="left" width="24" height="370" alt="" src="../Gorseller/satir_numaralari.svg#s17">
 
 ```python
 import time
@@ -309,33 +198,13 @@ hash_password("123456")
 print(round(time.perf_counter() - start, 3), "saniye")
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-35
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s35">
 
 ```bash
 python password_check.py
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-36
-37
-38
-39
-40
-```
-
-</td><td>
+<img align="left" width="24" height="114" alt="" src="../Gorseller/satir_numaralari.svg#s36">
 
 ```text
 a8a7df0cfa1a6548fb519ee00f3ae8ce$da9ef004819cbe7776d5d43e93f5e926930353d4433ad6c5f0a6bbc36ae8c91b
@@ -344,8 +213,6 @@ True
 False
 0.047 saniye
 ```
-
-</td></tr></table>
 
 | Çıktı | Kod | Ne gösteriyor? |
 |---|---|---|
@@ -384,41 +251,15 @@ Giriş yapabilmek için sunucunun kullanıcıları ve parolalarının özetlerin
 
 Önce import satırlarının altına şu satırı ekle:
 
-<table><tr valign="top"><td>
-
-```text
-1
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 from passwords import hash_password
 ```
 
-</td></tr></table>
-
 `Book` sınıfı ile `Review` sınıfının arasına iki tablo modeli ekle:
 
-<table><tr valign="top"><td>
-
-```text
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-13
-14
-```
-
-</td><td>
+<img align="left" width="24" height="272" alt="" src="../Gorseller/satir_numaralari.svg#s2">
 
 ```python
 # Kullanıcı tablosu: parolanın kendisi değil, özeti saklanır.
@@ -436,8 +277,6 @@ class Token(SQLModel, table=True):
     user_id: int = Field(foreign_key="users.id", ondelete="CASCADE")
 ```
 
-</td></tr></table>
-
 | Satır | Kod | Ne yapar? |
 |---|---|---|
 | 4 | `__tablename__ = "users"` | Tablonun adını belirler. SQLModel, tabloya sınıfın adını küçük harfle verir: `book`, `review`. Ama `user`, PostgreSQL'de ayrılmış bir kelime: `SELECT * FROM user` komutu tabloyu değil, veritabanına bağlı olan kullanıcıyı gösterir. Karışıklığı önlemek için tabloya `users` adını veriyoruz. |
@@ -448,20 +287,7 @@ class Token(SQLModel, table=True):
 
 `Review` modeline, yorumu yazan kullanıcıyı gösteren bir alan ekle. Açıklama satırını da güncelle:
 
-<table><tr valign="top"><td>
-
-```text
-15
-16
-17
-18
-19
-20
-21
-22
-```
-
-</td><td>
+<img align="left" width="24" height="173" alt="" src="../Gorseller/satir_numaralari.svg#s15">
 
 ```python
 # Yorum tablosu: her yorum bir kitaba ve onu yazan kullanıcıya bağlı; kitap silinince yorumları da silinir.
@@ -474,23 +300,11 @@ class Review(SQLModel, table=True):
     score: int
 ```
 
-</td></tr></table>
-
 `reader` alanı kalıyor (20. satır): Yanıtlarda okurun adını göstermeye devam edeceğiz. Ama yorumun **sahibi** artık `user_id` (19. satır). Yorumlar kitaplara da kitabın adıyla değil `book_id` ile bağlı (18. satır). Nedeni aynı: Ad değişebilir, numara (`id`) değişmez.
 
 **Üç tablo birbirine nasıl bağlanıyor?** Ece giriş yaptıktan sonra tablolarda şunlar duracak (uzun değerleri kısalttık):
 
-<table><tr valign="top"><td>
-
-```text
-23
-24
-25
-26
-27
-```
-
-</td><td>
+<img align="left" width="24" height="114" alt="" src="../Gorseller/satir_numaralari.svg#s23">
 
 ```text
 users                              token                      review
@@ -499,8 +313,6 @@ users                              token                      review
   1 | Ece      | 0cfb564b...        e50df9... |       1         1 |      42 |       1 | Ece
   2 | Can      | 2a211fd4...
 ```
-
-</td></tr></table>
 
 Üçünü bağlayan, Ece'nin numarası olan `1`: `users` tablosunda `id`, öteki iki tabloda `user_id` sütununda. (`review` tablosunun ilk sütunundaki `1` ise yorumun kendi numarası; Ece ile ilgisi yok.) İstekle `e50df9…` tokeni gelince sunucu `token` tablosunda `user_id` değerinin `1` olduğunu görür; `users` tablosunda `1`, Ece'dir. 42 numaralı kitabın yorumunda da `user_id` `1`: Yorum Ece'nin (26. satır). Deney 3 ve Deney 4'teki kontroller bu numaraya bakacak.
 
@@ -512,24 +324,7 @@ Girişi denemek için veritabanında kullanıcı olmalı. En az iki kullanıcı 
 
 `database.py` dosyasındaki `reset_database` fonksiyonunda `session.add(Review(` ile başlayan bloğu, yani Ece'nin yorumunu ekleyen satırları, şunlarla değiştir. Önce iki kullanıcı ekleniyor (1–3. satırlar), sonra Ece'nin yorumu `user_id=1` ile yazılıyor (5–12. satırlar). Bloğun altındaki `session.commit()` satırı yerinde kalır:
 
-<table><tr valign="top"><td>
-
-```text
- 1
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-```
-
-</td><td>
+<img align="left" width="24" height="252" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
         session.add(User(username="Ece", password_hash=hash_password("ece-parola")))
@@ -546,87 +341,43 @@ Girişi denemek için veritabanında kullanıcı olmalı. En az iki kullanıcı 
         ))
 ```
 
-</td></tr></table>
-
 Kullanıcılara `id` vermedik (1. ve 2. satır): Veritabanı onları sırayla `1` ve `2` olarak numaralandırır. Ece'nin yorumu `user_id=1` ile (8. satır) ona bağlanabilsin diye kullanıcıları yorumdan önce ayrı bir `commit` ile yazıyoruz (3. satır).
 
 `reset_database` önce bütün tabloları siler, sonra modellere bakıp yeniden kurar. `users` ve `token` tabloları ile `review` tablosundaki `user_id` sütunu da bu sırada oluşur. Tablolar sıfırdan kurulduğu için numaralar her seferinde yeniden `1`'den başlar.
 
 `reset_db.py` dosyasının son satırını güncelle:
 
-<table><tr valign="top"><td>
-
-```text
-13
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s13">
 
 ```python
 print("Database reset: 3 books, 1 review, 2 users")
 ```
 
-</td></tr></table>
-
 Çalıştır:
 
-<table><tr valign="top"><td>
-
-```text
-14
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s14">
 
 ```bash
 python reset_db.py
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-15
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s15">
 
 ```text
 Database reset: 3 books, 1 review, 2 users
 ```
 
-</td></tr></table>
-
 ### 1.5 Tabloya bak
 
 1.4'te iki kullanıcıyı yazdık. Şimdi veritabanına doğrudan bakıp tabloda parola değil özet durduğunu görelim. Komut, `book-db` kapsayıcısındaki `psql` programını çalıştırıp `users` tablosunun bütün satırlarını ister:
 
-<table><tr valign="top"><td>
-
-```text
-1
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```bash
 docker exec book-db psql -U student -d catalog -c "SELECT * FROM users;"
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-2
-3
-4
-5
-6
-```
-
-</td><td>
+<img align="left" width="24" height="114" alt="" src="../Gorseller/satir_numaralari.svg#s2">
 
 ```text
  id | username |                                           password_hash
@@ -635,8 +386,6 @@ docker exec book-db psql -U student -d catalog -c "SELECT * FROM users;"
   2 | Can      | 2a211fd450971c741c3f139fdbe12b6e$52715424c84aacd5464a78cd489b9a9f415c618ba31b459a0d9823d05093ca1f
 (2 rows)
 ```
-
-</td></tr></table>
 
 Veritabanı Ece'ye `1` (4. satır), Can'a `2` (5. satır) numarasını verdi. Tabloda parolalar yok. `$` işaretinden önceki 32 karakter tuz, sonraki 64 karakter özet. Senin tablonda bu değerler farklı olur: Tuz her sıfırlamada yeniden, rastgele seçiliyor. `python reset_db.py` komutunu bir kez daha çalıştırıp tabloya yeniden bakarsan, parolalar değişmediği hâlde özetlerin değiştiğini görürsün.
 
@@ -676,44 +425,7 @@ Yani token parolayı gereksiz kılmıyor. Parola hâlâ gerekli, ama yalnızca b
 
 **Küçük bir örnek.** Aynı işi önce sunucu ve veritabanı olmadan, iki sözlükle yapalım. `passwords.py` ile aynı klasörde `token_example.py` dosyasını oluştur:
 
-<table><tr valign="top"><td>
-
-```text
- 1
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-```
-
-</td><td>
+<img align="left" width="24" height="646" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 import secrets
@@ -750,34 +462,13 @@ print("5: deleted token: ", who_is(ece_token))
 print("6: login again:   ", login("Ece", "ece-parola"))
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-33
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s33">
 
 ```bash
 python token_example.py
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-34
-35
-36
-37
-38
-39
-```
-
-</td><td>
+<img align="left" width="24" height="134" alt="" src="../Gorseller/satir_numaralari.svg#s34">
 
 ```text
 1: login:          df003e69d44b64c16fce2d907de348b7
@@ -787,8 +478,6 @@ python token_example.py
 5: deleted token:  None
 6: login again:    76090c285610aab766e6947f72735497
 ```
-
-</td></tr></table>
 
 | İstek satırı | Çıktı satırı | Ne oldu? |
 |---|---|---|
@@ -823,21 +512,7 @@ Bu 32 satır, deneyin tamamının küçük hâli. Gerçek sunucuda her parçanı
 
 Önce import satırlarını şöyle değiştir:
 
-<table><tr valign="top"><td>
-
-```text
-1
-2
-3
-4
-5
-6
-7
-8
-9
-```
-
-</td><td>
+<img align="left" width="24" height="193" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 import secrets
@@ -851,26 +526,9 @@ from database import Book, Review, Token, User, engine
 from passwords import verify_password
 ```
 
-</td></tr></table>
-
 `ReviewPublic` modelinin altına iki model ekle:
 
-<table><tr valign="top"><td>
-
-```text
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-```
-
-</td><td>
+<img align="left" width="24" height="213" alt="" src="../Gorseller/satir_numaralari.svg#s10">
 
 ```python
 class LoginData(BaseModel):
@@ -885,32 +543,11 @@ class UserPublic(BaseModel):
     username: str
 ```
 
-</td></tr></table>
-
 `LoginData` giriş isteğinin gövdesi (10–14. satırlar); `UserPublic` ise bir kullanıcıyı yanıtta gösterirken kullanacağımız yanıt modeli (17–19. satırlar). `UserPublic` modelinde `password_hash` alanı yok: Yanıtta yalnızca yanıt modelindeki alanlar görünür ve parolanın özeti istemciye hiç gitmemeli.
 
 Dosyanın sonuna giriş işlemini ekle:
 
-<table><tr valign="top"><td>
-
-```text
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-```
-
-</td><td>
+<img align="left" width="24" height="291" alt="" src="../Gorseller/satir_numaralari.svg#s20">
 
 ```python
 # Giriş: kullanıcı adı ve parola doğruysa yeni bir token üretir; değilse 401.
@@ -929,8 +566,6 @@ def login(login_data: LoginData):
         return {"access_token": token.value, "token_type": "bearer"}
 ```
 
-</td></tr></table>
-
 | Satır | Kod | Ne yapar? |
 |---|---|---|
 | 21 | `@app.post("/login")` | Giriş bir `POST` isteği, çünkü parola gövdede gitmeli. `GET` isteğinde parola sorgu parametresi olarak adreste görünür; sunucunun kayıtlarına ve tarayıcının geçmişine yazılırdı. |
@@ -945,30 +580,7 @@ Giriş yapan kullanıcının kendisini görebileceği bir işlem ekleyelim: `GET
 
 Tokenden kullanıcıyı bulan kısım hazır `auth.py` dosyasında; 2.1'deki `who_is` fonksiyonunun gerçek hâli. Onu bir kez yazıyoruz ve korumak istediğimiz her işlemde kullanacağız: Deney 3'te yorum yazmada, Deney 4'te yorum silmede. Önce bu dosyayı oku:
 
-<table><tr valign="top"><td>
-
-```text
- 1
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-```
-
-</td><td>
+<img align="left" width="24" height="370" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 from fastapi import Depends, HTTPException
@@ -991,8 +603,6 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer)
         return session.get(User, token.user_id)
 ```
 
-</td></tr></table>
-
 | Satır | Kod | Ne yapar? |
 |---|---|---|
 | 7 | `HTTPBearer()` | İsteğin `Authorization` başlığını okuyan bir FastAPI parçası. Başlık `Bearer <token>` biçiminde olmalı. Başlık yoksa ya da biçimi yanlışsa isteği kendisi `401` ile reddeder. |
@@ -1012,16 +622,7 @@ Ece'nin tokeni gelince değerler şöyle ilerler:
 
 `server.py` dosyasının sonuna şu işlemi ekle:
 
-<table><tr valign="top"><td>
-
-```text
-19
-20
-21
-22
-```
-
-</td><td>
+<img align="left" width="24" height="94" alt="" src="../Gorseller/satir_numaralari.svg#s19">
 
 ```python
 # Giriş yapan kullanıcı: tokenin sahibini döner; token yoksa ya da geçersizse 401.
@@ -1030,27 +631,15 @@ def read_me(user: User = Depends(get_current_user)):
     return user
 ```
 
-</td></tr></table>
-
 `read_me` fonksiyonunu biz çağırmıyoruz, FastAPI çağırıyor. `Depends(get_current_user)` (21. satır) ona şunu söyler: "`user` parametresini doldurmak için önce `get_current_user` fonksiyonunu çalıştır." Yani FastAPI, `GET /me` isteği gelince sırayla şunları yapar. Bu kod işin özetidir; dosyana ekleme:
 
-<table><tr valign="top"><td>
-
-```text
-23
-24
-25
-```
-
-</td><td>
+<img align="left" width="24" height="75" alt="" src="../Gorseller/satir_numaralari.svg#s23">
 
 ```python
 credentials = bearer(request)         # Başlık yoksa istek burada 401 alır.
 user = get_current_user(credentials)  # Token tabloda yoksa istek burada 401 alır.
 response = read_me(user)
 ```
-
-</td></tr></table>
 
 İlk iki satırdan biri isteği reddederse 25. satıra gelinmez; `read_me` hiç çalışmaz. `read_me` çalıştıysa `user` kesinlikle giriş yapmış bir kullanıcıdır; fonksiyonun içinde yeniden kontrol gerekmez.
 
@@ -1060,49 +649,21 @@ response = read_me(user)
 
 Bu deneyde tokeni kendi gözümüzle görmek için gerçek sunucuyu kullanacağız. Ece olarak giriş yapıp token alacağız ve yanlış parolayı deneyeceğiz. Sonra `/me` adresini üç kez isteyeceğiz: tokensiz, doğru tokenle ve uydurma bir tokenle. Sunucuyu başlat:
 
-<table><tr valign="top"><td>
-
-```text
-1
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```bash
 python -m uvicorn server:app
 ```
 
-</td></tr></table>
-
 İkinci bir terminalde Ece olarak giriş yap. `-i` seçeneği yanıtın başlıklarını da gösterir:
 
-<table><tr valign="top"><td>
-
-```text
-2
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s2">
 
 ```bash
 curl -i -X POST http://127.0.0.1:8000/login -H "Content-Type: application/json" -d '{"username": "Ece", "password": "ece-parola"}'
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-3
-4
-5
-6
-7
-8
-9
-```
-
-</td><td>
+<img align="left" width="24" height="153" alt="" src="../Gorseller/satir_numaralari.svg#s3">
 
 ```text
 HTTP/1.1 200 OK
@@ -1114,39 +675,17 @@ content-type: application/json
 {"access_token":"e50df99d83cc2434ceff3dab9e318691","token_type":"bearer"}
 ```
 
-</td></tr></table>
-
 Token yanıtın gövdesinde (9. satır). Senin tokenin farklı olacak: Her giriş yeni, rastgele bir token üretir. 27. satırdaki komutta `TOKEN` yazan yere kendi tokenini koy.
 
 Yanlış parolayla:
 
-<table><tr valign="top"><td>
-
-```text
-10
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s10">
 
 ```bash
 curl -i -X POST http://127.0.0.1:8000/login -H "Content-Type: application/json" -d '{"username": "Ece", "password": "yanlis"}'
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-11
-12
-13
-14
-15
-16
-17
-```
-
-</td><td>
+<img align="left" width="24" height="153" alt="" src="../Gorseller/satir_numaralari.svg#s11">
 
 ```text
 HTTP/1.1 401 Unauthorized
@@ -1158,38 +697,15 @@ content-type: application/json
 {"detail":"Wrong username or password"}
 ```
 
-</td></tr></table>
-
 Şimdi `/me` adresini üç kez iste: tokensiz, kendi tokeninle ve uydurma bir tokenle.
 
-<table><tr valign="top"><td>
-
-```text
-18
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s18">
 
 ```bash
 curl -i http://127.0.0.1:8000/me
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-19
-20
-21
-22
-23
-24
-25
-26
-```
-
-</td><td>
+<img align="left" width="24" height="173" alt="" src="../Gorseller/satir_numaralari.svg#s19">
 
 ```text
 HTTP/1.1 401 Unauthorized
@@ -1202,35 +718,13 @@ content-type: application/json
 {"detail":"Not authenticated"}
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-27
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s27">
 
 ```bash
 curl -i http://127.0.0.1:8000/me -H "Authorization: Bearer TOKEN"
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-28
-29
-30
-31
-32
-33
-34
-```
-
-</td><td>
+<img align="left" width="24" height="153" alt="" src="../Gorseller/satir_numaralari.svg#s28">
 
 ```text
 HTTP/1.1 200 OK
@@ -1242,36 +736,13 @@ content-type: application/json
 {"id":1,"username":"Ece"}
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-35
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s35">
 
 ```bash
 curl -i http://127.0.0.1:8000/me -H "Authorization: Bearer 1234"
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-36
-37
-38
-39
-40
-41
-42
-43
-```
-
-</td><td>
+<img align="left" width="24" height="173" alt="" src="../Gorseller/satir_numaralari.svg#s36">
 
 ```text
 HTTP/1.1 401 Unauthorized
@@ -1284,8 +755,6 @@ content-type: application/json
 {"detail":"Invalid token"}
 ```
 
-</td></tr></table>
-
 | Satır | İstek | Yanıt | Kim reddetti? |
 |---|---|---|---|
 | 18‑26 | Tokensiz | `401`, `Not authenticated` | `HTTPBearer`: `Authorization` başlığı yok. Başlık olsaydı ama `Bearer <token>` biçiminde olmasaydı da aynı yanıt gelirdi. |
@@ -1294,46 +763,21 @@ content-type: application/json
 
 > **Tokensiz istekte `401` yerine `403 Forbidden` görüyorsan:** FastAPI'nin eski bir sürümü kurulu. Eski sürümlerde `HTTPBearer`, başlığı olmayan isteği `403` ile reddediyordu. Föydeki çıktılar FastAPI 0.162 ile alındı. Sunucuyu durdur, FastAPI'yi güncelle ve sunucuyu yeniden başlat:
 >
-> <table><tr valign="top"><td>
->
-> ```text
-> 44
-> ```
->
-> </td><td>
+> <img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s44">
 >
 > ```bash
 > uv pip install --python api-env/bin/python --upgrade fastapi
 > ```
->
-> </td></tr></table>
 
 Verilen tokenler veritabanında duruyor:
 
-<table><tr valign="top"><td>
-
-```text
-45
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s45">
 
 ```bash
 docker exec book-db psql -U student -d catalog -c "SELECT * FROM token;"
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-46
-47
-48
-49
-```
-
-</td><td>
+<img align="left" width="24" height="94" alt="" src="../Gorseller/satir_numaralari.svg#s46">
 
 ```text
               value               | user_id
@@ -1341,8 +785,6 @@ docker exec book-db psql -U student -d catalog -c "SELECT * FROM token;"
  e50df99d83cc2434ceff3dab9e318691 |       1
 (1 row)
 ```
-
-</td></tr></table>
 
 Tabloda tek token var (48. satır): Ece'nin başarılı girişinde üretilen token, yani 9. satırdaki. Yanlış parolalı deneme token üretmedi. Ece bir kez daha giriş yapsaydı tabloya ikinci bir satır eklenirdi; iki token da ayrı ayrı geçerli olurdu.
 
@@ -1364,25 +806,7 @@ Bölüm 0'daki sorun bu deneyde çözülüyor. Yorum yazmak için artık giriş 
 
 Okurun adı gövdede kaldıkça istemci istediği adı yazabilir. Bu yüzden `reader` alanını istemcinin gönderdiği modelden çıkarıp yalnızca yanıt modelinde bırakacağız. `ReviewCreate` ve `ReviewPublic` modellerini şöyle değiştir:
 
-<table><tr valign="top"><td>
-
-```text
- 1
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-13
-```
-
-</td><td>
+<img align="left" width="24" height="272" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 class ReviewCreate(BaseModel):
@@ -1400,8 +824,6 @@ class ReviewPublic(ReviewCreate):
     reader: str
 ```
 
-</td></tr></table>
-
 `reader` alanı istek modelinden çıktı (4–5. satırlar) ve yalnızca yanıt modelinde kaldı (13. satır). İstemci okurun adını artık gönderemez: 2. satırda `extra="forbid"` olduğu için `reader` gönderen istek `422` alır. Okurun adını sunucu, tokenden bulduğu kullanıcıdan yazacak. Bölüm 0'daki istekle karşılaştıralım:
 
 | | Bölüm 0 | Bu deneyden sonra |
@@ -1416,32 +838,7 @@ class ReviewPublic(ReviewCreate):
 
 Okurun adını artık sunucu yazacak. `create_review`, isteği gönderen kullanıcıyı 2.3'teki gibi tokenden alacak, yorumu ona bağlayacak ve "Bu okur bu kitaba yorum yazmış mı?" kontrolünü adla değil kullanıcı numarasıyla (`user_id`) yapacak. 1.3'teki `500` hatası da burada kapanıyor, çünkü `user_id` artık dolduruluyor. `create_review` fonksiyonunu şöyle değiştir:
 
-<table><tr valign="top"><td>
-
-```text
- 1
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-```
-
-</td><td>
+<img align="left" width="24" height="410" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 # Yeni yorum: giriş yapan kullanıcının adıyla ekler, 201 döner; kitap yoksa 404, kullanıcının bu kitaba yorumu varsa 409.
@@ -1466,8 +863,6 @@ def create_review(review_data: ReviewCreate, book_id: int = Path(gt=0), user: Us
         return review
 ```
 
-</td></tr></table>
-
 | Satır | Değişen | Neden? |
 |---|---|---|
 | 3 | `user: User = Depends(get_current_user)` | Yorum yazmak artık giriş gerektiriyor. `/me` işlemindeki parametrenin aynısı. |
@@ -1491,48 +886,7 @@ Yeni kuralları beş istekle deneyeceğiz: tokensiz bir yorum, Can'ın ve Ece'ni
 
 `server.py` ile aynı klasörde `review_client.py` dosyasını oluştur. Giriş yapıp `Authorization` başlığını hazırlayan küçük bir fonksiyon, istekleri kısaltıyor:
 
-<table><tr valign="top"><td>
-
-```text
- 1
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-34
-35
-36
-```
-
-</td><td>
+<img align="left" width="24" height="725" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 from fastapi.testclient import TestClient
@@ -1573,8 +927,6 @@ response = client.post("/books/57/reviews", json=fake, headers=can)
 print("5: Can as Ece: ", response.status_code, response.json()["detail"][0]["msg"])
 ```
 
-</td></tr></table>
-
 | Satır | Kod | Ne yapar? |
 |---|---|---|
 | 10‑13, 18 | `login_as("Ece", "ece-parola")` | Ece olarak giriş yapar ve `{"Authorization": "Bearer <token>"}` sözlüğünü döner. |
@@ -1582,31 +934,13 @@ print("5: Can as Ece: ", response.status_code, response.json()["detail"][0]["msg
 
 Çalıştır:
 
-<table><tr valign="top"><td>
-
-```text
-37
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s37">
 
 ```bash
 python review_client.py
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-38
-39
-40
-41
-42
-```
-
-</td><td>
+<img align="left" width="24" height="114" alt="" src="../Gorseller/satir_numaralari.svg#s38">
 
 ```text
 1: no token:    401 {'detail': 'Not authenticated'}
@@ -1615,8 +949,6 @@ python review_client.py
 4: Ece again:   409 {'detail': 'This reader has already reviewed this book'}
 5: Can as Ece:  422 Extra inputs are not permitted
 ```
-
-</td></tr></table>
 
 | No | İstek satırı | Çıktı satırı | Ne oldu? |
 |---|---|---|---|
@@ -1643,26 +975,7 @@ Haftanın ilk yetkilendirme kuralını bir silme işlemiyle yazacağız: Bir yor
 
 Başlangıç dosyalarında tek bir yorumu silen bir işlem yok. `server.py` dosyasında `create_review` fonksiyonunun altına şu işlemi ekle; önceki alıştırmalardan kalan bir `delete_review` fonksiyonun varsa onu bununla değiştir:
 
-<table><tr valign="top"><td>
-
-```text
- 1
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-13
-14
-```
-
-</td><td>
+<img align="left" width="24" height="291" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 # Yorumu silme: yalnızca yorumu yazan kullanıcı silebilir; yorum yoksa 404, başkasının yorumuysa 403.
@@ -1680,8 +993,6 @@ def delete_review(book_id: int = Path(gt=0), review_id: int = Path(gt=0), user: 
         session.delete(review)
         session.commit()
 ```
-
-</td></tr></table>
 
 | Satır | Kod | Ne yapar? |
 |---|---|---|
@@ -1704,46 +1015,7 @@ Silme işlemini beş istekle deneyeceğiz: tokensiz silmek, Can olarak Ece'nin y
 
 `delete_client.py` dosyasını oluştur. Baştaki satırlar ve `login_as` fonksiyonu `review_client.py` dosyasındakiyle aynı:
 
-<table><tr valign="top"><td>
-
-```text
- 1
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-34
-```
-
-</td><td>
+<img align="left" width="24" height="685" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 from fastapi.testclient import TestClient
@@ -1782,33 +1054,13 @@ response = client.get("/books/42/reviews")
 print("5: reviews:   ", response.status_code, response.json())
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-35
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s35">
 
 ```bash
 python delete_client.py
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-36
-37
-38
-39
-40
-```
-
-</td><td>
+<img align="left" width="24" height="114" alt="" src="../Gorseller/satir_numaralari.svg#s36">
 
 ```text
 1: no token:   401 {'detail': 'Not authenticated'}
@@ -1817,8 +1069,6 @@ python delete_client.py
 4: Ece:        204
 5: reviews:    200 []
 ```
-
-</td></tr></table>
 
 | No | İstek satırı | Çıktı satırı | Yanıt | Sunucunun cevabı |
 |---|---|---|---|---|
@@ -1844,37 +1094,13 @@ Bu hafta API'nin kuralları değişti: Yorum yazmak giriş istiyor, okur tokende
 
 Önce testleri hiç değiştirmeden çalıştırıp yeni kuralların hangi testi bozduğunu görelim. `review_client.py` ve `delete_client.py` dosyalarını sil; bundan sonra aynı istekleri testler gönderecek. Testleri `--tb=short` ile çalıştır:
 
-<table><tr valign="top"><td>
-
-```text
-1
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```bash
 python -m pytest --tb=short
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-```
-
-</td><td>
+<img align="left" width="24" height="232" alt="" src="../Gorseller/satir_numaralari.svg#s2">
 
 ```text
 test_server.py ........F...                                              [100%]
@@ -1889,8 +1115,6 @@ E    +  where 401 = <Response [401 Unauthorized]>.status_code
 FAILED test_server.py::test_second_review_conflict - assert 401 == 409
 ========================= 1 failed, 11 passed in 3.51s =========================
 ```
-
-</td></tr></table>
 
 On iki testten biri kaldı: `test_second_review_conflict` (5. satır). 8. satır nedenini söylüyor: Test `409` bekliyordu, `401` geldi.
 
@@ -1914,17 +1138,7 @@ Yorum gönderen testlerin artık giriş yapması gerekiyor. Her testte giriş ko
 
 `test_server.py` dosyasında `new_book` sözlüğünün altına, `fresh_database` fonksiyonunun üstüne `login_as` fonksiyonunu ekle. `review_client.py` dosyasındakinin aynısı:
 
-<table><tr valign="top"><td>
-
-```text
-1
-2
-3
-4
-5
-```
-
-</td><td>
+<img align="left" width="24" height="114" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 # Kullanıcı adına giriş yapar ve isteklere eklenecek Authorization başlığını döner.
@@ -1934,25 +1148,11 @@ def login_as(username, password):
     return {"Authorization": "Bearer " + token}
 ```
 
-</td></tr></table>
-
 Adı `test_` ile başlamadığı için pytest onu bir test olarak çalıştırmaz; testler onu çağırır.
 
 `test_second_review_conflict` testini şöyle değiştir:
 
-<table><tr valign="top"><td>
-
-```text
- 6
- 7
- 8
- 9
-10
-11
-12
-```
-
-</td><td>
+<img align="left" width="24" height="153" alt="" src="../Gorseller/satir_numaralari.svg#s6">
 
 ```python
 # Yorum: aynı okur aynı kitaba ikinci kez yorum yazamaz.
@@ -1964,8 +1164,6 @@ def test_second_review_conflict():
     assert response.status_code == 409
 ```
 
-</td></tr></table>
-
 Testte iki şey değişti: Gövdede artık `reader` yok (8. satır) ve isteğe Ece'nin `Authorization` başlığı ekleniyor (10. satır). Beklenti aynı kaldı: `409` (12. satır).
 
 > **Hafta 7 ve Hafta 8 ödevlerinin testleri:** Yorum gönderen başka testlerin varsa (`test_create_review`, `test_review_for_missing_book`, `test_review_other_book`), onları da aynı şekilde değiştir: Gövdeden `reader` alanını çıkar, isteğe okurun `login_as` başlığını ekle. Can için parola `can-parola`.
@@ -1976,45 +1174,7 @@ Testte iki şey değişti: Gövdede artık `reader` yok (8. satır) ve isteğe E
 
 Dosyanın sonuna dört test ekle:
 
-<table><tr valign="top"><td>
-
-```text
- 1
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-```
-
-</td><td>
+<img align="left" width="24" height="666" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 # Giriş: yanlış parola 401 alır.
@@ -2052,8 +1212,6 @@ def test_delete_other_users_review():
     assert len(response.json()) == 1
 ```
 
-</td></tr></table>
-
 | Satır | Test | Ne kontrol ediyor? |
 |---|---|---|
 | 1‑5 | `test_login_wrong_password` | 3. satır yanlış parola gönderiyor; giriş `401` almalı. |
@@ -2065,46 +1223,13 @@ Son test iki şeyi kontrol ediyor: Yanıt `403` (30. satır) ve yorum gerçekten
 
 Testleri `-v` ile çalıştır:
 
-<table><tr valign="top"><td>
-
-```text
-34
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s34">
 
 ```bash
 python -m pytest -v
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-35
-36
-37
-38
-39
-40
-41
-42
-43
-44
-45
-46
-47
-48
-49
-50
-51
-52
-53
-54
-```
-
-</td><td>
+<img align="left" width="24" height="410" alt="" src="../Gorseller/satir_numaralari.svg#s35">
 
 ```text
 collecting ... collected 16 items
@@ -2128,8 +1253,6 @@ test_server.py::test_delete_other_users_review PASSED                    [100%]
 
 ============================== 16 passed in 4.55s ==============================
 ```
-
-</td></tr></table>
 
 > **Ana fikir:** API bilerek değiştiğinde eski kuralı kontrol eden testler kalır; bu bir hata değil, testlerin güncellenmesi gerektiğinin işaretidir. Yetki kurallarını test ederken hem durum koduna hem de işlemin gerçekten yapılmadığına bakarız.
 
@@ -2171,15 +1294,7 @@ Bu haftaki değişiklikler belgenin altı bölümünü etkiliyor. Örneğin belg
 
 **1. İşlemler.** Tablonun sonuna üç satır ekle:
 
-<table><tr valign="top"><td>
-
-```text
-1
-2
-3
-```
-
-</td><td>
+<img align="left" width="24" height="75" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```markdown
 | `DELETE` | `/books/{book_id}/reviews/{review_id}` | Yorumu siler. Yalnızca yorumu yazan kullanıcı silebilir. Yanıt `204 No Content` olur. |
@@ -2187,54 +1302,9 @@ Bu haftaki değişiklikler belgenin altı bölümünü etkiliyor. Örneğin belg
 | `GET` | `/me` | Giriş yapan kullanıcının numarasını ve adını döndürür. |
 ```
 
-</td></tr></table>
-
 **2. Kimlik doğrulama.** Bu bölümü `## İşlemler` bölümünün altına, `## Örnekler` bölümünün üstüne ekle. Örneklerdeki yorum istekleri token istiyor; okuyan kişi tokeni nasıl alacağını örneklerden önce öğrenmeli:
 
-<table><tr valign="top"><td>
-
-```text
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-34
-35
-36
-37
-38
-39
-40
-41
-```
-
-</td><td>
+<img align="left" width="24" height="764" alt="" src="../Gorseller/satir_numaralari.svg#s4">
 
 ````markdown
 ## Kimlik doğrulama
@@ -2277,59 +1347,19 @@ Token yoksa ya da geçersizse yanıt `401` olur.
 Başlangıç kullanıcıları: `Ece` (`ece-parola`) ve `Can` (`can-parola`).
 ````
 
-</td></tr></table>
-
 **3. Örnekler.** Üç yer değişiyor.
 
 "Bir kitabın yorumlarını okumak" örneğinde yanıtı şununla değiştir. `reader` artık sonda, çünkü 3.1'de bu alanı `ReviewPublic` modeline taşıdık:
 
-<table><tr valign="top"><td>
-
-```text
-42
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s42">
 
 ```json
 [{"comment":"Konuları örneklerle anlatıyor.","score":5,"id":1,"book_id":42,"reader":"Ece"}]
 ```
 
-</td></tr></table>
-
 "Bir kitaba yorum eklemek" örneğini tümüyle şununla değiştir ve altına yorum silme örneğini ekle:
 
-<table><tr valign="top"><td>
-
-```text
-43
-44
-45
-46
-47
-48
-49
-50
-51
-52
-53
-54
-55
-56
-57
-58
-59
-60
-61
-62
-63
-64
-65
-66
-67
-```
-
-</td><td>
+<img align="left" width="24" height="508" alt="" src="../Gorseller/satir_numaralari.svg#s43">
 
 ````markdown
 ### Bir kitaba yorum eklemek
@@ -2359,103 +1389,52 @@ curl -i -X DELETE http://127.0.0.1:8000/books/42/reviews/1 -H "Authorization: Be
 Yanıt: `204 No Content`; gövde yok. Token yoksa ya da geçersizse yanıt `401`, yorum başka bir kullanıcınınsa `403`, yorum yoksa ya da adresteki kitabın yorumu değilse `404` olur.
 ````
 
-</td></tr></table>
-
 **4. Alan kuralları.** `Yorum: reader, comment` satırını şununla değiştir:
 
-<table><tr valign="top"><td>
-
-```text
-68
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s68">
 
 ```markdown
 | Yorum: `comment` | Boş olamaz. Okurun adı (`reader`) gönderilmez; tokenin sahibinden gelir. |
 ```
 
-</td></tr></table>
-
 Tablonun altındaki cümlede "Aynı okur" yerine "Aynı kullanıcı" yaz:
 
-<table><tr valign="top"><td>
-
-```text
-69
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s69">
 
 ```markdown
 Aynı kullanıcı aynı kitaba ikinci kez yorum yazarsa yanıt `409 Conflict` olur.
 ```
 
-</td></tr></table>
-
 **5. Veritabanı.** Bölümün ilk ve son cümlesini şunlarla değiştir:
 
-<table><tr valign="top"><td>
-
-```text
-70
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s70">
 
 ```markdown
 Kitaplar, yorumlar, kullanıcılar ve tokenler PostgreSQL veritabanında saklanır. İlk kez çalıştırırken:
 ```
 
-</td></tr></table>
-
-<table><tr valign="top"><td>
-
-```text
-71
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s71">
 
 ```markdown
 `python reset_db.py` veritabanını başlangıç hâline getirir: Bütün kayıtları ve verilen tokenleri siler; üç kitabı, bir yorumu ve iki kullanıcıyı yeniden yazar. Sıfırlamadan sonra yeniden giriş yapmak gerekir.
 ```
 
-</td></tr></table>
-
 **6. Hata yanıtları.** Tablo durum koduna göre sıralı. İki satırı tablonun başına, `404` satırlarının üstüne ekle:
 
-<table><tr valign="top"><td>
-
-```text
-72
-73
-```
-
-</td><td>
+<img align="left" width="24" height="55" alt="" src="../Gorseller/satir_numaralari.svg#s72">
 
 ```markdown
 | `401` | `Not authenticated`, `Invalid token`, `Wrong username or password` | Kimlik doğrulanamadı: Token yok, geçersiz ya da giriş bilgileri yanlış. |
 | `403` | `You can only delete your own reviews` | Kimlik belli, ama bu işlem için izin yok. |
 ```
 
-</td></tr></table>
-
 Tablonun altındaki cümlenin arkasına, kontrollerin yeni sırasını ekle (5.1):
 
-<table><tr valign="top"><td>
-
-```text
-74
-```
-
-</td><td>
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s74">
 
 ```markdown
 Giriş gerektiren işlemlerde token bundan da önce kontrol edilir: Tokensiz ya da geçersiz tokenli bir istek, gövdesi ya da parametreleri kurallara uymasa bile `401` alır.
 ```
-
-</td></tr></table>
 
 Son olarak her yeni ve değişen örneği bir kez gönder ve yanıtın belgedeki gibi olduğunu kontrol et. Tokenler her girişte farklı: Komutlarda `<token>` yazan yere kendi tokenini koy.
 
