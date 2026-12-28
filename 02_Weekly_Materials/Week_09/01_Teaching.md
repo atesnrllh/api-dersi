@@ -405,20 +405,27 @@ Yani okurun adı yanıtta görünmeye devam ediyor. Ama onu artık istemci deği
 
 ### 3.2 create_review fonksiyonu
 
-**Ne yapıyoruz?** create_review fonksiyonunda üç yeri değiştiriyoruz:
-- **3. satır, sondaki user parametresi:** Yorum yazmak artık giriş istiyor. 2.3'nin 21. satırındaki parametrenin aynısı. Token yoksa istek 401 alıyor ve fonksiyon hiç çalışmıyor.
-- **8. satır, ikinci yorum kontrolü:** "Bu okur bu kitaba yorum yazmış mı?" sorusu artık ada değil, user_id'ye bakıyor. Yazmışsa 10. satır 409 dönüyor.
-- **14 ve 15. satır:** Yorumun sahibini ve okurun adını yazıyor. İkisi de gövdeden değil, 3. satırdaki user'dan, yani tokenden bulunan kullanıcıdan geliyor.
+**Neredeyiz?** 3.1'de okurun adını gövdeden çıkardık. Şimdi ikinci değişiklik: Adı sunucu yazacak, hem de tokenden bulduğu kullanıcıya bakarak.
 
-**Can yorum gönderince ne oluyor?** new_review sözlüğünün nasıl dolduğunu izleyelim. Can'ın numarası 2:
-- **12. satır:** Yorum ve puan ekleniyor. Bunlar isteğin gövdesinden.
-- **13. satır:** Kitabın numarası ekleniyor: 73. Bu, isteğin adresinden.
-- **14. satır:** user_id ekleniyor: 2. Bu, tokenin sahibinden.
-- **15. satır:** Okurun adı ekleniyor: Can. Bu da tokenin sahibinden.
+**Fonksiyonda üç yer değişiyor:**
+- **3. satır, sondaki user parametresi:** 2.3'teki read_me fonksiyonunda gördüğümüz parametrenin aynısı. FastAPI önce tokenden kullanıcıyı buluyor. Token yoksa ya da geçersizse istek 401 alıyor ve bu fonksiyon hiç çalışmıyor.
+- **8. satır:** "Bu okur bu kitaba daha önce yorum yazmış mı?" diye bakıyor. Eskiden okurun adına bakıyordu, artık numarasına bakıyor. Yazmışsa 10. satır 409 dönüyor.
+- **14 ve 15. satır:** Yorumun sahibini ve okurun adını yazıyor. İkisi de 3. satırdaki user'dan geliyor.
 
-Can'ın gönderdiği gövde yalnızca 12. satırı etkiliyor. Başkasının adını yazabileceği bir yer kalmadı.
+**Can 73 numaralı kitaba yorum gönderince ne oluyor?** Can'ın numarası 2. Yorum kaydı dört satırda doluyor:
+1. **12. satır:** Yorum ve puan. Can'ın gönderdiği gövdeden geliyor.
+2. **13. satır:** Kitabın numarası, 73. İsteğin adresinden geliyor.
+3. **14. satır:** Yorumun sahibi, 2. Tokenden geliyor.
+4. **15. satır:** Okurun adı, Can. Bu da tokenden geliyor.
 
-1.3'ten beri süren 500 hatası da burada kapanıyor, çünkü 14. satır user_id'yi dolduruyor.
+Can'ın gövdeye yazdıkları yalnızca 12. satıra gidiyor. Sahibi ve adı sunucu yazıyor. Bu yüzden Can bu yorumu Ece'nin adıyla kaydettiremez.
+
+**Bir hata da kapanıyor.** 1.3'ten beri yorum eklemek 500 dönüyordu, çünkü yorumun sahibi zorunluydu ama kimse yazmıyordu. Artık 14. satır yazıyor.
+
+**Bölümün sonunda:** İki değişiklik de tamam. Yorum yazmak giriş istiyor ve okurun adı tokenden geliyor. Şimdi 3.3'te deneyeceğiz.
+
+**Akla gelen soru:**
+- **Neden hem 14 hem 15. satır var?** 14. satırdaki numara, yorumun sahibini gösteriyor; kontroller ona bakıyor. 15. satırdaki ad, yanıtta göstermek için.
 
 ### 3.3 Dene
 
