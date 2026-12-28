@@ -140,22 +140,22 @@ Her istek için bir test yazıyoruz. Test, sunucudan "hayır" cevabını bekliyo
 
 ## Deney 2 — Kütüphaneci rolü
 
-**Neredeydik?** Deney 1'de üç test kaldı. Can da, giriş yapmamış biri de kitap silebiliyor.
+**Neredeydik?** Deney 1'de üç test kaldı. Giriş yapmamış biri de, Can da kitabı silebildi.
 
-**Sorun ne?** Sunucu Can'ı tanıyor, ama kütüphaneci olup olmadığını bilmiyor. Kullanıcı tablosunda böyle bir bilgi yok.
+**Sorun ne?** Can kitabı silmek istediğinde sunucu tokenden numarasını bulabilir: 2, yani Can. Ama Can'ın kitap silmeye izni var mı? Bunu söyleyen bir bilgi hiçbir yerde yazmıyor.
 
 **Nasıl çözüyoruz?** Üç adımda:
-1. **Rolü tabloya yazıyoruz.** Her kullanıcının yanında "Kütüphaneci mi?" bilgisi olacak.
-2. **Rolü kontrol eden bir fonksiyon yazıyoruz.** Kullanıcı kütüphaneci değilse 403 dönecek.
-3. **Bu kontrolü dört kitap işlemine ekliyoruz.** Eklemek, silmek, tümüyle değiştirmek ve kısmen değiştirmek.
+1. **Rolü yazıyoruz.** Kullanıcı tablosunda her kişinin yanında "Kütüphaneci mi?" bilgisi olacak. Ece ve Can için hayır, Selin için evet.
+2. **Rolü soruyoruz.** Bir fonksiyon bu bilgiye bakacak. Cevap hayırsa 403 dönecek.
+3. **Soruyu kitap işlemlerine ekliyoruz.** Kitap eklemeden, değiştirmeden ya da silmeden önce bu fonksiyon çalışacak.
 
 **Bu deneyde ne yapacağız?**
-- **2.1:** Birinci adım: rol alanı ve ilk kütüphanecimiz Selin.
-- **2.2:** İkinci adım: rolü kontrol eden fonksiyon.
-- **2.3:** Üçüncü adım: kitap işlemlerini korumak.
-- **2.4:** Testleri çalıştırmak ve eski testleri yeni kurala göre güncellemek.
+- **2.1:** Rol alanını ve Selin'i ekleyeceğiz.
+- **2.2:** Rolü soran fonksiyonu yazacağız.
+- **2.3:** Bu fonksiyonu kitap işlemlerine bağlayacağız.
+- **2.4:** Testleri çalıştıracağız ve eski testleri yeni kurala göre güncelleyeceğiz.
 
-**Deneyin sonunda:** Kitapları yalnızca Selin değiştirebilecek. Deney 1'in üç testi de geçecek.
+**Deneyin sonunda:** Kitapları yalnızca Selin değiştirebilecek. Deney 1'de kalan üç test de geçecek.
 
 ### 2.1 Rol bir alan
 
