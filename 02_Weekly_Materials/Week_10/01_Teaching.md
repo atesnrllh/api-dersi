@@ -91,20 +91,29 @@ Her istek için bir test yazıyoruz. Test, sunucudan "hayır" cevabını bekliyo
 
 ### 1.1 Üç test
 
-**Ne yapıyoruz?** Test dosyasının sonuna üç test ekliyoruz. Üçü de 57 numaralı kitaba yapılmaması gereken bir şey yapmaya çalışıyor:
-- **2. satır, giriş yapmadan kitap silmek:** 3. satırdaki istekte token yok. 4. satır 401 bekliyor: Seni tanımıyorum.
-  - **Doğrusu:** Kitabı bir kütüphaneci silmeli. O zaman yanıt 204 olur.
-- **11. satır, okurun kitap silmesi:** 12. satırda isteği Can gönderiyor. 13. satır 403 bekliyor: Seni tanıyorum, ama iznin yok.
-  - **Doğrusu:** Can'ın yerine kütüphanecinin tokenini göndermek. Kütüphaneciyi Deney 2'de ekleyeceğiz.
-- **20. satır, okurun kitabı değiştirmesi:** 21. satırda Can kitabın adını değiştirmek istiyor. 22. satır yine 403 bekliyor.
-  - **Doğrusu:** Adı da kütüphaneci değiştirmeli. O zaman yanıt 200 olur.
+**Neredeyiz?** Yasak olan üç isteği seçtik. Şimdi her biri için test dosyasının sonuna bir test ekliyoruz. Üçü de 57 numaralı kitapla ilgili.
 
-**Her test neden iki kez bakıyor?** Önce yanıta bakıyor, sonra kitaba. 7 ve 16. satır kitabın hâlâ yerinde olduğunu, 25. satır da adının değişmediğini kontrol ediyor. Sunucu "hayır" deyip kitabı yine de silmiş olabilirdi. Yalnızca yanıta bakmak yetmez.
+**Birinci test: Giriş yapmamış biri kitabı siliyor.**
+- **3. satır:** Silme isteği gidiyor. İçinde token yok.
+- **4. satır:** 401 bekliyoruz: "Seni tanımıyorum."
 
-**Bölümün sonunda:** Üç kuralı test olarak yazdık. Şimdi sunucunun bu kurallara uyup uymadığına bakacağız.
+**İkinci test: Can kitabı siliyor.**
+- **12. satır:** Aynı istek, bu kez Can'ın tokeniyle gidiyor.
+- **13. satır:** 403 bekliyoruz: "Seni tanıyorum, ama iznin yok."
+  - **Doğrusu:** Bu isteği Selin göndermeli. O zaman kitap silinir ve yanıt 204 olur. Selin'i Deney 2'de ekleyeceğiz.
 
-**Akla gelen soru:**
-- **Kodu düzeltmeden neden test yazıyoruz?** Testin önce kaldığını, düzeltmeden sonra geçtiğini görmek istiyoruz. O zaman testin gerçekten bu kuralı kontrol ettiğinden emin oluruz.
+**Üçüncü test: Can kitabın adını değiştiriyor.**
+- **21. satır:** Can yeni ad olarak "Değişti" gönderiyor.
+- **22. satır:** Yine 403 bekliyoruz.
+  - **Doğrusu:** Adı da Selin değiştirmeli. O zaman yanıt 200 olur.
+
+**Her test sonunda bir de kitaba bakıyor.** 7 ve 16. satır kitabın hâlâ yerinde olduğunu, 25. satır adının değişmediğini kontrol ediyor. Çünkü sunucu "hayır" deyip kitabı yine de silmiş olabilir. Yalnızca yanıta bakarsak bunu fark etmeyiz.
+
+**Bölümün sonunda:** Üç kuralı test olarak yazdık. Sunucunun bunlara uyup uymadığını 1.2'de göreceğiz.
+
+**Akla gelen iki soru:**
+- **Kodu düzeltmeden neden test yazıyoruz?** Test bugün kalır, düzeltmeden sonra geçerse kuralı gerçekten kontrol ettiğini biliriz.
+- **İlk test kitabı silerse ikinci test onu nasıl buluyor?** Her testten önce veritabanı başlangıç hâline dönüyor. Kitap yeniden yerinde oluyor.
 
 ### 1.2 Çalıştır
 
