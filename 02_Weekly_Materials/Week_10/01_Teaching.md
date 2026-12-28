@@ -8,18 +8,30 @@ Bu dosya, [uygulama föyünü](02_Practice.md) büyük resimle anlatır. Her bö
 
 ## Bölüm 0: Kim neyi yapabilir?
 
-**Neredeydik?** Sunucu artık isteği kimin gönderdiğini tokenden buluyor. Bunu yorumlarda kullanıyoruz: Yorum yazmak için giriş gerekiyor, bir yorumu da yalnızca sahibi silebiliyor.
+**Neredeydik?** Sunucu artık isteği kimin gönderdiğini biliyor. Ece'nin tokeni gelince tablosuna bakıyor, yanında 1 yazdığını görüyor: Ece. Bu bilgiyi şimdilik yalnızca yorumlarda kullanıyoruz. Örneğin Can, Ece'nin yorumunu silemiyor.
 
-**Sorun ne?** Kitaplar hâlâ korumasız. Giriş bile yapmamış biri kitap ekleyebilir, değiştirebilir ve bütün kitapları silebilir.
+**Sorun ne?** Kitapları koruyan bir kural yok. Giriş yapmamış biri bile bütün kitapları silebilir.
 
-**Bu hafta ne yapıyoruz?** Kimin neyi yapabileceğini belirliyoruz. Bunun adı erişim denetimi; İngilizcesi access control. Föydeki tabloda üç tür kullanıcı var:
+**Geçen hafta bunu çözmemiş miydik?** Hayır. Geçen hafta yalnızca yorumları koruduk: Yorum yazmak için giriş gerekiyor, bir yorumu da yalnızca sahibi silebiliyor. Kitap işlemlerine hiç dokunmadık. Kitap silen işlem tokene bakmıyor; isteği kimin gönderdiğini sormadan kitabı siliyor.
+
+**Nasıl çözüyoruz?** Önce kuralları yazıyoruz: Kim neyi yapabilir? Buna erişim denetimi deniyor. Üç tür kullanıcımız var:
 - **Giriş yapmamış biri:** Kitapları ve yorumları okuyabilir. Başka bir şey yapamaz.
 - **Okur, yani Ece ve Can:** Yorum da yazabilir. Yalnızca kendi yorumunu değiştirebilir ve silebilir.
-- **Kütüphaneci, yani Selin:** Kitap ekleyebilir, değiştirebilir, silebilir ve kullanıcı listesini görebilir. Ama başkasının yorumuna o da dokunamaz.
+- **Kütüphaneci, yani Selin:** Okurun yaptıklarını yapabilir. Ayrıca kitap ekleyebilir, değiştirebilir, silebilir ve kullanıcı listesini görebilir.
 
-**Tablodaki her "Hayır" önemli.** Her "Hayır", sunucunun reddetmesi gereken bir istek. Örneğin Can bir kitabı silmek isterse sunucu reddetmeli. Testlerimiz şimdiye kadar daha çok "Bu işlem çalışıyor mu?" diye sordu. Bu hafta daha çok "Sunucu bu isteği reddediyor mu?" diye soracak. Güvenlik açıkları genellikle burada saklanır, çünkü bu istekleri kimse denemez.
+**Bir örnek: 57 numaralı kitabı silmek.** Aynı isteği üç kişi göndersin. Kurallara göre şöyle olmalı:
+- **Giriş yapmamış biri:** Sunucu onu tanımıyor. 401.
+- **Can:** Sunucu onu tanıyor, ama kütüphaneci değil. 403.
+- **Selin:** Kütüphaneci. Kitap siliniyor, 204.
+
+Bugün ise isteği kim gönderirse göndersin kitap siliniyor.
+
+**Testlerde ne değişiyor?** Şimdiye kadar testler çoğunlukla "Bu işlem çalışıyor mu?" diye sordu. Bu hafta bir soru daha var: "Sunucu bu isteği reddediyor mu?" Güvenlik açıkları genellikle burada saklanır, çünkü reddedilmesi gereken isteği kimse denemez.
 
 **Haftanın sorusu:** API'min yalnızca izin verdiğim istekleri yaptığından nasıl emin olurum?
+
+**Akla gelen soru:**
+- **Selin kütüphaneci. Başkasının yorumunu neden silemiyor?** Kuralı şimdilik böyle koyduk: Yorum, yazanın. Ödevde kütüphaneciye silme izni vereceksin.
 
 ### Haftanın planı
 
