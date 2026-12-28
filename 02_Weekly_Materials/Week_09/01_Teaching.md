@@ -505,21 +505,27 @@ Numaralar aynıysa yorum siliniyor. Farklıysa sunucu 403 dönüyor: Seni tanıy
 
 ### 4.2 Dene
 
-**Ne yapıyoruz?** delete_client.py dosyasıyla beş istek gönderiyoruz. İlk 19 satır review_client.py'dekiyle aynı: login_as fonksiyonu, Ece'nin ve Can'ın başlıkları.
+**Ne yapıyoruz?** Silme işlemini beş istekle deniyoruz. Dosyanın adı delete_client.py. İlk 19 satır 3.3'teki dosyayla aynı: login_as fonksiyonu, Ece'nin ve Can'ın başlıkları.
 
-**İstekler ve çıktıları.** Föydeki tablo, her yanıtı sunucunun ağzından yazıyor:
-1. **21. satır, tokensiz.** Çıktısı 36. satırda: 401. "Seni tanımıyorum."
-2. **24. satır, Can Ece'nin yorumunu siliyor.** Çıktısı 37. satırda: 403. "Seni tanıyorum, Can; ama bu yorum senin değil." Bunu 4.1'in 10. satırı yakaladı.
-3. **27. satır, Ece olmayan bir yorumu siliyor.** Çıktısı 38. satırda: 404. "Böyle bir yorum yok." Bunu 4.1'in 7. satırı yakaladı.
-4. **30. satır, Ece kendi yorumunu siliyor.** Çıktısı 39. satırda: 204. Yorum silindi.
-5. **33. satır, yorum listesi.** Çıktısı 40. satırda: 200 ve boş liste. 42 numaralı kitabın yorumu kalmadı. Bu istekte başlık yok, çünkü yorumları okumak giriş istemiyor.
+**Beş istek ve sunucunun cevabı:**
+1. **21. satır, tokensiz silmek.** Sonuç 36. satırda: 401. Sunucu diyor ki: Seni tanımıyorum.
+2. **24. satır, Can, Ece'nin yorumunu silmek istiyor.** Sonuç 37. satırda: 403. Sunucu diyor ki: Seni tanıyorum Can, ama bu yorum senin değil.
+3. **27. satır, Ece, 9 numaralı yorumu silmek istiyor.** Sonuç 38. satırda: 404. Sunucu diyor ki: Böyle bir yorum yok.
+4. **30. satır, Ece kendi yorumunu siliyor.** Sonuç 39. satırda: 204. Yorum silindi.
+5. **33. satır, yorum listesine bakıyoruz.** Sonuç 40. satırda: 200 ve boş liste. Yorum gerçekten gitmiş.
 
-**36. satırdaki 401 ile 37. satırdaki 403'ün farkı:** 401'in adı Unauthorized, yani "yetkisiz". Ama anlamı "kimliğin doğrulanmadı"; adı yanıltıcı. 403 Forbidden ise "kimliğin belli, ama izin yok" demek. 401 alan istemci giriş yapıp tekrar deneyebilir. 403 alan istemcinin tekrar denemesi bir şey değiştirmez.
+**En önemlisi birinci ve ikinci istek: 401 ile 403'ün farkı.**
+- **401:** Kim olduğunu bilmiyorum. Giriş yapıp yeniden deneyebilirsin.
+- **403:** Kim olduğunu biliyorum, ama iznin yok. Yeniden denemek bir şey değiştirmez.
 
-**Deney 4'ün sonunda:** "Ana fikir" kutusu şunu söylüyor:
-- Kimlik doğrulama "kim?" sorusuna, yetkilendirme "yapabilir mi?" sorusuna cevap verir.
-- Kimliği belirsiz istek 401, kimliği belli ama izni olmayan istek 403 alır.
-- Bir kaydın sahibi olup olmadığını, kayıttaki user_id ile tokenden bulunan kullanıcının numarasını karşılaştırarak anlıyoruz.
+**Deney 4'ün sonunda:** Haftanın iki sorusuna da cevap verdik:
+- **Bu isteği gönderen kim?** Tokenden buluyoruz. Bulamazsak 401.
+- **Bu kişi bu işlemi yapabilir mi?** Kaydın sahibinin numarasıyla, gönderenin numarasını karşılaştırıyoruz. Farklıysa 403.
+
+Kurallar tamam. Ama yorum yazmak artık giriş istediği için eski testlerimizden biri kalacak. Deney 5'te testleri güncelleyeceğiz.
+
+**Akla gelen soru:**
+- **Beşinci istekte neden token yok?** Yorumları okumak giriş istemiyor, herkes okuyabilir. Yalnızca yazmayı ve silmeyi koruduk.
 
 ---
 
