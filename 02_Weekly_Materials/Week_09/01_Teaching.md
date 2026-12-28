@@ -367,14 +367,20 @@ Artık birinci soruya cevap verebiliyoruz: Bu isteği gönderen kim? Deney 3'te 
 
 ## Deney 3 — Yorumu kim yazdı?
 
-**Neredeydik?** Deney 2'de giriş yaptık ve sunucu bizi tokenden tanıdı. Ama yorum yazma işlemi hâlâ eski hâlinde; üstelik 1.3'te user_id sütununu eklediğimizden beri 500 dönüyor.
+**Neredeydik?** Deney 2'de Ece giriş yaptı ve bir token aldı. Sunucu artık isteği kimin gönderdiğini tokenden buluyor.
 
-**Bu deneyde ne yapıyoruz?** Föy amacı şöyle yazıyor: Yorum yazma işlemini giriş yapmış kullanıcılara açmak ve okurun adını tokenden almak. Föy deneyi üç alt bölüme ayırıyor:
-- **3.1:** reader alanını istek modelinden çıkarıyoruz.
-- **3.2:** create_review fonksiyonunu, kullanıcıyı tokenden alacak şekilde değiştiriyoruz.
-- **3.3:** Beş istekle deniyoruz.
+**Sorun ne?** Yorum yazma işlemi bunu henüz kullanmıyor. Okurun adı hâlâ gövdeden geliyor, gövdeye de herkes istediği adı yazabiliyor. Yani Can, Ece'nin adıyla yorum göndermeyi deneyebilir.
 
-**Neden?** Bölüm 0'daki sorun burada çözülüyor. Ece adına yorum yazmak için artık Ece'nin tokeni gerekiyor. O tokeni de yalnızca Ece'nin parolasını bilen alabiliyor.
+**Nasıl çözüyoruz?** İki değişiklikle:
+1. **Okurun adını gövdeden çıkarıyoruz.** İstemci artık yalnızca yorumu ve puanı gönderiyor.
+2. **Okurun adını tokenden alıyoruz.** Can kendi tokeniyle yorum gönderince sunucu yorumu Can'ın adıyla kaydediyor.
+
+**Bu deneyde ne yapacağız?**
+- **3.1:** Birinci değişikliği yapacağız: Okurun adını istek modelinden çıkaracağız.
+- **3.2:** İkinci değişikliği yapacağız: Yorum yazan fonksiyon, kullanıcıyı tokenden alacak.
+- **3.3:** Beş istekle deneyeceğiz. Tokeni bu kez elle yapıştırmayacağız; bunu küçük bir fonksiyon yapacak.
+
+**Deneyin sonunda:** Yorum yazmak için giriş yapmak gerekecek. Ece'nin adıyla yorum yazabilmek için Ece'nin tokeni gerekecek. Haftanın başındaki sorun burada kapanıyor.
 
 ### 3.1 Okur artık gövdede değil
 
