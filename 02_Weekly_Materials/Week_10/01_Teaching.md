@@ -35,22 +35,23 @@ Bugün ise isteği kim gönderirse göndersin kitap siliniyor.
 
 ### Haftanın planı
 
-- **Deney 1:** Reddedilmesi gereken üç isteği test olarak yazacağız. Bugün üçü de başarılı oluyor; bunu göreceğiz.
-- **Deney 2:** Kütüphaneci rolünü ekleyeceğiz ve kitap işlemlerini yalnızca ona açacağız.
-- **Deney 3:** Giriş isteyen, ama yine de Can'ın Ece'nin yorumunu değiştirmesine izin veren bir işlemi düzelteceğiz.
-- **Deney 4:** Doğru kişiye açık olan, ama yanıtında gizli bir bilgi taşıyan bir işlemi düzelteceğiz.
+- **Deney 1:** İzni olmayan kişilerle kitap silmeyi ve değiştirmeyi deneyeceğiz. Sunucu üç isteği de kabul edecek. Yani açığı kendi gözümüzle göreceğiz.
+- **Deney 2:** Kütüphaneci rolünü ekleyeceğiz. Artık kitapları yalnızca Selin değiştirebilecek.
+- **Deney 3:** Yorum değiştiren yeni bir işlem gelecek. Giriş istiyor, ama Can yine de Ece'nin yorumunu değiştirebiliyor. Bunu düzelteceğiz.
+- **Deney 4:** Kullanıcı listesini veren yeni bir işlem gelecek. Listeyi yalnızca Selin görebiliyor, ama içinde parola özetleri de var. Onları çıkaracağız.
 
-**Neden bu sıra?** Önce açığı görüyoruz, sonra kapatıyoruz. Her deneyde aynı yolu izliyoruz: Test yaz, kaldığını gör, kodu düzelt, testin geçtiğini gör.
+**Hep aynı yolu izliyoruz:** Test yaz, kaldığını gör, kodu düzelt, testin geçtiğini gör.
 
 **Ödev:** README belgesini güncelleyeceksin, kütüphaneciye yorum silme izni vereceksin ve tokenlere süre koyacaksın.
 
 ### Başlamadan önce: Birkaç kelime
 
-- **Rol:** Kullanıcının türü. Bizde iki rol var: okur ve kütüphaneci. Bir kullanıcının ne yapabileceği rolüne bağlı.
-- **401 ile 403:** 401, "Seni tanımıyorum" demek. 403, "Seni tanıyorum, ama iznin yok" demek. İkisini bu hafta çok kullanacağız.
-- **Dekoratör:** Fonksiyonun hemen üstündeki, app ile başlayan satır. İşlemin adresini ve ayarlarını yazar.
-- **Bağımlılık:** FastAPI'nin işlemden önce çalıştırdığı fonksiyon. Kodda Depends olarak yazılır. Örneğin get_current_user, tokenden kullanıcıyı buluyor.
-- **Yanıt modeli:** Yanıtta hangi alanların görüneceğini söyleyen liste. Listede olmayan alan yanıta girmez. Kodda response_model olarak yazılır.
+- **Rol:** Kullanıcının türü. Bizde iki rol var: okur ve kütüphaneci.
+- **401:** "Seni tanımıyorum." Token yok ya da geçersiz.
+- **403:** "Seni tanıyorum, ama iznin yok." Can'ın kitap silmesi gibi.
+- **Dekoratör:** Fonksiyonun hemen üstündeki, app ile başlayan satır. İşlemin adresi ve ayarları burada yazıyor.
+- **Bağımlılık:** FastAPI'nin işlemden önce çalıştırdığı fonksiyon. Kodda Depends ile yazılıyor. Örneğin get_current_user, işlem başlamadan tokenin sahibini buluyor.
+- **Yanıt modeli:** Yanıtta hangi alanların görüneceğini söylüyor. Modelde olmayan alan yanıta girmiyor. Kodda response_model diye yazılıyor.
 
 ### 0.1 Başlangıç dosyaları
 
