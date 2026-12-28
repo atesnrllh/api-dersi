@@ -429,24 +429,34 @@ Can'ın gövdeye yazdıkları yalnızca 12. satıra gidiyor. Sahibi ve adı sunu
 
 ### 3.3 Dene
 
-**Ne yapıyoruz?** review_client.py dosyasıyla beş istek gönderiyoruz.
+**Ne yapıyoruz?** İki değişikliği beş istekle deniyoruz. Dosyanın adı review_client.py. Sunucuyu başlatmıyoruz; TestClient istekleri doğrudan uygulamaya iletiyor.
 
-**Önce hazırlık:**
-- **10. satırda** login_as adlı küçük bir fonksiyon var. 11. satırda giriş yapıyor, 12. satırda yanıttan tokeni alıyor, 13. satırda Authorization başlığını hazırlayıp döndürüyor.
-- **18 ve 19. satırda** Ece ve Can için birer başlık hazırlıyoruz.
-- **20. satırda** ikisinin de göndereceği yorum var. İçinde okurun adı yok.
+**Token bu kez nasıl gidiyor?** 2.4'te tokeni elle kopyalayıp yapıştırmıştık. Burada bunu 10. satırdaki login_as fonksiyonu yapıyor:
+- **11. satır:** Giriş yapıyor.
+- **12. satır:** Yanıttan tokeni alıyor.
+- **13. satır:** Authorization başlığını hazırlayıp döndürüyor.
 
-İsteğe başlığı headers ile ekliyoruz; ilk örneği 25. satırda. Tokeni isteğin Authorization başlığına burada biz yazıyoruz.
+18. satırda Ece'nin, 19. satırda Can'ın başlığı hazırlanıyor. 25. satırdaki headers, Can'ın başlığını isteğe ekliyor.
 
-**Şimdi beş istek ve çıktıları:**
-- **22. satır, tokensiz yorum.** Çıktısı 38. satırda: 401. Gövde ve kitap doğru, ama gönderen bilinmiyor.
-- **25. satır Can, 28. satır Ece.** İkisi de aynı gövdeyi gönderiyor. Çıktıları 39 ve 40. satırda: İkisi de 201 alıyor, ama okurlar farklı. Okurun adı gövdeden değil, tokenden geldi.
-- **31. satır, Ece'nin aynı kitaba ikinci yorumu.** Çıktısı 41. satırda: 409. Bunu 3.2'nin 8. satırındaki kontrol yakaladı.
-- **34 ve 35. satır, Can gövdeye Ece'nin adını yazıyor.** Çıktısı 42. satırda: 422, "Extra inputs are not permitted". reader artık istek modelinde yok. Bölüm 0'daki sorun kapandı.
+**Beş istek ve sonuçları:**
+1. **22. satır, tokensiz yorum.** Sonuç 38. satırda: 401. Sunucu kimin gönderdiğini bilmiyor.
+2. **25. satır, Can yorum gönderiyor.** Sonuç 39. satırda: 201. Okurun adı Can.
+3. **28. satır, Ece aynı gövdeyi gönderiyor.** Sonuç 40. satırda: 201. Bu kez okurun adı Ece.
+4. **31. satır, Ece aynı kitaba bir daha gönderiyor.** Sonuç 41. satırda: 409. Ece'nin bu kitaba zaten yorumu var.
+5. **35. satır, Can gövdeye Ece'nin adını yazıyor.** Sonuç 42. satırda: 422. Çünkü reader artık istek modelinde yok.
 
-**Bir ayrıntı:** 39. satırdaki yanıtta reader en sonda. Bölüm 0'daki yanıtta baştaydı. Nedeni 3.1'deki değişiklik: ReviewPublic önce ReviewCreate'ten gelen alanları, sonra kendi eklediği alanları yazıyor.
+En önemlisi ikinci ve üçüncü istek. Gövdeleri aynı, ama okurları farklı. Demek ki ad gövdeden değil, tokenden geldi.
 
-**Deney 3'ün sonunda:** "Ana fikir" kutusu şunu söylüyor: Kimlik bilgisi, istemcinin istediğini yazabildiği gövdeden alınmaz; sunucunun doğruladığı tokenden alınır. Bir işlemi korumak için fonksiyona Depends ile get_current_user parametresini eklemek yeter.
+Beşinci istek de haftanın başındaki sorunun kapandığını gösteriyor: Can, Ece'nin adıyla yorum yazamadı.
+
+**Deney 3'ün sonunda:**
+- Kimlik gövdeden alınmıyor, çünkü gövdeye herkes istediğini yazabilir. Sunucunun kontrol ettiği tokenden alınıyor.
+- Bir işlemi korumak için fonksiyona, get_current_user ile dolan user parametresini eklemek yetiyor.
+
+Artık her yorumun kimin olduğunu biliyoruz. Deney 4'te bunu kullanacağız: Bir yorumu yalnızca sahibi silebilecek.
+
+**Akla gelen soru:**
+- **Yanıtta okurun adı neden en sonda?** Haftanın başındaki yanıtta en baştaydı. 3.1'de reader'ı ReviewPublic modelinin sonuna yazdık; yanıttaki sıra da modeldeki sıra.
 
 ---
 
