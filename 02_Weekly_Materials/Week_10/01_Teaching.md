@@ -57,31 +57,37 @@ Bugün ise isteği kim gönderirse göndersin kitap siliniyor.
 
 **Ne yapıyoruz?** Hafta 9'un sonundaki altı dosyayla başlıyoruz: server.py, database.py, reset_db.py, passwords.py, auth.py ve test_server.py. Test dosyasında on altı test var.
 
-Kendi dosyalarından emin değilsen başlangıç klasöründekileri al. Föydeki çıktılar o dosyalarla alındı.
+**Dosyalarından emin değil misin?** Bu haftanın Starting_Code klasöründekileri al. Föydeki çıktılar o dosyalarla alındı.
 
-**Hafta 9'un ödevini yaptıysan:** Yazdığın işlemler ve testler dosyanda kalabilir. Yalnızca test sayın föydekinden fazla çıkar.
+**Geçen haftanın ödevini yaptıysan:** Yazdığın işlemler ve testler kalabilir. Yalnızca test sayın föydekinden fazla çıkar.
 
 ### 0.2 Veritabanını başlat
 
 **Ne yapıyoruz?** 1. satırdaki komutla veritabanını başlatıyoruz. Bu hafta yeni paket kurmuyoruz.
 
-**Akılda kalsın:** Bilgisayarını kapatıp açtıysan bu komutu yeniden çalıştırman gerekiyor. Sunucuyu ise bu hafta hiç başlatmıyoruz; bütün istekleri testler gönderiyor.
+**Akla gelen soru:**
+- **Sunucuyu neden başlatmıyoruz?** Deneylerde bütün istekleri testler gönderiyor. Testler server.py dosyasındaki uygulamayı kendileri çalıştırıyor. Ama veritabanı gerçek; o yüzden onun açık olması gerekiyor.
 
 ---
 
 ## Deney 1 — Başarısız olması gereken istekler
 
-**Neredeydik?** Kuralları tabloya yazdık. Örneğin kitabı yalnızca kütüphaneci silebilir.
+**Neredeydik?** Kuralları yazdık. Föydeki tabloda duruyorlar. Örneğin kitabı yalnızca kütüphaneci silebilir.
 
-**Sorun ne?** Tabloya yazmak yetmiyor. Sunucu bu kuralları bilmiyor. Bunu tahmin etmek yerine deneyip göreceğiz.
+**Sorun ne?** Kurallar yalnızca kâğıt üzerinde. Sunucunun onlardan haberi yok.
 
-**Nasıl göreceğiz?** Reddedilmesi gereken üç istek seçiyoruz ve her biri için bir test yazıyoruz. Test, sunucudan "hayır" cevabı bekliyor.
+**Nasıl göreceğiz?** Yasak olan üç isteği gerçekten gönderiyoruz:
+1. Giriş yapmamış biri 57 numaralı kitabı silmek istiyor.
+2. Can aynı kitabı silmek istiyor.
+3. Can kitabın adını değiştirmek istiyor.
+
+Her istek için bir test yazıyoruz. Test, sunucudan "hayır" cevabını bekliyor.
 
 **Bu deneyde ne yapacağız?**
 - **1.1:** Üç testi yazacağız.
 - **1.2:** Çalıştıracağız ve üçünün de kaldığını göreceğiz.
 
-**Deneyin sonunda:** Açığın nerede olduğunu testlerle görmüş olacağız. Kodu Deney 2'de düzelteceğiz.
+**Deneyin sonunda:** Sunucunun hangi kurallara uymadığını testlerle görmüş olacağız. Kodu Deney 2'de düzelteceğiz.
 
 ### 1.1 Üç test
 
