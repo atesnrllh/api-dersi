@@ -416,19 +416,27 @@ Ama kullanıcı tablosunda bir bilgi daha var: parolaların özetleri. Bunlar Se
 
 ### 4.3 Düzelt
 
-**Ne yapıyoruz?** Tek bir satırı değiştiriyoruz. 1. satırda dekoratöre yanıt modelini ekliyoruz: UserPublic listesi. Bu modelde iki alan var: numara ve ad. Listede olmayan alan yanıta girmiyor; parola özeti de böylece yanıttan çıkıyor.
+**Neredeyiz?** Selin'e giden listede parola özetleri de var. Çünkü işleme hangi alanları göndereceğini söylemedik. Şimdi söylüyoruz.
 
-Sonuç 2. satırda: Yirmi bir test de geçti.
+**Ne değişiyor?** Yalnızca bir satır. 1. satırda dekoratöre yanıt modelini ekliyoruz: list[UserPublic]. Anlamı şu: "Kullanıcılardan oluşan bir liste gönder. Her kullanıcıda yalnızca UserPublic modelindeki alanlar olsun."
+
+**UserPublic modelinde iki alan var:** numara ve ad. Parola özeti bu modelde yok, o yüzden yanıta girmiyor.
+
+**Selin'in gördüğü liste nasıl değişti?** Ece'ye bakalım:
+- **Önce:** numara 1, ad Ece, parola özeti, kütüphaneci mi bilgisi.
+- **Şimdi:** numara 1, ad Ece.
+
+Tabloda bir şey silinmedi. Özet hâlâ orada duruyor; yalnızca yanıta konmuyor.
+
+**Testler ne diyor?** Yanıtta parola özeti kalmadı. Test de bunu bekliyordu, o yüzden geçiyor. Sonuç 2. satırda: Yirmi bir test de geçti.
 
 **Deney 3 ile Deney 4'ün farkı:**
-- **Deney 3:** İsteği yapan kişi yanlıştı. Can, Ece'nin yorumuna dokunabiliyordu.
-- **Deney 4:** Kişi doğruydu, yanıt yanlıştı. Selin görmemesi gereken bir alanı görüyordu.
+- **Deney 3:** Kişi yanlıştı. Can, Ece'nin yorumunu değiştirebiliyordu.
+- **Deney 4:** Kişi doğruydu, yanıt yanlıştı. Selin'e gizli bir bilgi gidiyordu.
 
-**Deney 4'ün sonunda:** Erişim denetimi iki soru soruyor:
-- Kim hangi işlemi yapabilir?
-- Kim hangi alanı görebilir?
-
-İkinci sorunun cevabını yanıt modeli veriyor.
+**Deney 4'ün sonunda:** Bir işlem yazarken iki şey soruyoruz:
+- **Bunu kim yapabilir?** Cevabı kütüphaneci ve sahip kontrolleri veriyor.
+- **Yanıtta ne görünecek?** Cevabı yanıt modeli veriyor.
 
 ---
 
