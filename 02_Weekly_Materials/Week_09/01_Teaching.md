@@ -480,22 +480,28 @@ Numaralar aynıysa yorum siliniyor. Farklıysa sunucu 403 dönüyor: Seni tanıy
 
 ### 4.1 Yorum silme işlemi
 
-**Ne yapıyoruz?** delete_review fonksiyonunu ekliyoruz. Başlangıç dosyalarında tek bir yorumu silen bir işlem yok. Önceki alıştırmalardan kalan bir delete_review fonksiyonun varsa onu föydekiyle değiştiriyorsun.
+**Neredeyiz?** Girişte iki numarayı karşılaştıracağımızı söyledik. Şimdi bunu yazıyoruz. Fonksiyonun adı delete_review, server.py dosyasına ekleniyor.
 
-Tek bir yorumun adresi 2. satırda: önce kitabın numarası, sonra yorumun numarası.
+**Adres:** 2. satırda iki numara var: önce kitabın, sonra yorumun numarası. Ece'nin yorumu, 42 numaralı kitabın 1 numaralı yorumu.
 
-**Fonksiyon sırayla üç şeye bakıyor:**
-1. **3. satır, token var mı?** Sondaki parametre yine Depends ile get_current_user. Token yoksa ya da geçersizse 401.
-2. **7. satır, yorum var mı?** Yorum yoksa ya da adresteki kitabın yorumu değilse 8. satır 404 dönüyor. Örneğin 1 numaralı yorum 42 numaralı kitabın yorumu; 57 numaralı kitabın adresinde aranırsa 404 gelir.
-3. **10. satır, yorumun sahibi kim?** Yorumun user_id'si ile isteği gönderen kullanıcının numarasını karşılaştırıyor. Tutmazsa 11. satır 403 dönüyor. Bu, haftanın ilk yetkilendirme kuralı: Kullanıcı tanınıyor, ama bu işlemi yapamaz.
+**Fonksiyon sırayla üç soru soruyor:**
+1. **Kim gönderdi?** 3. satırdaki user parametresi cevaplıyor. Token yoksa ya da geçersizse 401.
+2. **Böyle bir yorum var mı?** 5. satır yorumu arıyor, 7. satır kontrol ediyor. Yoksa 404.
+3. **Yorum bu kişinin mi?** 10. satır iki numarayı karşılaştırıyor. Farklıysa 403.
 
-Üç kontrolden de geçerse 13 ve 14. satır yorumu siliyor.
+Üçünden de geçerse 13 ve 14. satır yorumu siliyor.
 
-**10. satırı iki kişiyle deneyelim.** Yorum Ece'nin, yani yorumdaki user_id 1:
-- Can silmek istiyor. Can'ın numarası 2. 1 ile 2 farklı, yani koşul doğru. Can 403 alıyor ve yorum yerinde kalıyor.
-- Ece silmek istiyor. Ece'nin numarası 1. 1 ile 1 aynı, yani koşul yanlış. 11. satır atlanıyor ve yorum siliniyor.
+**10. satırı iki kişiyle deneyelim.** Yorumun yanındaki numara 1:
+- **Can silmek istiyor.** Can'ın numarası 2. 1 ile 2 farklı. Can 403 alıyor, yorum yerinde kalıyor.
+- **Ece silmek istiyor.** Ece'nin numarası 1. İkisi aynı. Yorum siliniyor ve yanıt 204.
 
-**Sıraya dikkat:** 7. satır 10. satırdan önce gelmek zorunda. Olmayan bir yorumun sahibi sorulamaz.
+**Bölümün sonunda:** Bir yorumu yalnızca sahibi silebiliyor. Bu, haftanın ilk yetkilendirme kuralı. Şimdi 4.2'de deneyeceğiz.
+
+**Akla gelen iki soru:**
+- **Neden önce yorumun varlığına bakıyoruz?** Olmayan bir yorumun sahibi sorulamaz.
+- **7. satır neden kitabın numarasına da bakıyor?** 1 numaralı yorum, 42 numaralı kitabın. Biri onu 57 numaralı kitabın adresinde ararsa orada böyle bir yorum yok. Yanıt yine 404.
+
+**Dikkat:** Önceki alıştırmalardan kalan bir delete_review fonksiyonun varsa yanına yenisini ekleme, onu bununla değiştir.
 
 ### 4.2 Dene
 
