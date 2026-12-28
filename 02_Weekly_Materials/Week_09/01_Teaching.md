@@ -337,27 +337,31 @@ Föydeki 23, 24 ve 25. satır bu sırayı özetliyor: başlığı oku, kullanıc
 
 ### 2.4 curl ile dene
 
-**Ne yapıyoruz?** Tokeni kendi gözümüzle görmek istiyoruz. Bu yüzden 1. satırdaki komutla gerçek sunucuyu başlatıyoruz. İstekleri ikinci bir terminalden curl ile gönderiyoruz. Komutlardaki i seçeneği, yanıtın başlıklarını da gösteriyor.
+**Ne yapıyoruz?** İki adımı da yazdık, şimdi deniyoruz. 1. satırdaki komutla sunucuyu başlatıyoruz. İstekleri ikinci bir terminalden curl ile gönderiyoruz.
 
-**Önce iki giriş isteği:**
-- **2. satır:** Ece doğru parolayla giriş yapıyor. Yanıt 3. satırda başlıyor: 200. Token 9. satırda, access_token alanında. Senin tokenin farklı olacak, çünkü her giriş yeni bir token üretiyor.
-- **10. satır:** Aynı istek, ama parola yanlış. Yanıt 11. satırda: 401. Açıklaması 17. satırda. Bu, 2.2'in 28. satırındaki açıklama.
+**Önce giriş, iki istek:**
+- **2. satır, doğru parola:** Yanıt 200. Token 9. satırda. Senin tokenin farklı olacak, çünkü her giriş yeni bir token üretiyor.
+- **10. satır, yanlış parola:** Yanıt 401. Token yok. 17. satırda açıklaması var: Kullanıcı adı ya da parola yanlış.
 
-**Sonra "Ben kimim?" için üç istek:**
-- **18. satır, tokensiz:** Yanıt 19. satırda: 401. 26. satır "Not authenticated" diyor. Reddeden HTTPBearer, yani 2.3'nin 7. satırı, çünkü istekte Authorization başlığı yok. Başlık olsaydı ama Bearer ile başlamasaydı da aynı yanıt gelirdi.
-- **27. satır, Ece'nin tokeniyle:** TOKEN yazan yere girişte aldığın tokeni koyuyorsun. Yanıt 28. satırda: 200. 34. satırda Ece'nin numarası ve adı var. Sunucu Ece'yi gövdeden ya da adresten değil, yalnızca tokenden buldu.
-- **35. satır, uydurma bir tokenle, 1234:** Yanıt 36. satırda: 401. 43. satır "Invalid token" diyor. Başlığın biçimi doğru, ama böyle bir token hiç verilmemiş. Reddeden get_current_user, yani 2.3'nin 16. satırı.
+**Sonra "Ben kimim?", üç istek:**
+- **18. satır, tokensiz:** Yanıt 401. 26. satır "Not authenticated" diyor. Başlık olmadığı için isteği HTTPBearer reddetti.
+- **27. satır, Ece'nin tokeniyle:** Bearer kelimesinden sonraki 32 karakter, girişte 9. satırda gelen token. Sen oraya kendi tokenini yapıştırıyorsun. Yanıt 200. 34. satırda numara 1, ad Ece. Sunucu Ece'yi tokenden tanıdı.
+- **35. satır, uydurma bir tokenle:** Yanıt 401. 43. satır "Invalid token" diyor. Başlık var, ama bu token tabloda yok. Bu kez isteği get_current_user reddetti.
 
-**Dikkat:** 19. satırda 401 yerine 403 görüyorsan FastAPI'nin eski bir sürümü kurulu. 44. satırdaki komutla FastAPI'yi güncelleyip sunucuyu yeniden başlatıyorsun.
+İki 401'in farkı bu: Birinde token hiç gelmedi, ötekinde geldi ama sunucu onu tanımadı.
 
-**Token tablosu:** 45. satırdaki komutla tabloya bakıyoruz. 48. satırda tek bir token var: 9. satırda gördüğümüz token, yanında da user_id 1. 10. satırdaki yanlış parolalı deneme token üretmedi. Ece bir kez daha giriş yapsaydı tabloya ikinci bir satır eklenirdi ve iki token da geçerli olurdu.
+**Token tablosuna bakalım.** 45. satırdaki komutu çalıştırıyoruz. 48. satırda tek bir token var, yanında 1 yazıyor: Ece'nin tokeni. Yanlış parolalı deneme tabloya bir şey eklemedi.
 
-**Swagger sayfası:** docs sayfasında sağ üstte Authorize düğmesi belirdi. Tokenini oraya yapıştırırsan, sayfadan gönderdiğin isteklere Authorization başlığı ekleniyor. Denemeler bitince sunucuyu Ctrl C ile durduruyoruz.
+**Bir sorun çıkarsa:** Tokensiz istekte 401 yerine 403 görüyorsan FastAPI'nin sürümü eski. 44. satırdaki komutla güncelle ve sunucuyu yeniden başlat.
 
-**Deney 2'nin sonunda:** Föyün "Ana fikir" kutusu deneyi şöyle topluyor:
-- İstemci kullanıcı adını ve parolayı yalnızca girişte gönderiyor ve karşılığında token alıyor.
+**Swagger sayfasında** da deneyebilirsin. Sağ üstteki Authorize düğmesine tokenini yapıştırınca, sayfadan gönderdiğin isteklere başlık kendiliğinden ekleniyor. İşin bitince sunucuyu Ctrl C ile durdur.
+
+**Deney 2'nin sonunda:**
+- Ece parolasını yalnızca girişte gönderiyor ve bir token alıyor.
 - Sonraki isteklerde tokeni Authorization başlığıyla gönderiyor.
-- Sunucu, get_current_user ile tokenden kullanıcıyı buluyor. Token yoksa ya da tanınmıyorsa işlemin fonksiyonu hiç çalışmadan 401 dönüyor.
+- Sunucu tokenden Ece'yi buluyor. Token yoksa ya da tanınmıyorsa 401 dönüyor.
+
+Artık birinci soruya cevap verebiliyoruz: Bu isteği gönderen kim? Deney 3'te bunu yorum yazarken kullanacağız.
 
 ---
 

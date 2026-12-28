@@ -677,7 +677,7 @@ content-type: application/json
 {"access_token":"e50df99d83cc2434ceff3dab9e318691","token_type":"bearer"}
 ```
 
-Token yanıtın gövdesinde (9. satır). Senin tokenin farklı olacak: Her giriş yeni, rastgele bir token üretir. 27. satırdaki komutta `TOKEN` yazan yere kendi tokenini koy.
+Token yanıtın gövdesinde (9. satır). Senin tokenin farklı olacak: Her giriş yeni, rastgele bir token üretir. Onu kopyala; 27. satırda gerekecek.
 
 Yanlış parolayla:
 
@@ -723,8 +723,10 @@ content-type: application/json
 <img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s27">
 
 ```bash
-curl -i http://127.0.0.1:8000/me -H "Authorization: Bearer TOKEN"
+curl -i http://127.0.0.1:8000/me -H "Authorization: Bearer e50df99d83cc2434ceff3dab9e318691"
 ```
+
+`Bearer` kelimesinden sonraki 32 karakter, girişte 9. satırda gelen token. Sen onun yerine **kendi tokenini** yapıştır. Buradaki token senin tablonda olmadığı için onunla `401` alırsın.
 
 <img align="left" width="24" height="153" alt="" src="../Gorseller/satir_numaralari.svg#s28">
 
