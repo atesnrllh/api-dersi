@@ -281,39 +281,28 @@ Bu süreyle bir kullanıcı için bir milyon tahmin yaklaşık 13 saat sürer. 9
 
 ### 2.2 Giriş işlemi
 
-**Neredeyiz?** Deneyin iki adımı vardı: girişte parola, sonraki isteklerde token. 2.1'de bunu iki sözlükle denedik. Şimdi birinci adımı gerçek sunucuya yazıyoruz: Ece kullanıcı adını ve parolasını gönderecek, sunucu ona bir token verecek.
+**Neredeyiz?** 2.1'de girişi iki sözlükle denedik. Şimdi aynı işi gerçek sunucuya, server.py dosyasına yazıyoruz. Ece kullanıcı adını ve parolasını gönderecek, sunucu ona bir token verecek.
 
-**Kodda ne değişiyor?** Üç yer, hepsi server.py dosyasında:
-- **1. satırdan 9. satıra kadar** import satırları var. 1. satırdaki secrets tokeni üretecek. 9. satırdaki verify_password parolayı kontrol edecek.
-- **10. satırda** LoginData modeli başlıyor. Bu, Ece'nin göndereceği gövde: 13. satırda kullanıcı adı, 14. satırda parola. 17. satırdaki UserPublic modelini ise 2.3'te kullanacağız.
-- **21. satırda** giriş işlemi başlıyor. Adresi login. Bu bölümün asıl kısmı bu.
+**Dosyaya üç şey ekliyoruz:**
+- **1. satırdan 9. satıra kadar:** Import satırları.
+- **10. satırdan 19. satıra kadar:** İki model. LoginData, Ece'nin göndereceği gövde: kullanıcı adı ve parola. UserPublic modelini 2.3'te kullanacağız.
+- **20. satırdan 33. satıra kadar:** Giriş işleminin kendisi.
 
-**Ece giriş yapınca ne oluyor?** Satır satır izleyelim. Ece'nin numarası 1:
-1. **22. satır:** Ece'nin gönderdiği kullanıcı adı ve parola, login_data parametresine geliyor.
-2. **24 ve 25. satır:** Sunucu, kullanıcı tablosunda adı Ece olan kaydı arıyor ve buluyor. Bu kayıtta Ece'nin numarası ve parolasının özeti var.
-3. **27. satır:** Gönderilen parolayı bu özetle kontrol ediyor. Kontrolü Deney 1'deki verify_password yapıyor. Parola doğru, devam ediyoruz.
-4. **30. satır:** Rastgele bir token üretiyor ve yanına Ece'nin numarasını koyuyor: 1. 31 ve 32. satır bunu token tablosuna yazıyor.
-5. **33. satır:** Tokeni Ece'ye gönderiyor.
+**Ece giriş yapınca ne oluyor?**
+1. **24 ve 25. satır:** Sunucu, kullanıcı tablosunda Ece'yi arıyor ve buluyor. Ece'nin numarası 1.
+2. **27. satır:** Gönderilen parolayı, tablodaki özetle kontrol ediyor. Parola doğru.
+3. **30. satır:** Rastgele bir token üretiyor ve yanına 1 yazıyor. 31 ve 32. satır bunu token tablosuna kaydediyor.
+4. **33. satır:** Tokeni Ece'ye gönderiyor.
 
-En önemlisi 30. satır. Token ile Ece arasındaki bağ burada kuruluyor. Sunucu bu tokeni bir daha gördüğünde yanındaki 1'e bakacak ve isteğin Ece'den geldiğini anlayacak.
+En önemlisi 30. satır. Tokenin Ece'nin olduğu burada yazılıyor. Bu token geri geldiğinde sunucu yanındaki 1'e bakacak.
 
-**2.1'deki örnekle aynı iş.** Örnekte parolayı 12. satır kontrol ediyordu, tokeni 14. satır üretiyordu, 15. satır da sözlüğe yazıyordu. Burada sözlüğün yerinde tablo var. Bir de yeni kontrol var: Bu adda bir kullanıcı kayıtlı mı? Örnekte buna bakmamıştık.
+**Giriş başarısız olursa?** Kullanıcı yoksa ya da parola yanlışsa 28. satır çalışıyor. İstek 401 alıyor ve token üretilmiyor. Yanıt iki durumda da aynı: Kullanıcı adı ya da parola yanlış. "Böyle bir kullanıcı yok" deseydik, dışarıdan biri kimlerin kayıtlı olduğunu öğrenebilirdi.
 
-**Giriş başarısız olursa?** 27. satır iki şeye bakıyor:
-- Kullanıcı tabloda yoksa parolaya hiç bakmıyor. Çünkü karşılaştıracak bir özet de yok.
-- Kullanıcı varsa ama parola yanlışsa, kontrol burada kalıyor.
+**Akla gelen iki soru:**
+- **21. satırda neden POST var?** Parola gövdede gitmeli. GET kullansaydık parola adreste görünürdü. Adresler de sunucunun kayıtlarına ve tarayıcının geçmişine yazılıyor.
+- **Token neden rastgele?** Tokeni gönderen kişi, o kullanıcı sayılıyor. Tokenler bir, iki, üç diye gitseydi Can, Ece'nin tokenini kolayca tahmin ederdi.
 
-İki durumda da 28. satır çalışıyor. İstek 401 alıyor ve token üretilmiyor.
-
-**28. satır neyin yanlış olduğunu neden söylemiyor?** Yanıt iki durumda da aynı: Kullanıcı adı ya da parola yanlış. "Böyle bir kullanıcı yok" deseydik, dışarıdan biri tek tek ad deneyip kimlerin kayıtlı olduğunu öğrenebilirdi.
-
-**21. satırda neden POST var?** Parola gövdede gitmeli. GET isteği kullansaydık parola adreste görünürdü. Adresler sunucunun kayıtlarına ve tarayıcının geçmişine yazılıyor.
-
-**30. satırdaki token neden rastgele?** Tokeni gönderen kişi, o kullanıcı sayılıyor. Tokenler bir, iki, üç diye gitseydi Can, Ece'nin tokenini kolayca tahmin ederdi. 32 karakterlik rastgele bir metni ise tahmin edemez.
-
-**33. satırdaki yanıtta ne var?** İki alan: tokenin kendisi ve türü. Türü bearer, yani "taşıyıcı": Bu tokeni taşıyan, o kullanıcı sayılır. Bu alan adlarını biz uydurmadık; token veren servisler ortak kullanıyor.
-
-**Bölümün sonunda:** Birinci adım tamam. Sunucu parolayı kontrol edip token verebiliyor. Ama o tokenle gelen birini henüz tanımıyor. Onu 2.3'te yazacağız, ikisini birlikte 2.4'te deneyeceğiz.
+**Bölümün sonunda:** Birinci adım tamam. Sunucu parolayı kontrol edip token verebiliyor. Ama o tokenle gelen birini henüz tanımıyor. Bu da 2.3'ün işi.
 
 ### 2.3 "Ben kimim?" işlemi
 
