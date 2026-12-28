@@ -300,20 +300,30 @@ Sonuç 12. satırda: On dokuz test de geçti.
 
 ### 3.2 Erişim tablosunu teste çevir
 
-**Ne yapıyoruz?** Tablodaki kural şu: Yorumu yalnızca sahibi değiştirebilir. Bunu bir testle deniyoruz:
+**Neredeyiz?** İşlem Ece için çalışıyor. Şimdi aynı isteği Can göndersin. Kurala göre yorumu yalnızca sahibi değiştirebilir, yani Can'ın isteği reddedilmeli.
+
+**Test ne yapıyor?**
 - **3. satır:** Can, Ece'nin yorumunun puanını 1 yapmak istiyor.
-- **4. satır:** 403 bekliyoruz.
-- **7. satır:** Puanın hâlâ 5 olduğunu kontrol ediyoruz.
+- **4. satır:** 403 bekliyoruz: "Seni tanıyorum, ama iznin yok."
+  - **Doğrusu:** İsteği yorumun sahibi göndermeli. Ece gönderirse yanıt 200 olur ve puan değişir.
+- **7. satır:** Puanın hâlâ 5 olduğuna bakıyoruz.
 
-**Doğrusu:** Yorumu sahibi değiştirmeli. Can'ın yerine Ece'nin başlığını gönderseydik yanıt 200 olur ve puan değişirdi.
+**Çalıştıralım.** 8. satırdaki komutla. Test kaldı. Nedeni 15. satırda: 200 geldi, 403 bekliyorduk.
 
-**Çalıştırınca:** 15. satıra bak. 403 bekliyorduk, 200 geldi. Can, Ece'nin yorumunu değiştirdi.
+**Test kaldıysa Can yorumu nasıl değiştirdi?** Kalan şey Can'ın isteği değil, bizim beklentimiz:
+- **Can'ın isteği başarılı oldu.** Sunucu 200 döndü. Ece'nin puanı 5'ten 1'e indi.
+- **Test bu yüzden kaldı.** Test, sunucunun Can'ı reddetmesini bekliyordu. Sunucu reddetmedi.
 
-**Nasıl oldu?** İşlem yalnızca "Giriş yaptın mı?" diye sordu. Can giriş yapmıştı. "Bu yorum senin mi?" diye soran yok. Yani giriş yapan herkes, herkesin yorumunu değiştirebiliyor.
+3.3'te kodu düzeltince tersi olacak: Can'ın isteği reddedilecek, test geçecek.
 
-**Bu açığın bir adı var:** nesne düzeyinde yetki hatası. API'lerde en sık bulunan açık bu. Özel bir araç da gerekmiyor. Adresin sonunda yorumun numarası var. O sayıyı 1, 2, 3 diye değiştiren biri başkalarının kayıtlarına ulaşıyor.
+**Nasıl oldu?** İşlem yalnızca "Kim gönderdi?" diye sordu. Can'ın tokeni geçerliydi, cevap Can. "Bu yorum Can'ın mı?" diye soran olmadı. 3.1'deki eksik buydu: user geliyordu, ama hiçbir yerde kullanılmıyordu.
 
-**Bölümün sonunda:** Açığı bulduk ve bir testle gösterdik. 3.3'te kapatacağız.
+**Neden tehlikeli?** Can'ın özel bir araca ihtiyacı yok. Adresin sonunda yorumun numarası var. O sayıyı 1, 2, 3 diye değiştirerek herkesin yorumuna ulaşabilir. Bu açığın adı nesne düzeyinde yetki hatası. API'lerde en sık görülen açık bu.
+
+**Bölümün sonunda:** Giriş istemek yetmedi. Eksik soruyu 3.3'te ekleyeceğiz.
+
+**Akla gelen soru:**
+- **"Nesne düzeyinde" ne demek?** Nesne burada tek bir kayıt, örneğin 1 numaralı yorum. Can yorum değiştirme işlemini kullanabilir. Ama bu yorumu değiştiremez. İznin her kayıt için ayrıca sorulması gerekiyor.
 
 ### 3.3 Düzelt
 
