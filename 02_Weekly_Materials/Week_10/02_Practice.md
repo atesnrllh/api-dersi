@@ -362,7 +362,7 @@ FAILED test_server.py::test_reader_cannot_edit_other_review - assert 200 == 403
 ========================= 1 failed, 19 passed in 7.09s =========================
 ```
 
-Can, Ece'nin yorumunun puanını `5` yerine `1` yaptı ve `200` aldı. İşlem gerçekten giriş gerektiriyor: Tokensiz istek `401` alır. Ama giriş yapan **her** kullanıcı, **her** yorumu değiştirebiliyor. Fonksiyon "kim?" sorusunu soruyor, "bu yorum onun mu?" sorusunu sormuyor.
+Can, Ece'nin yorumunun puanını `5` yerine `1` yaptı ve `200` aldı. Test bu yüzden kaldı: Can'ın isteğinin reddedilmesini bekliyordu, istek ise başarılı oldu. İşlem gerçekten giriş gerektiriyor: Tokensiz istek `401` alır. Ama giriş yapan **her** kullanıcı, **her** yorumu değiştirebiliyor. Fonksiyon "kim?" sorusunu soruyor, "bu yorum onun mu?" sorusunu sormuyor.
 
 Bu, API'lerde en sık bulunan açık. Adı **nesne düzeyinde yetki hatası (broken object level authorization)**: Kullanıcı, adresteki kimliği değiştirerek (`/reviews/1`, `/reviews/2`, ...) başkalarının kayıtlarına ulaşabiliyor. Açığı bulmak için özel bir araç gerekmiyor; adresteki sayıyı değiştirmek yetiyor.
 

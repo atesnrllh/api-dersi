@@ -327,24 +327,26 @@ Sonuç 12. satırda: On dokuz test de geçti.
 
 ### 3.3 Düzelt
 
-**Ne yapıyoruz?** delete_review fonksiyonundaki sahip kontrolünü update_review fonksiyonuna da ekliyoruz. Yeri önemli: yorumu bulduktan sonra, değiştirmeden önce.
+**Neredeyiz?** Can, Ece'nin yorumunu değiştirebiliyor, çünkü işlem "Bu yorum onun mu?" diye sormuyor. Şimdi bu soruyu ekliyoruz. Yorum silen işlemde zaten var; aynısını yorum değiştiren işleme de yazıyoruz.
+
+**Nereye?** Yorumu bulduktan sonra, değiştirmeden önce. Yani 404 kontrolünün hemen altına.
 - **1. satır:** İki numarayı karşılaştırıyor: yorumun sahibi ve isteği gönderen.
-- **2. satır:** Numaralar farklıysa 403 dönüyor.
-- **3. satır:** Fonksiyonun açıklama satırı da yeni kuralı söylüyor.
+- **2. satır:** Numaralar farklıysa 403 dönüyor. Yorum değişmiyor.
+- **3. satır:** Fonksiyonun üstündeki açıklamayı da yeni kurala göre yazıyoruz.
 
-**1. satırı iki kişiyle deneyelim.** Yorumun sahibi 1, yani Ece:
-- **Can:** Numarası 2. Farklı, 403 alıyor. Puan 5 kalıyor.
-- **Ece:** Numarası 1. Aynı, yorumunu değiştirebiliyor. Yanıt 200.
+**İki kişiyle deneyelim.** Yorumun sahibi 1, yani Ece:
+- **Can:** Numarası 2. 1 ile 2 farklı, 403 alıyor. Puan 5 kalıyor.
+- **Ece:** Numarası 1. 1 ile 1 aynı, puanını değiştirebiliyor. Yanıt 200.
 
-Sonuç 4. satırda: Yirmi test de geçti.
+**Testler ne diyor?** Can'ın isteği artık reddediliyor. Test de bunu bekliyordu, o yüzden geçiyor. Sonuç 4. satırda: Yirmi test de geçti.
 
-**Deney 3'ün sonunda:** Bir kaydı değiştiren ya da silen her işlem üç soru sormalı:
-- Bu isteği kim gönderdi? Bilinmiyorsa 401.
-- Böyle bir kayıt var mı? Yoksa 404.
-- Bu kayıt onun mu? Değilse 403.
+**Deney 3'ün sonunda:** Bir kaydı değiştiren ya da silen işlem üç şey sormalı:
+- **Bu isteği kim gönderdi?** Bilinmiyorsa 401.
+- **Böyle bir kayıt var mı?** Yoksa 404.
+- **Bu kayıt onun mu?** Değilse 403.
 
 **Akla gelen soru:**
-- **Ece'nin kendi yorumunu değiştirdiği bir test bu açığı bulur muydu?** Hayır. Ece'nin isteği kontrol olsa da olmasa da başarılı olur. Açığı görmek için başka birinin, yani Can'ın isteğini göndermek gerekiyor.
+- **Ece'nin kendi yorumunu değiştirdiği bir test bu açığı bulur muydu?** Hayır. Ece'nin isteği bu kontrol olmadan da başarılı oluyordu. Açığı görmek için isteği başka biri göndermeli.
 
 ---
 
