@@ -236,21 +236,21 @@ Bu süreyle bir kullanıcı için bir milyon tahmin yaklaşık 13 saat sürer. 9
 
 ## Deney 2 — Giriş ve token
 
-**Neredeydik?** Deney 1'de kullanıcıları veritabanına ekledik. Ece'nin numarası 1, Can'ın numarası 2. Tabloda parolalarının kendisi değil, tuzlu özeti duruyor. Token tablosunu da kurduk, ama içi henüz boş.
+**Neredeydik?** Deney 1'de Ece'yi ve Can'ı veritabanına ekledik. Ece'nin numarası 1, Can'ın numarası 2.
 
-**Eksik olan ne?** Sunucu artık Ece diye bir kullanıcı olduğunu biliyor. Ama bir istek geldiğinde, onu Ece'nin gönderip göndermediğini bilmiyor. İstekte bunu kanıtlayan bir şey yok. Yani tablodaki Ece ile gelen istek arasında bir bağ yok. Bu deneyde o bağı kuruyoruz.
+**Sorun ne?** Sunucuya bir istek geliyor. Bunu Ece mi gönderdi, Can mı? Sunucu hâlâ bilmiyor.
 
-**Bağı nasıl kuruyoruz?** İki adımda:
-1. **Giriş, bir kez.** Ece kullanıcı adını ve parolasını gönderiyor. Sunucu parolayı tablodaki özetle kontrol ediyor. Parola doğruysa rastgele bir token üretiyor. Token tablosuna şunu yazıyor: Bu token, 1 numaralı kullanıcının. Sonra tokeni Ece'ye veriyor.
-2. **Sonraki her istek.** Ece artık parolasını değil, tokeni gönderiyor. Sunucu tokeni tabloda arıyor ve yanında 1 yazdığını görüyor. 1 numara Ece. Demek ki bu isteği Ece gönderdi.
+**Nasıl çözüyoruz?** İki adımda:
+1. **Ece bir kez giriş yapıyor.** Kullanıcı adını ve parolasını gönderiyor. Parola doğruysa sunucu ona bir token veriyor. Token, rastgele bir metin. Sunucu tablosuna da yazıyor: Bu token 1 numaranın.
+2. **Ece sonraki isteklerde yalnızca tokeni gönderiyor.** Sunucu tablosuna bakıyor: Bu token 1 numaranın. 1 numara Ece. Demek ki isteği Ece gönderdi.
 
-**Bu deneyde sırayla ne yapıyoruz?**
-- **2.1'de** şu soruya cevap veriyoruz: Ece'nin zaten bir parolası var, o zaman token neden gerekli? Cevabı küçük bir örnekle görüyoruz.
-- **2.2'de** birinci adımı yazıyoruz: giriş işlemi. Parola yanlışsa sunucu token vermiyor, 401 dönüyor.
-- **2.3'te** ikinci adımı yazıyoruz: tokenden kullanıcıyı bulmak. Bunu denemek için "Ben kimim?" diye soran küçük bir işlem ekliyoruz.
-- **2.4'te** sunucuyu başlatıp ikisini de deniyoruz.
+**Bu deneyde ne yapacağız?**
+- **2.1:** Parola varken token neden gerekli? Küçük bir örnekle göreceğiz.
+- **2.2:** Birinci adımı, yani girişi yazacağız.
+- **2.3:** İkinci adım için hazır kodu okuyacağız. Sonra "Ben kimim?" işlemini yazacağız.
+- **2.4:** Sunucuyu başlatıp hepsini deneyeceğiz.
 
-**Deneyin sonunda ne değişecek?** Sunucu, haftanın birinci sorusuna ilk kez cevap verebilecek: Bu isteği gönderen kim? Token yoksa ya da tabloda bulunmuyorsa cevap veremeyecek ve 401 dönecek. Deney 3'te yorumu yazan okurun adını da bu yolla bulacağız.
+**Deneyin sonunda:** Sunucu, isteği kimin gönderdiğini tokenden bilecek. Token yoksa ya da geçersizse 401 dönecek.
 
 ### 2.1 Parola varken token neden var?
 
