@@ -576,7 +576,9 @@ def login(login_data: LoginData):
 
 ### 2.3 "Ben kimim?" işlemi
 
-Giriş yapan kullanıcının kendisini görebileceği bir işlem ekleyelim: `GET /me`. Bu işlem, isteği gönderen kullanıcıyı tokenden bulup döndürecek; böylece sunucunun bizi tokenden tanıdığını göreceğiz. Token gövdede ya da adreste değil, isteğin bir başlığında gider. Yanıtların olduğu gibi isteklerin de başlıkları vardır; kimlik bilgisi için olanın adı `Authorization`: `Authorization: Bearer <token>`.
+Giriş yapan kullanıcının kendisini görebileceği bir işlem ekleyelim: `GET /me`. Bu işlem, isteği gönderen kullanıcıyı tokenden bulup döndürecek; böylece sunucunun bizi tokenden tanıdığını göreceğiz. Token gövdede ya da adreste değil, isteğin bir **başlığında** gider. Yanıtların olduğu gibi isteklerin de başlıkları vardır: Her başlık bir ad ve bir değerdir. Her istekte gövde olmaz, adres ise sunucunun kayıtlarına yazılır; başlık her isteğe eklenebilir.
+
+HTTP'nin kimlik bilgisi için ayırdığı başlık `Authorization`: `Authorization: Bearer <token>`. Değerin başına bilginin türü yazılır. Bizim türümüz `Bearer`, yani "taşıyıcı": Bu tokeni kim taşıyorsa, sunucu onu o kullanıcı sayar.
 
 Tokenden kullanıcıyı bulan kısım hazır `auth.py` dosyasında; 2.1'deki `who_is` fonksiyonunun gerçek hâli. Onu bir kez yazıyoruz ve korumak istediğimiz her işlemde kullanacağız: Deney 3'te yorum yazmada, Deney 4'te yorum silmede. Önce bu dosyayı oku:
 

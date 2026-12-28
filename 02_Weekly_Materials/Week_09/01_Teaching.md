@@ -306,37 +306,34 @@ En önemlisi 30. satır. Tokenin Ece'nin olduğu burada yazılıyor. Bu token ge
 
 ### 2.3 "Ben kimim?" işlemi
 
-**Neredeyiz?** Birinci adımı 2.2'de yazdık: Ece giriş yapıyor ve bir token alıyor. Şimdi ikinci adımı yazıyoruz: Ece bu tokenle geri geldiğinde sunucu onu tanıyacak.
+**Neredeyiz?** 2.2'de birinci adımı yazdık: Ece giriş yapıyor ve bir token alıyor. Şimdi ikinci adım: Ece bu tokenle geri geldiğinde sunucu onu tanıyacak.
 
-**Bunu nasıl göreceğiz?** Küçük bir işlem ekliyoruz. Adresi me, yani "ben". İstemci "Ben kimim?" diye soruyor. Sunucu da tokene bakıp cevap veriyor: Sen 1 numarasın, adın Ece.
+**Ne yapıyoruz?** Önce hazır auth.py dosyasını okuyoruz. Tokenden kullanıcıyı bulan kod orada. Sonra server.py dosyasına küçük bir işlem ekliyoruz. Adresi me, yani "ben". İstemci "Ben kimim?" diye soruyor, sunucu tokene bakıp cevap veriyor.
 
-**Token isteğin neresinde gidiyor?** Gövdede değil, adreste de değil. Authorization adlı başlıkta gidiyor. Başlıkta önce Bearer kelimesi, sonra bir boşluk, sonra token yazıyor.
+**Token isteğin neresinde?** Gövdede ya da adreste değil, Authorization adlı başlıkta. Başlıkta önce Bearer kelimesi, sonra bir boşluk, sonra token yazıyor.
 
-**Sunucu Ece'yi nasıl tanıyor?** Bu işi hazır auth.py dosyasındaki get_current_user fonksiyonu yapıyor. 2.1'deki who_is fonksiyonunun gerçeği bu. Ece'nin tokeniyle izleyelim:
-1. **11. satır:** Fonksiyon, başlıktaki tokeni alıyor. Başlığı okuyan parça 7. satırdaki HTTPBearer. Bu, FastAPI'nin hazır bir parçası.
-2. **13. satır:** Tokeni token tablosunda arıyor ve satırını buluyor. O satırda tokenin yanında 1 yazıyor.
-3. **18. satır:** Kullanıcı tablosunda 1 numaralı kaydı alıyor. Bu kayıt Ece. Fonksiyon Ece'yi döndürüyor.
+**Sunucu Ece'yi nasıl tanıyor?** Bu işi get_current_user fonksiyonu yapıyor. 2.1'deki who_is fonksiyonunun gerçeği bu:
+1. **11. satır:** Başlıktaki tokeni alıyor. Başlığı onun için 7. satırdaki HTTPBearer okuyor.
+2. **13. satır:** Tokeni token tablosunda arıyor ve buluyor. Yanında 1 yazıyor.
+3. **18. satır:** Kullanıcı tablosundan 1 numarayı alıyor ve döndürüyor: Ece.
 
 İstekte Ece'nin adı da yok, parolası da. Sunucu onu yalnızca tokenden buldu.
 
-**Tanıyamazsa ne oluyor?** İki durum var, ikisi de 401:
-- **Başlık hiç yoksa:** İsteği 7. satırdaki HTTPBearer reddediyor. Tabloya bakılmıyor bile.
-- **Token uydurmaysa ya da silindiyse:** 13. satır tabloda bir şey bulamıyor. İsteği 16. satır reddediyor.
+**Tanıyamazsa?** İki durum var, ikisi de 401:
+- **Başlık yoksa:** İsteği 7. satırdaki HTTPBearer reddediyor.
+- **Token tabloda yoksa:** İsteği 16. satır reddediyor.
 
-**Şimdi bunu /me işlemine bağlayalım.** İşlemin fonksiyonu 21. satırdaki read_me. Tek bir parametresi var: user. Bu parametreyi istemci göndermiyor. 21. satırdaki Depends, FastAPI'ye şunu söylüyor: Bu parametrenin değerini get_current_user bulsun.
+**Şimdi kendi işlemimiz: read_me.** 21. satırda user adlı bir parametresi var. Bunu istemci göndermiyor. Depends, FastAPI'ye şunu söylüyor: Önce get_current_user fonksiyonunu çalıştır, bulduğu kullanıcıyı buraya koy. Kullanıcı bulunamazsa read_me hiç çalışmıyor. Bu yüzden içinde yeniden kontrol yok; 22. satır yalnızca kullanıcıyı döndürüyor.
 
-Yani read_me fonksiyonunu biz çağırmıyoruz, FastAPI çağırıyor. Çağırmadan önce de kullanıcıyı buluyor. Föyde bu iş üç satırla özetleniyor. Bu üç satırı yalnızca okuyoruz, dosyaya eklemiyoruz:
-- **23. satır:** Başlıktan tokeni oku. Başlık yoksa istek burada 401 alır.
-- **24. satır:** Tokenden kullanıcıyı bul. Token tabloda yoksa istek burada 401 alır.
-- **25. satır:** Bulunan kullanıcıyla read_me'yi çağır.
+Föydeki 23, 24 ve 25. satır bu sırayı özetliyor: başlığı oku, kullanıcıyı bul, read_me'yi çağır. Bu üç satırı yalnızca okuyoruz, dosyaya eklemiyoruz.
 
-İlk iki satırdan biri isteği reddederse üçüncüye gelinmiyor, yani read_me hiç çalışmıyor. O yüzden read_me'nin içinde "Bu kişi giriş yaptı mı?" diye sormuyoruz. Oraya gelindiyse yapmıştır. 22. satır yalnızca kullanıcıyı döndürüyor.
+**Yanıtta ne var?** Yalnızca numara ve ad. 20. satırdaki UserPublic modelinde parola özeti için bir alan yok, o yüzden özet yanıta girmiyor.
 
-**Bu kontrol neden ayrı bir fonksiyonda?** Aynı kontrol başka işlemlerde de gerekecek. Deney 3'te yorum yazarken, Deney 4'te yorum silerken yine "Bu isteği gönderen kim?" diye soracağız. Kontrolü her işlemde yeniden yazmıyoruz; o işlemin fonksiyonuna 21. satırdaki parametreyi eklemek yetiyor.
+**Bölümün sonunda:** İki adım da tamam. Aynı kontrolü Deney 3'te yorum yazarken, Deney 4'te yorum silerken de kullanacağız. Yeniden yazmayacağız; 21. satırdaki parametreyi eklemek yetecek. Şimdi 2.4'te hepsini deneyeceğiz.
 
-**Yanıtta ne var?** Yalnızca numara ve ad. Bunu 20. satırdaki UserPublic sağlıyor. Ece'nin kaydında parolasının özeti de var, ama bu modelde öyle bir alan yok. Bu yüzden özet yanıta girmiyor.
-
-**Bölümün sonunda:** İki adım da tamam. Sunucu girişte token veriyor, sonraki istekte o tokenden kullanıcıyı buluyor. Şimdi 2.4'te sunucuyu başlatıp ikisini de deneyeceğiz.
+**Akla gelen iki soru:**
+- **Bearer ne demek?** "Taşıyıcı" demek: Bu tokeni kim taşıyorsa, sunucu onu o kullanıcı sayar. Authorization başlığında önce bilginin türü yazılır. Bizim türümüz Bearer.
+- **Token neden başlıkta?** Başlık, isteğe eklenen kısa bir bilgi: bir ad ve bir değer. Her istekte gövde olmaz, adres de kayıtlara yazılır. Başlık ise her isteğe eklenebilir. Authorization, HTTP'nin kimlik bilgisi için ayırdığı başlık.
 
 ### 2.4 curl ile dene
 
