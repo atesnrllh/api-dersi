@@ -159,18 +159,27 @@ Her istek için bir test yazıyoruz. Test, sunucudan "hayır" cevabını bekliyo
 
 ### 2.1 Rol bir alan
 
-**Ne yapıyoruz?** database.py dosyasında kullanıcı tablosuna bir alan ekliyoruz, sonra ilk kütüphaneciyi yazıyoruz.
-- **8. satır:** Yeni alan is_librarian, yani "kütüphaneci mi?". Değeri ya True ya False. Bir şey yazılmazsa False.
-- **9. satır:** Selin'i ekliyoruz. is_librarian değeri True. Ece ve Can için bir şey yazmıyoruz; onlar okur olarak kalıyor.
-- **10. satır:** reset_db.py dosyasının son satırı. Artık üç kullanıcı sayıyor.
+**Neredeyiz?** Birinci adımdayız: rolü yazmak. Sunucu Can'ın kim olduğunu biliyor, ama kütüphaneci olup olmadığını bilmiyor. Bu bilgiyi kullanıcı tablosuna ekliyoruz.
 
-Sonra 11. satırdaki komutla veritabanını sıfırlıyoruz. 12. satır üç kullanıcının da yazıldığını söylüyor. Numaralar sırayla: Ece 1, Can 2, Selin 3.
+**Ne değişiyor?**
+- **8. satır:** Kullanıcı tablosuna yeni bir alan geliyor: is_librarian. Anlamı "Kütüphaneci mi?" Cevap True ya da False, yani evet ya da hayır. Bir şey yazmazsak False oluyor.
+- **9. satır:** Selin'i ekliyoruz. Onun için True yazıyoruz.
+- **10. satır:** reset_db.py dosyasının son satırı. Artık iki değil, üç kullanıcı diyor.
 
-**Bölümün sonunda:** Kimin kütüphaneci olduğu artık tabloda yazıyor. Ama bu bilgiye bakan bir kod henüz yok. Bu da 2.2'nin işi.
+**Tablo şimdi şöyle:**
+- **1, Ece:** Kütüphaneci değil.
+- **2, Can:** Kütüphaneci değil.
+- **3, Selin:** Kütüphaneci.
+
+Ece ve Can'ın satırlarına dokunmadık. Bir şey yazmadığımız için ikisi de okur olarak kaldı.
+
+**Çalıştıralım.** 11. satırdaki komut veritabanını sıfırlıyor. 12. satırda sonucu görüyoruz: üç kullanıcı.
+
+**Bölümün sonunda:** Kimin kütüphaneci olduğu artık tabloda yazıyor. Ama kimse bu bilgiye bakmıyor; Can hâlâ kitap silebilir. Bakan fonksiyonu 2.2'de yazacağız.
 
 **Akla gelen iki soru:**
-- **Neden varsayılan False?** Yeni bir kullanıcı eklerken bu alanı yazmayı unutabiliriz. Varsayılan False ise kullanıcı okur olur, bir zararı olmaz. Varsayılan True olsaydı, unuttuğumuz her kullanıcı kitapları silebilirdi.
-- **Veritabanını neden sıfırlıyoruz?** Tabloya yeni bir sütun geldi. Sıfırlama tabloyu silip yeni hâliyle kuruyor.
+- **Boş bırakınca neden False oluyor?** Yeni bir kullanıcı eklerken bu alanı unutabiliriz. False ise kişi okur kalır, bir zararı olmaz. True olsaydı, unuttuğumuz herkes kitapları silebilirdi.
+- **Veritabanını neden sıfırlıyoruz?** Eski tabloda bu sütun yok. Sıfırlama tabloları silip yeni hâliyle kuruyor.
 
 ### 2.2 "Bu kullanıcı kütüphaneci mi?"
 
