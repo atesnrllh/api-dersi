@@ -204,22 +204,27 @@ Cevap evetse 6. satır kişiyi döndürüyor ve istek yoluna devam ediyor.
 
 ### 2.3 Kitap işlemlerini koru
 
-**Ne yapıyoruz?** server.py dosyasında iki şey yapıyoruz. Önce import satırına get_current_librarian adını ekliyoruz. Sonra dört kitap işleminin dekoratörüne aynı ayarı yazıyoruz.
+**Neredeyiz?** Üçüncü adımdayız: soruyu kitap işlemlerine bağlamak. Fonksiyon hazır, ama henüz onu çağıran yok.
 
-**Hangi dört işlem?** Föydeki tabloda yan yana duruyorlar:
-- **create_book:** Kitap ekliyor.
-- **delete_book:** Kitap siliyor.
-- **replace_book:** Kitabın tamamını değiştiriyor.
-- **update_book:** Kitabın bir kısmını değiştiriyor.
+**Ne değişiyor?** Yalnızca server.py dosyası. İki iş yapıyoruz:
+1. **Import satırı:** get_current_librarian adını ekliyoruz.
+2. **Dört dekoratör:** Kitap ekleyen, silen, tümüyle değiştiren ve kısmen değiştiren işlemlere aynı ayarı yazıyoruz. Yeni hâlleri föydeki tabloda.
 
-Kitap okuyan işlemlere dokunmuyoruz, çünkü okumak herkese açık.
+Kitapları okuyan işlemlere dokunmuyoruz, çünkü okumak herkese açık.
 
-**Eklediğimiz ayar ne diyor?** Adı dependencies, içinde get_current_librarian var. FastAPI'ye şunu söylüyor: Bu işlemden önce kütüphaneci kontrolünü çalıştır. Kontrolden geçemeyen istekte işlemin fonksiyonu hiç çalışmıyor. Fonksiyonların içini değiştirmiyoruz.
+**Eklediğimiz ayar ne diyor?** Adı dependencies. İçinde get_current_librarian var. Anlamı şu: "Bu işleme başlamadan önce kütüphaneci mi diye sor."
 
-**Bölümün sonunda:** Dört kitap işlemi de korunuyor. Şimdi 2.4'te testlere bakacağız.
+**Can yine 57 numaralı kitabı silmek istesin:**
+1. İstek geliyor. FastAPI önce get_current_librarian fonksiyonunu çalıştırıyor.
+2. Tokenden Can bulunuyor. Kütüphaneci değil, yanıt 403.
+3. Kitabı silen delete_book hiç çalışmıyor. Kitap yerinde kalıyor.
+
+Aynı isteği Selin gönderirse kontrolden geçiyor. O zaman delete_book çalışıyor ve kitap siliniyor.
+
+**Bölümün sonunda:** Dört kitap işlemi de artık kütüphaneci istiyor. Fonksiyonların içinde tek satır bile değişmedi. Testlerin ne diyeceğine 2.4'te bakacağız.
 
 **Akla gelen soru:**
-- **Yorum yazarken kontrolü parametreye yazmıştık. Burada neden dekoratöre yazıyoruz?** Yorum yazan fonksiyona kullanıcı gerekiyordu, çünkü yoruma onun adını yazıyordu. Kitap silen fonksiyona ise kullanıcı gerekmiyor; yalnızca kontrolün yapılması yetiyor. Dekoratöre yazınca kontrol yine önce çalışıyor, ama kullanıcı fonksiyona verilmiyor.
+- **Yorum yazan işlemde Depends parametrede duruyordu. Burada neden dekoratörde?** Yorum yazarken kişinin kendisi gerekiyordu, çünkü yoruma onun adını yazıyorduk. Kitap silerken yalnızca izni var mı diye bakıyoruz. Kontrol yine önce çalışıyor, ama kişi fonksiyona verilmiyor.
 
 ### 2.4 Testler
 
