@@ -1,0 +1,419 @@
+# Hafta 10 — Ders Anlatımı
+
+Bu dosya, [uygulama föyünü](02_Practice.md) büyük resimle anlatır. Her bölümde üç şeyi söyler: Neredeydik, şimdi ne yapıyoruz ve neden yapıyoruz. Kısa cümlelerle yazıldı; sesli okumaya uygundur.
+
+**Satır numaraları:** Kodu anlatırken satır numarası söylüyoruz. Bu numaralar föydeki kod kutularının solunda yazıyor ve her bölümde birden başlıyor. Okurken ya da dinlerken föyün aynı bölümünü yanında açık tut.
+
+---
+
+## Bölüm 0: Kim neyi yapabilir?
+
+**Neredeydik?** Sunucu artık isteği kimin gönderdiğini tokenden buluyor. Bunu yorumlarda kullanıyoruz: Yorum yazmak için giriş gerekiyor, bir yorumu da yalnızca sahibi silebiliyor.
+
+**Sorun ne?** Kitaplar hâlâ korumasız. Giriş bile yapmamış biri kitap ekleyebilir, değiştirebilir ve bütün kitapları silebilir.
+
+**Bu hafta ne yapıyoruz?** Kimin neyi yapabileceğini belirliyoruz. Bunun adı erişim denetimi; İngilizcesi access control. Föydeki tabloda üç tür kullanıcı var:
+- **Giriş yapmamış biri:** Kitapları ve yorumları okuyabilir. Başka bir şey yapamaz.
+- **Okur, yani Ece ve Can:** Yorum da yazabilir. Yalnızca kendi yorumunu değiştirebilir ve silebilir.
+- **Kütüphaneci, yani Selin:** Kitap ekleyebilir, değiştirebilir, silebilir ve kullanıcı listesini görebilir. Ama başkasının yorumuna o da dokunamaz.
+
+**Tablodaki her "Hayır" önemli.** Her "Hayır", sunucunun reddetmesi gereken bir istek. Örneğin Can bir kitabı silmek isterse sunucu reddetmeli. Testlerimiz şimdiye kadar daha çok "Bu işlem çalışıyor mu?" diye sordu. Bu hafta daha çok "Sunucu bu isteği reddediyor mu?" diye soracak. Güvenlik açıkları genellikle burada saklanır, çünkü bu istekleri kimse denemez.
+
+**Haftanın sorusu:** API'min yalnızca izin verdiğim istekleri yaptığından nasıl emin olurum?
+
+### Haftanın planı
+
+- **Deney 1:** Reddedilmesi gereken üç isteği test olarak yazacağız. Bugün üçü de başarılı oluyor; bunu göreceğiz.
+- **Deney 2:** Kütüphaneci rolünü ekleyeceğiz ve kitap işlemlerini yalnızca ona açacağız.
+- **Deney 3:** Giriş isteyen, ama yine de Can'ın Ece'nin yorumunu değiştirmesine izin veren bir işlemi düzelteceğiz.
+- **Deney 4:** Doğru kişiye açık olan, ama yanıtında gizli bir bilgi taşıyan bir işlemi düzelteceğiz.
+
+**Neden bu sıra?** Önce açığı görüyoruz, sonra kapatıyoruz. Her deneyde aynı yolu izliyoruz: Test yaz, kaldığını gör, kodu düzelt, testin geçtiğini gör.
+
+**Ödev:** README belgesini güncelleyeceksin, kütüphaneciye yorum silme izni vereceksin ve tokenlere süre koyacaksın.
+
+### Başlamadan önce: Birkaç kelime
+
+- **Rol:** Kullanıcının türü. Bizde iki rol var: okur ve kütüphaneci. Bir kullanıcının ne yapabileceği rolüne bağlı.
+- **401 ile 403:** 401, "Seni tanımıyorum" demek. 403, "Seni tanıyorum, ama iznin yok" demek. İkisini bu hafta çok kullanacağız.
+- **Dekoratör:** Fonksiyonun hemen üstündeki, app ile başlayan satır. İşlemin adresini ve ayarlarını yazar.
+- **Bağımlılık:** FastAPI'nin işlemden önce çalıştırdığı fonksiyon. Kodda Depends olarak yazılır. Örneğin get_current_user, tokenden kullanıcıyı buluyor.
+- **Yanıt modeli:** Yanıtta hangi alanların görüneceğini söyleyen liste. Listede olmayan alan yanıta girmez. Kodda response_model olarak yazılır.
+
+### 0.1 Başlangıç dosyaları
+
+**Ne yapıyoruz?** Hafta 9'un sonundaki altı dosyayla başlıyoruz: server.py, database.py, reset_db.py, passwords.py, auth.py ve test_server.py. Test dosyasında on altı test var.
+
+Kendi dosyalarından emin değilsen başlangıç klasöründekileri al. Föydeki çıktılar o dosyalarla alındı.
+
+**Hafta 9'un ödevini yaptıysan:** Yazdığın işlemler ve testler dosyanda kalabilir. Yalnızca test sayın föydekinden fazla çıkar.
+
+### 0.2 Veritabanını başlat
+
+**Ne yapıyoruz?** 1. satırdaki komutla veritabanını başlatıyoruz. Bu hafta yeni paket kurmuyoruz.
+
+**Akılda kalsın:** Bilgisayarını kapatıp açtıysan bu komutu yeniden çalıştırman gerekiyor. Sunucuyu ise bu hafta hiç başlatmıyoruz; bütün istekleri testler gönderiyor.
+
+---
+
+## Deney 1 — Başarısız olması gereken istekler
+
+**Neredeydik?** Kuralları tabloya yazdık. Örneğin kitabı yalnızca kütüphaneci silebilir.
+
+**Sorun ne?** Tabloya yazmak yetmiyor. Sunucu bu kuralları bilmiyor. Bunu tahmin etmek yerine deneyip göreceğiz.
+
+**Nasıl göreceğiz?** Reddedilmesi gereken üç istek seçiyoruz ve her biri için bir test yazıyoruz. Test, sunucudan "hayır" cevabı bekliyor.
+
+**Bu deneyde ne yapacağız?**
+- **1.1:** Üç testi yazacağız.
+- **1.2:** Çalıştıracağız ve üçünün de kaldığını göreceğiz.
+
+**Deneyin sonunda:** Açığın nerede olduğunu testlerle görmüş olacağız. Kodu Deney 2'de düzelteceğiz.
+
+### 1.1 Üç test
+
+**Ne yapıyoruz?** Test dosyasının sonuna üç test ekliyoruz. Üçü de 57 numaralı kitaba yapılmaması gereken bir şey yapmaya çalışıyor:
+- **2. satır, giriş yapmadan kitap silmek:** 3. satırdaki istekte token yok. 4. satır 401 bekliyor: Seni tanımıyorum.
+  - **Doğrusu:** Kitabı bir kütüphaneci silmeli. O zaman yanıt 204 olur.
+- **11. satır, okurun kitap silmesi:** 12. satırda isteği Can gönderiyor. 13. satır 403 bekliyor: Seni tanıyorum, ama iznin yok.
+  - **Doğrusu:** Can'ın yerine kütüphanecinin tokenini göndermek. Kütüphaneciyi Deney 2'de ekleyeceğiz.
+- **20. satır, okurun kitabı değiştirmesi:** 21. satırda Can kitabın adını değiştirmek istiyor. 22. satır yine 403 bekliyor.
+  - **Doğrusu:** Adı da kütüphaneci değiştirmeli. O zaman yanıt 200 olur.
+
+**Her test neden iki kez bakıyor?** Önce yanıta bakıyor, sonra kitaba. 7 ve 16. satır kitabın hâlâ yerinde olduğunu, 25. satır da adının değişmediğini kontrol ediyor. Sunucu "hayır" deyip kitabı yine de silmiş olabilirdi. Yalnızca yanıta bakmak yetmez.
+
+**Bölümün sonunda:** Üç kuralı test olarak yazdık. Şimdi sunucunun bu kurallara uyup uymadığına bakacağız.
+
+**Akla gelen soru:**
+- **Kodu düzeltmeden neden test yazıyoruz?** Testin önce kaldığını, düzeltmeden sonra geçtiğini görmek istiyoruz. O zaman testin gerçekten bu kuralı kontrol ettiğinden emin oluruz.
+
+### 1.2 Çalıştır
+
+**Ne yapıyoruz?** 1. satırdaki komutla testleri çalıştırıyoruz.
+
+**Çıktıya bakalım.** 2. satırın sonunda üç tane F var: Yeni üç test de kaldı. Nedenleri şöyle:
+- **8. satır:** 401 bekliyorduk, 204 geldi. Giriş yapmamış biri kitabı sildi.
+- **13. satır:** 403 bekliyorduk, 204 geldi. Can kitabı sildi.
+- **18. satır:** 403 bekliyorduk, 200 geldi. Can kitabın adını değiştirdi.
+
+**Kod mu yanlış, test mi?** Bu kez kod yanlış. Testler istediğimiz kuralı söylüyor, sunucu ise ona uymuyor. Kodu düzelteceğiz.
+
+**Bu neden iyi bir haber?** Sunucu hiçbir hata vermedi. Yalnızca yapmaması gereken bir şeyi yaptı ve bunu sessizce yaptı. Test yazmasaydık açığı bir gün başkası bulurdu.
+
+**Deney 1'in sonunda:**
+- Erişim kuralları da test edilir. Test, "Bu istek reddedilmeli" der.
+- Böyle bir test iki şeye bakar: Sunucu reddetti mi ve veri aynı kaldı mı?
+
+---
+
+## Deney 2 — Kütüphaneci rolü
+
+**Neredeydik?** Deney 1'de üç test kaldı. Can da, giriş yapmamış biri de kitap silebiliyor.
+
+**Sorun ne?** Sunucu Can'ı tanıyor, ama kütüphaneci olup olmadığını bilmiyor. Kullanıcı tablosunda böyle bir bilgi yok.
+
+**Nasıl çözüyoruz?** Üç adımda:
+1. **Rolü tabloya yazıyoruz.** Her kullanıcının yanında "Kütüphaneci mi?" bilgisi olacak.
+2. **Rolü kontrol eden bir fonksiyon yazıyoruz.** Kullanıcı kütüphaneci değilse 403 dönecek.
+3. **Bu kontrolü dört kitap işlemine ekliyoruz.** Eklemek, silmek, tümüyle değiştirmek ve kısmen değiştirmek.
+
+**Bu deneyde ne yapacağız?**
+- **2.1:** Birinci adım: rol alanı ve ilk kütüphanecimiz Selin.
+- **2.2:** İkinci adım: rolü kontrol eden fonksiyon.
+- **2.3:** Üçüncü adım: kitap işlemlerini korumak.
+- **2.4:** Testleri çalıştırmak ve eski testleri yeni kurala göre güncellemek.
+
+**Deneyin sonunda:** Kitapları yalnızca Selin değiştirebilecek. Deney 1'in üç testi de geçecek.
+
+### 2.1 Rol bir alan
+
+**Ne yapıyoruz?** database.py dosyasında kullanıcı tablosuna bir alan ekliyoruz, sonra ilk kütüphaneciyi yazıyoruz.
+- **8. satır:** Yeni alan is_librarian, yani "kütüphaneci mi?". Değeri ya True ya False. Bir şey yazılmazsa False.
+- **9. satır:** Selin'i ekliyoruz. is_librarian değeri True. Ece ve Can için bir şey yazmıyoruz; onlar okur olarak kalıyor.
+- **10. satır:** reset_db.py dosyasının son satırı. Artık üç kullanıcı sayıyor.
+
+Sonra 11. satırdaki komutla veritabanını sıfırlıyoruz. 12. satır üç kullanıcının da yazıldığını söylüyor. Numaralar sırayla: Ece 1, Can 2, Selin 3.
+
+**Bölümün sonunda:** Kimin kütüphaneci olduğu artık tabloda yazıyor. Ama bu bilgiye bakan bir kod henüz yok. Bu da 2.2'nin işi.
+
+**Akla gelen iki soru:**
+- **Neden varsayılan False?** Yeni bir kullanıcı eklerken bu alanı yazmayı unutabiliriz. Varsayılan False ise kullanıcı okur olur, bir zararı olmaz. Varsayılan True olsaydı, unuttuğumuz her kullanıcı kitapları silebilirdi.
+- **Veritabanını neden sıfırlıyoruz?** Tabloya yeni bir sütun geldi. Sıfırlama tabloyu silip yeni hâliyle kuruyor.
+
+### 2.2 "Bu kullanıcı kütüphaneci mi?"
+
+**Neredeyiz?** Rol tabloda duruyor. Şimdi ona bakan fonksiyonu yazıyoruz. auth.py dosyasının sonuna ekliyoruz. Adı get_current_librarian.
+
+**Fonksiyon sırayla iki soru soruyor:**
+1. **Kim gönderdi?** 2. satırdaki user parametresi cevaplıyor. Önce get_current_user çalışıyor ve tokenden kullanıcıyı buluyor. Token yoksa ya da geçersizse istek burada 401 alıyor.
+2. **Kütüphaneci mi?** 3. satır kullanıcının rolüne bakıyor. Değilse 4. satır 403 dönüyor.
+
+İkisinden de geçerse 6. satır kullanıcıyı döndürüyor.
+
+**Üç kişiyle deneyelim:**
+- **Giriş yapmamış biri:** Birinci soruda kalıyor. 401.
+- **Can:** Sunucu onu tanıyor, ama kütüphaneci değil. 403.
+- **Selin:** İkisinden de geçiyor. İşlem çalışıyor.
+
+**Bölümün sonunda:** Kontrol hazır. Ama hiçbir işlem onu henüz kullanmıyor. Şimdi 2.3'te kitap işlemlerine ekleyeceğiz.
+
+**Akla gelen soru:**
+- **Neden önce kimliğe, sonra role bakıyoruz?** Kim olduğunu bilmediğin birinin rolüne bakamazsın.
+
+### 2.3 Kitap işlemlerini koru
+
+**Ne yapıyoruz?** server.py dosyasında iki şey yapıyoruz. Önce import satırına get_current_librarian adını ekliyoruz. Sonra dört kitap işleminin dekoratörüne aynı ayarı yazıyoruz.
+
+**Hangi dört işlem?** Föydeki tabloda yan yana duruyorlar:
+- **create_book:** Kitap ekliyor.
+- **delete_book:** Kitap siliyor.
+- **replace_book:** Kitabın tamamını değiştiriyor.
+- **update_book:** Kitabın bir kısmını değiştiriyor.
+
+Kitap okuyan işlemlere dokunmuyoruz, çünkü okumak herkese açık.
+
+**Eklediğimiz ayar ne diyor?** Adı dependencies, içinde get_current_librarian var. FastAPI'ye şunu söylüyor: Bu işlemden önce kütüphaneci kontrolünü çalıştır. Kontrolden geçemeyen istekte işlemin fonksiyonu hiç çalışmıyor. Fonksiyonların içini değiştirmiyoruz.
+
+**Bölümün sonunda:** Dört kitap işlemi de korunuyor. Şimdi 2.4'te testlere bakacağız.
+
+**Akla gelen soru:**
+- **Yorum yazarken kontrolü parametreye yazmıştık. Burada neden dekoratöre yazıyoruz?** Yorum yazan fonksiyona kullanıcı gerekiyordu, çünkü yoruma onun adını yazıyordu. Kitap silen fonksiyona ise kullanıcı gerekmiyor; yalnızca kontrolün yapılması yetiyor. Dekoratöre yazınca kontrol yine önce çalışıyor, ama kullanıcı fonksiyona verilmiyor.
+
+### 2.4 Testler
+
+**Ne yapıyoruz?** 1. satırdaki komutla testleri çalıştırıyoruz. Bu kez yalnızca kalan testlerin kısa listesini istiyoruz.
+
+**Çıktıda ne görüyoruz?** 2. satırdaki son üç nokta, Deney 1'in üç testi. Artık geçiyorlar. Ama altı eski test kaldı ve hepsi 401 aldı:
+- **5. satır:** Yeni kitap eklemek. 201 bekliyordu.
+- **6. satır:** Puanı 7 olan bir kitap eklemek. 422 bekliyordu.
+- **7. satır:** Kitabın puanını değiştirmek. 200 bekliyordu.
+- **8. satır:** Kitabın adını null yapmak. 422 bekliyordu.
+- **9. satır:** Kitap silmek. 204 bekliyordu.
+- **10. satır:** Kitabın tamamını değiştirmek. 200 bekliyordu.
+
+**Neden kaldılar?** Bu testler kitaplara dokunuyor, ama token göndermiyor. Eskiden bu serbestti, artık değil. Yani kod doğru, testler eski kurala göre yazılmış.
+
+**Doğrusu:** Altısında da kitap isteğine Selin'in başlığını ekliyoruz. Başlığı login_as hazırlıyor. Değişecek satırlar föydeki tabloda. O zaman altı test de beklediği cevabı alıyor. 12. satırda sonuç var: On dokuz test de geçti.
+
+**Deney 2'nin sonunda:**
+- Rol, kullanıcının yanında duran bir bilgi. Varsayılanı en az yetkili olan, yani okur.
+- Önce kimlik kontrol ediliyor, sonra rol. Kimlik yoksa 401, rol uygun değilse 403.
+- Kitapları artık yalnızca kütüphaneci değiştirebiliyor.
+
+**Akla gelen soru:**
+- **6 ve 8. satırda gövde hatalıydı. Neden 422 değil de 401 geldi?** Sunucu önce tokene bakıyor, gövdeye sonra. Token olmayınca gövdeye hiç bakmadı.
+
+---
+
+## Deney 3 — Giriş yapmak yetmez
+
+**Neredeydik?** Kitapları koruduk. Orada tek soru yetiyordu: Bu kişi kütüphaneci mi?
+
+**Sorun ne?** Yorumlarda rol yetmiyor. Ece de Can da okur; ikisinin rolü aynı. Ama Can, Ece'nin yorumuna dokunamamalı. Yani "Bu kişi kim?" sorusundan sonra bir soru daha gerekiyor: Bu yorum onun mu?
+
+**Bu deneyde ne yapacağız?** Bir ekip arkadaşımız yorum değiştirme işlemini yazmış. "Giriş istiyor, yani güvenli" diyor. Bunu kontrol edeceğiz:
+- **3.1:** Onun kodunu ekleyip okuyacağız.
+- **3.2:** Can'ın Ece'nin yorumunu değiştirip değiştiremediğini bir testle göreceğiz.
+- **3.3:** Eksik kontrolü ekleyeceğiz.
+
+**Deneyin sonunda:** Bir yorumu yalnızca sahibi değiştirebilecek. Giriş istemenin tek başına neden yetmediğini de göreceğiz.
+
+### 3.1 Yorumu değiştirme işlemi
+
+**Ne yapıyoruz?** server.py dosyasına ekip arkadaşımızın iki parçasını ekliyoruz: bir model ve bir işlem.
+
+**Model, ReviewUpdate:** 1. satırda başlıyor. İstemcinin gönderebileceği iki alan var: 4. satırda yorum, 5. satırda puan. İkisini birden göndermek zorunlu değil; yalnızca puanı göndermek de olur.
+
+**İşlem, update_review.** Ece yorumunun puanını değiştirmek istiyor. Satır satır izleyelim:
+1. **8. satır:** Token kontrol ediliyor. Token yoksa 401.
+2. **10. satır:** Yorum aranıyor. Yoksa 13. satır 404 dönüyor.
+3. **15. satır:** Yalnızca gönderilen alan değişiyor. Ece puanı gönderdiyse yorumun metni aynı kalıyor.
+4. **16. satır:** Değişiklik veritabanına yazılıyor. 18. satır yorumun yeni hâlini döndürüyor.
+
+**Bir şey eksik. Bulabilir misin?** Bu fonksiyonu yorum silen delete_review ile karşılaştır. İpucu: 8. satırda user geliyor, ama aşağıda hiç kullanılmıyor.
+
+**Bölümün sonunda:** İşlem çalışıyor ve giriş istiyor. Güvenli olup olmadığına 3.2'de bakacağız.
+
+### 3.2 Erişim tablosunu teste çevir
+
+**Ne yapıyoruz?** Tablodaki kural şu: Yorumu yalnızca sahibi değiştirebilir. Bunu bir testle deniyoruz:
+- **3. satır:** Can, Ece'nin yorumunun puanını 1 yapmak istiyor.
+- **4. satır:** 403 bekliyoruz.
+- **7. satır:** Puanın hâlâ 5 olduğunu kontrol ediyoruz.
+
+**Doğrusu:** Yorumu sahibi değiştirmeli. Can'ın yerine Ece'nin başlığını gönderseydik yanıt 200 olur ve puan değişirdi.
+
+**Çalıştırınca:** 15. satıra bak. 403 bekliyorduk, 200 geldi. Can, Ece'nin yorumunu değiştirdi.
+
+**Nasıl oldu?** İşlem yalnızca "Giriş yaptın mı?" diye sordu. Can giriş yapmıştı. "Bu yorum senin mi?" diye soran yok. Yani giriş yapan herkes, herkesin yorumunu değiştirebiliyor.
+
+**Bu açığın bir adı var:** nesne düzeyinde yetki hatası. API'lerde en sık bulunan açık bu. Özel bir araç da gerekmiyor. Adresin sonunda yorumun numarası var. O sayıyı 1, 2, 3 diye değiştiren biri başkalarının kayıtlarına ulaşıyor.
+
+**Bölümün sonunda:** Açığı bulduk ve bir testle gösterdik. 3.3'te kapatacağız.
+
+### 3.3 Düzelt
+
+**Ne yapıyoruz?** delete_review fonksiyonundaki sahip kontrolünü update_review fonksiyonuna da ekliyoruz. Yeri önemli: yorumu bulduktan sonra, değiştirmeden önce.
+- **1. satır:** İki numarayı karşılaştırıyor: yorumun sahibi ve isteği gönderen.
+- **2. satır:** Numaralar farklıysa 403 dönüyor.
+- **3. satır:** Fonksiyonun açıklama satırı da yeni kuralı söylüyor.
+
+**1. satırı iki kişiyle deneyelim.** Yorumun sahibi 1, yani Ece:
+- **Can:** Numarası 2. Farklı, 403 alıyor. Puan 5 kalıyor.
+- **Ece:** Numarası 1. Aynı, yorumunu değiştirebiliyor. Yanıt 200.
+
+Sonuç 4. satırda: Yirmi test de geçti.
+
+**Deney 3'ün sonunda:** Bir kaydı değiştiren ya da silen her işlem üç soru sormalı:
+- Bu isteği kim gönderdi? Bilinmiyorsa 401.
+- Böyle bir kayıt var mı? Yoksa 404.
+- Bu kayıt onun mu? Değilse 403.
+
+**Akla gelen soru:**
+- **Ece'nin kendi yorumunu değiştirdiği bir test bu açığı bulur muydu?** Hayır. Ece'nin isteği kontrol olsa da olmasa da başarılı olur. Açığı görmek için başka birinin, yani Can'ın isteğini göndermek gerekiyor.
+
+---
+
+## Deney 4 — Yanıtta ne var?
+
+**Neredeydik?** Şimdiye kadar hep istekle ilgilendik: Kim gönderdi, bunu yapabilir mi?
+
+**Sorun ne?** İstek doğru kişiden gelse bile yanıtta görünmemesi gereken bir bilgi olabilir. Örneğin Selin kullanıcı listesini görebilir. Ama listede parolaların özetleri olmamalı.
+
+**Bu deneyde ne yapacağız?** Ekip arkadaşımız kullanıcı listesini veren bir işlem daha yazmış. Bu kez yanıtın içine bakacağız:
+- **4.1:** Onun kodunu ekleyip okuyacağız.
+- **4.2:** Yanıtta parola özeti olup olmadığını bir testle göreceğiz.
+- **4.3:** Yanıttan gizli alanları çıkaracağız.
+
+**Deneyin sonunda:** Selin kullanıcıların yalnızca numarasını ve adını görecek.
+
+### 4.1 Kullanıcı listesi
+
+**Ne yapıyoruz?** server.py dosyasının sonuna get_users işlemini ekliyoruz:
+- **2. satır:** Adresi users. Kütüphaneci kontrolü burada; 2.3'te kitap işlemlerine yazdığımız ayarın aynısı.
+- **5. satır:** Bütün kullanıcıları numara sırasıyla istiyor.
+- **6. satır:** Bulduğu kullanıcıları olduğu gibi döndürüyor.
+
+**Erişim kuralı doğru mu?** Evet. Giriş yapmamış biri 401, Can 403, Selin 200 alıyor.
+
+**Ama bir şey eksik. Bulabilir misin?** 2. satırı, kitapları döndüren işlemlerin dekoratörüyle karşılaştır. İpucu: Kullanıcı tablosunda yalnızca ad ve numara yok.
+
+**Bölümün sonunda:** Listeyi doğru kişi görüyor. Listede ne gördüğüne 4.2'de bakacağız.
+
+### 4.2 Yanıtı teste çevir
+
+**Ne yapıyoruz?** Selin olarak listeyi istiyoruz ve içinde parola özeti olmadığını kontrol ediyoruz:
+- **3. satır:** İsteği Selin gönderiyor.
+- **4. satır:** 200 bekliyoruz, çünkü Selin bu listeyi görebilir.
+- **6 ve 7. satır:** Listedeki her kullanıcıya tek tek bakıyor. İçinde password_hash adlı bir alan olmamalı.
+
+**Çalıştırınca:** Test kaldı. 15. satırda Ece'nin kaydı olduğu gibi görünüyor: adı, parolasının özeti, kütüphaneci olup olmadığı ve numarası.
+
+**Doğrusu:** Yanıtta her kullanıcının yalnızca numarası ve adı olmalı. Örneğin Ece için: numara 1, ad Ece.
+
+**Neden oldu?** İşlemin yanıt modeli yok. Yanıt modeli olmayınca FastAPI kaydın bütün alanlarını gönderiyor. Gizli olanları da.
+
+**Bölümün sonunda:** İstek doğru kişiden geldi, ama yanıt fazla şey söyledi. 4.3'te düzelteceğiz.
+
+**Akla gelen soru:**
+- **Özet zaten parola değil, görünse ne olur?** Özetten parolaya geri dönülemez, ama parola tahmin edilebilir. Selin'in hesabını ele geçiren biri bu listeyi alır. Sonra bir parola seçer, özetini hesaplar ve listedekiyle karşılaştırır. Tutmazsa sıradakini dener.
+
+### 4.3 Düzelt
+
+**Ne yapıyoruz?** Tek bir satırı değiştiriyoruz. 1. satırda dekoratöre yanıt modelini ekliyoruz: UserPublic listesi. Bu modelde iki alan var: numara ve ad. Listede olmayan alan yanıta girmiyor; parola özeti de böylece yanıttan çıkıyor.
+
+Sonuç 2. satırda: Yirmi bir test de geçti.
+
+**Deney 3 ile Deney 4'ün farkı:**
+- **Deney 3:** İsteği yapan kişi yanlıştı. Can, Ece'nin yorumuna dokunabiliyordu.
+- **Deney 4:** Kişi doğruydu, yanıt yanlıştı. Selin görmemesi gereken bir alanı görüyordu.
+
+**Deney 4'ün sonunda:** Erişim denetimi iki soru soruyor:
+- Kim hangi işlemi yapabilir?
+- Kim hangi alanı görebilir?
+
+İkinci sorunun cevabını yanıt modeli veriyor.
+
+---
+
+## Bölüm 5: Bu haftanın sonundaki dosyalar
+
+**Neredeyiz?** Deneyler bitti, yirmi bir test de geçiyor. Şimdi kendi dosyalarını kontrol ediyorsun. Bu hafta her birinde ne değişti?
+- **database.py:** Kullanıcı tablosuna is_librarian alanı ve başlangıç kullanıcılarına Selin eklendi.
+- **reset_db.py:** Yalnızca son satırı değişti; artık üç kullanıcı sayıyor.
+- **auth.py:** Kütüphaneci kontrolü, yani get_current_librarian eklendi.
+- **server.py:** Dört kitap işlemi artık kütüphaneci istiyor. Yorum değiştirme ve kullanıcı listesi işlemleri eklendi.
+- **test_server.py:** Beş yeni test yazıldı, altı eski test güncellendi.
+- **passwords.py:** Hiç değişmedi.
+
+**Nasıl kontrol edeceksin?** Önce testleri çalıştır. Geçmeyen varsa dosyanı ek nottaki tam hâliyle karşılaştır. Bir başka ek not da bu hafta gördüğümüz açıkların bilinen adlarını anlatıyor.
+
+---
+
+## Bölüm 6: Ödev
+
+**Neredeyiz?** Kod yeni kurallarla çalışıyor. Ama belge eski kuralları anlatıyor ve tokenlerin süresi hiç dolmuyor.
+
+**Ödevin üç parçası var:**
+- **6.1:** README belgesini güncelleyeceksin.
+- **6.2:** Kütüphaneciye yorum silme izni vereceksin.
+- **6.3:** Tokenlere bir saatlik süre koyacaksın.
+
+### 6.1 README belgesini güncellemek
+
+**Neden?** Belgeyi okuyan biri kitap eklemenin hâlâ herkese açık olduğunu sanır. Belgedeki komutu gönderince 401 alır.
+
+**Ne değişecek?** Beş bölüm:
+- **İşlemler:** Bu haftanın iki yeni işlemi eklenecek: yorumu değiştirmek ve kullanıcıları listelemek.
+- **Kimlik doğrulama:** Tablonun yerine föyün başındaki erişim tablosu gelecek. Başlangıç kullanıcılarına Selin eklenecek.
+- **Örnekler:** Kitap ekleyen, değiştiren ve silen komutlar artık token istiyor. Token Selin'in olmalı.
+- **Veritabanı:** Sıfırlama artık iki değil, üç kullanıcı yazıyor.
+- **Hata yanıtları:** 403 satırına bu haftanın iki yeni açıklaması eklenecek.
+
+### 6.2 Kendin yaz: kütüphaneci yorum silebilsin
+
+**Neden?** Kurallara aykırı bir yorumu birinin silebilmesi gerekiyor. Bu kişi kütüphaneci olacak. Ama yorumu değiştiremeyecek. Değiştirebilseydi, Ece'nin söylemediği bir şeyi Ece'nin adıyla yazabilirdi.
+
+**İstenenler:**
+1. **delete_review fonksiyonunu değiştir.** Yorumu sahibi de kütüphaneci de silebilsin. Can için kural aynı kalsın.
+2. **test_librarian_can_delete_any_review testini yaz.** Selin, Ece'nin yorumunu silsin ve 204 alsın. Sonra 42 numaralı kitabın yorum listesi boş olsun.
+3. **update_review fonksiyonuna dokunma.** Can için yazdığın testler geçmeye devam etmeli.
+
+**İpucu:** Yalnızca 403 dönen if satırı değişecek. Şimdi "sahibi değilse" diyor. Yeni hâli şöyle olmalı: Sahibi değilse ve kütüphaneci de değilse.
+
+**Kontrol et:** Sonuç 22 passed olmalı. Önceki haftaların ödev testleri varsa sayı daha fazla çıkar.
+
+### 6.3 Kendin yaz: tokenin süresi dolsun
+
+**Neden?** Şu an bir token silinene kadar geçerli. Çalınan bir token aylar sonra bile kullanılabilir.
+
+**İstenenler:**
+1. **Token tablosuna created_at alanını ekle.** Tokenin ne zaman üretildiğini tutsun.
+2. **get_current_user fonksiyonunu değiştir.** Token bir saatten eskiyse 401 dönsün, açıklaması "Token expired" olsun.
+3. **test_expired_token testini yaz.** Ece giriş yapsın. Tokenin üretildiği zamanı veritabanında iki saat geriye al. Aynı tokenle me adresini iste ve 401 bekle.
+
+**İpucu:** Testte iki saat beklemiyoruz; kaydı değiştirip token iki saat önce üretilmiş gibi gösteriyoruz. Zamanı veren ve süreyi hesaplayan Python parçaları föyün ipucunda.
+
+**Kontrol et:** 6.2 ile birlikte sonuç 23 passed olmalı.
+
+Cevaplar iki ek notta. Önce kendin dene, sonra karşılaştır.
+
+---
+
+## Bölüm 7: Haftanın sonu
+
+Föyün 7. bölümünde yedi soru var. Cevapları 7.1'de; önce kendin cevapla.
+
+**Haftanın sorusuna dönelim:** API'min yalnızca izin verdiğim istekleri yaptığından nasıl emin olurum? Cevap üç parçalı:
+- **Kuralları yaz.** Kim neyi yapabilir, kim neyi görebilir? Bu haftaki tablo bunun için.
+- **Her "Hayır" için bir test yaz.** Yalnızca doğru istekleri denersen açıkları göremezsin.
+- **Her işlemde doğru soruları sor.** Kim gönderdi, rolü uygun mu, kayıt onun mu, yanıtta ne görünüyor?
+
+**Bu hafta üç açık kapattık:**
+- **Deney 1 ve 2:** Herkes kitap silebiliyordu. Rol kontrolü ekledik.
+- **Deney 3:** Can, Ece'nin yorumunu değiştirebiliyordu. Sahip kontrolü ekledik.
+- **Deney 4:** Kullanıcı listesinde parola özetleri görünüyordu. Yanıt modeli ekledik.
+
+**Hafta 11'de ne var?** Uygulamamız şimdiye kadar yalnızca kendi bilgisayarımızda çalıştı. Hafta 11'de onu yayına alacağız ve çalıştığını nasıl izleyeceğimizi göreceğiz.
+
+Föyün son bölümünde resmî belgelerin bağlantıları var. Merak ettiğin konuyu oradan okuyabilirsin.

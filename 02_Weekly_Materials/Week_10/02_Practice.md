@@ -1,8 +1,10 @@
 # Hafta 10 — Uygulama Föyü
 
+> **Satır numaraları:** Kod kutularının solundaki sayılar satır numarasıdır; açıklamalar bu numaraları kullanır. Numaralar her bölümde (1.1, 1.2, …) 1'den başlar ve o bölümün bütün kutularında devam eder; kendi dosyandaki satır numaralarından farklıdır. Numaralar kodun parçası değildir; kodu kopyaladığında onlar gelmez.
+
 ## 0. Kim neyi yapabilir?
 
-Hafta 9'da sunucu, bir isteği kimin gönderdiğini öğrendi. Ama bu bilgiyi yalnızca yorumlarda kullanıyoruz. Kitap ekleme, değiştirme ve silme işlemleri hâlâ herkese açık: Token göndermeyen biri bile kataloğun bütün kitaplarını silebilir.
+Sunucumuz, bir isteği kimin gönderdiğini tokenden buluyor. Ama bu bilgiyi yalnızca yorumlarda kullanıyoruz. Kitap ekleme, değiştirme ve silme işlemleri hâlâ herkese açık: Token göndermeyen biri bile kataloğun bütün kitaplarını silebilir.
 
 Bir API'nin hangi kullanıcıya hangi işlemi yaptıracağını belirlemeye **erişim denetimi (access control)** denir. Kataloğumuz için istediğimiz kurallar şunlar:
 
@@ -33,6 +35,8 @@ Hafta 9'un sonundaki dosyalarla başla: `server.py`, `database.py`, `reset_db.py
 
 ### 0.2 Veritabanını başlat
 
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s1">
+
 ```bash
 docker start book-db
 ```
@@ -47,7 +51,9 @@ Bu hafta yeni paket kurmuyoruz.
 
 ### 1.1 Üç test
 
-Hafta 8'de bir hata bildirimini önce teste çevirmiş, sonra düzeltmiştik. Burada henüz bir bildirim yok; ama kuralı biliyoruz. `test_server.py` dosyasının sonuna üç test ekle:
+Kuralı önce test olarak yazacağız, kodu sonra düzelteceğiz. Test bugün kalır, düzeltmeden sonra geçerse kuralı gerçekten kontrol ettiğini biliriz. `test_server.py` dosyasının sonuna üç test ekle:
+
+<img align="left" width="24" height="508" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 # Erişim: tokensiz kitap silinemez.
@@ -77,13 +83,17 @@ def test_reader_cannot_patch_book():
     assert response.json()["title"] == "Veriyle İlk Adımlar"
 ```
 
-Hafta 9'daki `test_delete_other_users_review` testi gibi, her test iki şeyi kontrol ediyor: İsteğin reddedildiğini ve kitabın gerçekten değişmediğini.
+Her test iki şeyi kontrol ediyor: isteğin reddedildiğini (4, 13 ve 22. satır) ve kitabın gerçekten değişmediğini (7, 16 ve 25. satır). Yalnızca durum koduna bakmak yetmez: Sunucu `403` deyip kitabı yine de silmiş olabilirdi.
 
 ### 1.2 Çalıştır
+
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```bash
 python -m pytest --tb=short
 ```
+
+<img align="left" width="24" height="469" alt="" src="../Gorseller/satir_numaralari.svg#s2">
 
 ```text
 test_server.py ................FFF                                       [100%]
@@ -127,6 +137,8 @@ Bu testlerin kalması iyi bir haber: Açığı biz bulduk, testler de onu görü
 
 Kimin kütüphaneci olduğunu kullanıcının kaydında tutacağız. `database.py` dosyasında `User` modeline bir alan ekle ve açıklama satırını güncelle:
 
+<img align="left" width="24" height="173" alt="" src="../Gorseller/satir_numaralari.svg#s1">
+
 ```python
 # Kullanıcı tablosu: parolanın kendisi değil, özeti saklanır; kütüphaneciler kitapları değiştirebilir.
 class User(SQLModel, table=True):
@@ -140,7 +152,9 @@ class User(SQLModel, table=True):
 
 Varsayılan değer `False`: Yeni bir kullanıcı, açıkça kütüphaneci yapılmadıkça okurdur. İzinlerde varsayılan "hayır" olmalı; bir kullanıcıya fazladan bir hak vermek, onu bir haktan yoksun bırakmaktan daha tehlikelidir.
 
-`reset_database` fonksiyonunda Can'in satırının altına bir kütüphaneci ekle:
+`reset_database` fonksiyonunda Can'ın satırının altına bir kütüphaneci ekle:
+
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s9">
 
 ```python
         session.add(User(username="Selin", password_hash=hash_password("selin-parola"), is_librarian=True))
@@ -148,13 +162,19 @@ Varsayılan değer `False`: Yeni bir kullanıcı, açıkça kütüphaneci yapıl
 
 `reset_db.py` dosyasının son satırını güncelle:
 
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s10">
+
 ```python
 print("Database reset: 3 books, 1 review, 3 users")
 ```
 
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s11">
+
 ```bash
 python reset_db.py
 ```
+
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s12">
 
 ```text
 Database reset: 3 books, 1 review, 3 users
@@ -162,7 +182,9 @@ Database reset: 3 books, 1 review, 3 users
 
 ### 2.2 "Bu kullanıcı kütüphaneci mi?"
 
-Hafta 9'da `auth.py` dosyasını hazır kullanmıştık. Bu kez ona kendimiz bir fonksiyon ekliyoruz. `auth.py` dosyasının sonuna:
+`auth.py` dosyasındaki `get_current_user`, tokenden kullanıcıyı buluyor. Şimdi bu dosyaya, kullanıcının rolüne bakan bir fonksiyon ekliyoruz. `auth.py` dosyasının sonuna:
+
+<img align="left" width="24" height="134" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 # İsteği gönderen kullanıcı kütüphaneci değilse 403.
@@ -173,7 +195,7 @@ def get_current_librarian(user: User = Depends(get_current_user)):
     return user
 ```
 
-Bu fonksiyon da bir bağımlılık ve kendisi de bir bağımlılık kullanıyor: Önce `get_current_user` çalışır ve kullanıcıyı bulur; token yoksa ya da geçersizse istek orada `401` alır. Kullanıcı bulunursa `get_current_librarian` onun kütüphaneci olup olmadığına bakar; değilse `403`. Sıra, Hafta 9'daki ayrımın aynısı: Önce "kim?", sonra "yapabilir mi?".
+Bu fonksiyon da bir bağımlılık ve kendisi de bir bağımlılık kullanıyor: Önce `get_current_user` çalışır ve kullanıcıyı bulur; token yoksa ya da geçersizse istek orada `401` alır. Kullanıcı bulunursa `get_current_librarian` onun kütüphaneci olup olmadığına bakar; değilse `403`. Sıra önemli: Önce "kim?", sonra "yapabilir mi?". Kim olduğu bilinmeyen birinin rolüne bakılamaz.
 
 ### 2.3 Kitap işlemlerini koru
 
@@ -192,15 +214,19 @@ Kitap ekleyen, silen, tümüyle ve kısmen değiştiren dört işlemin dekoratö
 | `replace_book` | `@app.put("/books/{book_id}", response_model=BookPublic, dependencies=[Depends(get_current_librarian)])` |
 | `update_book` | `@app.patch("/books/{book_id}", response_model=BookPublic, dependencies=[Depends(get_current_librarian)])` |
 
-`dependencies=[...]`, Hafta 9'daki `user: User = Depends(...)` parametresinin başka bir yazımı. Fark şu: Bu işlemlerin fonksiyonları kullanıcıyı kullanmıyor; yalnızca isteğin bir kütüphaneciden gelip gelmediğinin kontrol edilmesini istiyoruz. Bağımlılığı dekoratöre yazınca FastAPI onu yine fonksiyondan önce çalıştırır, ama sonucunu fonksiyona vermez. Fonksiyonların kendisi değişmiyor.
+`dependencies=[...]`, `create_review` fonksiyonundaki `user: User = Depends(...)` parametresinin başka bir yazımı. Fark şu: Bu işlemlerin fonksiyonları kullanıcıyı kullanmıyor; yalnızca isteğin bir kütüphaneciden gelip gelmediğinin kontrol edilmesini istiyoruz. Bağımlılığı dekoratöre yazınca FastAPI onu yine fonksiyondan önce çalıştırır, ama sonucunu fonksiyona vermez. Fonksiyonların kendisi değişmiyor.
 
 ### 2.4 Testler
+
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```bash
 python -m pytest --tb=no
 ```
 
 `--tb=no` seçeneği hata izlerini hiç göstermez; yalnızca kalan testlerin kısa listesi kalır. Çok sayıda test kaldığında önce hangilerinin kaldığına bakmak için kullanışlı:
+
+<img align="left" width="24" height="213" alt="" src="../Gorseller/satir_numaralari.svg#s2">
 
 ```text
 test_server.py ..F.F.FF.F.F.......                                       [100%]
@@ -215,9 +241,9 @@ FAILED test_server.py::test_replace_book - assert 401 == 200
 ========================= 6 failed, 13 passed in 6.04s =========================
 ```
 
-Deney 1'in üç testi artık geçiyor. Ama altı eski test kaldı ve hepsi aynı nedenle: `401`. Bu testler kitap ekliyor, değiştiriyor ya da siliyor ve token göndermiyor. Hafta 9'un Deney 5'indeki durum: Kural bilerek değişti, testler eski kuralı kontrol ediyor.
+Deney 1'in üç testi artık geçiyor. Ama altı eski test kaldı ve hepsi aynı nedenle: `401`. Bu testler kitap ekliyor, değiştiriyor ya da siliyor ve token göndermiyor. Kod yanlış değil: Kuralı bilerek değiştirdik, bu testler ise eski kuralı ("kitapları herkes değiştirebilir") kontrol ediyor.
 
-`test_rating_out_of_range` ve `test_patch_null_title` testlerinin `422` yerine `401` aldığına dikkat et: Gövdedeki hatalı puana ve `null` ada bakılmadı. Bağımlılıklar, Hafta 8'deki 2. adımda gövdeden önce kontrol edilir; kimliği belirsiz bir isteğin gövdesine bakılmaz.
+`test_rating_out_of_range` ve `test_patch_null_title` testlerinin `422` yerine `401` aldığına dikkat et: Gövdedeki hatalı puana ve `null` ada bakılmadı. FastAPI bağımlılıkları gövdeden önce çalıştırır; kimliği belirsiz bir isteğin gövdesine bakılmaz.
 
 Altı testte kitap isteğine Selin'in başlığını ekle. Her testte değişen tek satır:
 
@@ -231,6 +257,8 @@ Altı testte kitap isteğine Selin'in başlığını ekle. Her testte değişen 
 | `test_replace_book` | `response = client.put("/books/73", json=new_book, headers=login_as("Selin", "selin-parola"))` |
 
 Testleri yeniden çalıştır:
+
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s12">
 
 ```text
 ============================== 19 passed in 6.42s ==============================
@@ -248,6 +276,8 @@ Testleri yeniden çalıştır:
 
 Ekip arkadaşın, okurların yorumlarını düzeltebilmesi için bir işlem yazdı. `server.py` dosyasında `ReviewPublic` modelinin altına onun modelini ekle:
 
+<img align="left" width="24" height="114" alt="" src="../Gorseller/satir_numaralari.svg#s1">
+
 ```python
 class ReviewUpdate(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
@@ -257,6 +287,8 @@ class ReviewUpdate(BaseModel):
 ```
 
 `delete_review` fonksiyonunun altına onun işlemini ekle:
+
+<img align="left" width="24" height="272" alt="" src="../Gorseller/satir_numaralari.svg#s6">
 
 ```python
 # Yorumu değiştirme: yalnızca gönderilen alanlar değişir; yorum yoksa 404.
@@ -274,11 +306,13 @@ def update_review(review_data: ReviewUpdate, book_id: int = Path(gt=0), review_i
         return review
 ```
 
-İşlem, Hafta 4'teki `update_book` ile Hafta 9'daki `delete_review` fonksiyonlarının birleşimi. `ReviewUpdate` modeli, Hafta 5'teki `BookUpdate` gibi: Alanlar gönderilmeyebilir, ama gönderilirse `null` olamaz. Ekip arkadaşın "Giriş gerektiriyor, yani güvenli." diyor.
+İşlem, `delete_review` ile `update_book` fonksiyonlarının birleşimi: Yorumu `delete_review` gibi buluyor, `update_book` gibi yalnızca gönderilen alanları değiştiriyor. `ReviewUpdate` modelinde alanlar gönderilmeyebilir, ama gönderilirse `null` olamaz. Ekip arkadaşın "Giriş gerektiriyor, yani güvenli." diyor.
 
 ### 3.2 Erişim tablosunu teste çevir
 
-Tablodaki kural: Yorumu yalnızca sahibi değiştirebilir. Bu kuralın başarısız olması gereken isteği, Can'in Ece'nin yorumunu değiştirmesi. Dosyanın sonuna ekle:
+Tablodaki kural: Yorumu yalnızca sahibi değiştirebilir. Bu kuralın başarısız olması gereken isteği, Can'ın Ece'nin yorumunu değiştirmesi. Dosyanın sonuna ekle:
+
+<img align="left" width="24" height="153" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 # Erişim: okur başkasının yorumunu değiştiremez.
@@ -290,9 +324,13 @@ def test_reader_cannot_edit_other_review():
     assert response.json()[0]["score"] == 5
 ```
 
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s8">
+
 ```bash
 python -m pytest --tb=short
 ```
+
+<img align="left" width="24" height="232" alt="" src="../Gorseller/satir_numaralari.svg#s9">
 
 ```text
 test_server.py ...................F                                      [100%]
@@ -314,7 +352,9 @@ Bu, API'lerde en sık bulunan açık. Adı **nesne düzeyinde yetki hatası (bro
 
 ### 3.3 Düzelt
 
-Hafta 9'da `delete_review` fonksiyonuna yazdığımız kontrolü buraya da ekle. `404` kontrolünün altına:
+`delete_review` fonksiyonundaki sahip kontrolünü buraya da ekle. `404` kontrolünün altına:
+
+<img align="left" width="24" height="55" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
         if review.user_id != user.id:
@@ -323,11 +363,15 @@ Hafta 9'da `delete_review` fonksiyonuna yazdığımız kontrolü buraya da ekle.
 
 Açıklama satırını da güncelle:
 
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s3">
+
 ```python
 # Yorumu değiştirme: yalnızca yorumu yazan kullanıcı değiştirebilir; yalnızca gönderilen alanlar değişir; yorum yoksa 404, başkasının yorumuysa 403.
 ```
 
 Testleri çalıştır:
+
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s4">
 
 ```text
 ============================== 20 passed in 6.74s ==============================
@@ -347,6 +391,8 @@ Bir kaydı değiştiren ya da silen her işlemde aynı iki soruyu sormak gerekir
 
 Ekip arkadaşın, kütüphanecilerin kullanıcıları görebilmesi için bir işlem daha yazdı. Dosyanın sonuna ekle:
 
+<img align="left" width="24" height="134" alt="" src="../Gorseller/satir_numaralari.svg#s1">
+
 ```python
 # Kullanıcı listesi: yalnızca kütüphaneciler görebilir.
 @app.get("/users", dependencies=[Depends(get_current_librarian)])
@@ -356,11 +402,13 @@ def get_users():
         return session.exec(statement).all()
 ```
 
-Erişim kuralı doğru: Okurlar ve tokensiz istekler bu listeyi göremez. Ama bir şey eksik. Okumadan önce kendin bulmaya çalış: Hafta 4'ten beri her işlemin dekoratöründe olan ve burada olmayan ne?
+Erişim kuralı doğru: Okurlar ve tokensiz istekler bu listeyi göremez. Ama bir şey eksik. Okumadan önce kendin bulmaya çalış: Kitap ve yorum döndüren bütün işlemlerin dekoratöründe olan, burada olmayan ne?
 
 ### 4.2 Yanıtı teste çevir
 
-Kütüphaneci kullanıcı listesini görebilir; ama listede parolaların özetleri olmamalı. Bir kütüphanecinin hesabı ele geçirilirse, özetler bütün kullanıcıların parolalarını tahmin etmeye çalışmak için kullanılabilir (Hafta 9, 1.1). Dosyanın sonuna ekle:
+Kütüphaneci kullanıcı listesini görebilir; ama listede parolaların özetleri olmamalı. Bir kütüphanecinin hesabı ele geçirilirse, özetler bütün kullanıcıların parolalarını tahmin etmek için kullanılabilir: Saldırgan bir parola seçer, özetini hesaplar ve listedekiyle karşılaştırır. Dosyanın sonuna ekle:
+
+<img align="left" width="24" height="153" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 # Kullanıcı listesi: parola özetleri yanıtta görünmez.
@@ -374,9 +422,13 @@ def test_users_hide_password_hash():
 
 `"password_hash" not in user`, sözlükte bu adla bir alan **olmadığını** kontrol eder. Test, listedeki her kullanıcı için bunu soruyor.
 
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s8">
+
 ```bash
 python -m pytest --tb=short
 ```
+
+<img align="left" width="24" height="213" alt="" src="../Gorseller/satir_numaralari.svg#s9">
 
 ```text
 test_server.py ....................F                                     [100%]
@@ -393,17 +445,21 @@ FAILED test_server.py::test_users_hide_password_hash - AssertionError: assert...
 
 Senin çıktındaki özet farklı olur. pytest, kalan karşılaştırmada sözlüğün tamamını gösterdi; yani yanıtın içinde ne olduğunu da: Ece'nin parolasının özeti ve kütüphaneci olup olmadığı.
 
-İşlemin dekoratöründe `response_model` yok. Yanıt modeli olmadan FastAPI, fonksiyonun döndürdüğü nesnenin **bütün** alanlarını JSON'a çevirir. Hafta 4'te `internal_note` alanını yanıtlardan gizlemek için yanıt modeli yazmıştık; Hafta 9'da da `/me` işlemi `UserPublic` modelini kullanıyor. Bu işlem kullanmıyor.
+İşlemin dekoratöründe `response_model` yok. Yanıt modeli olmadan FastAPI, fonksiyonun döndürdüğü nesnenin **bütün** alanlarını JSON'a çevirir. Öteki işlemler bu yüzden yanıt modeli kullanıyor: `BookPublic`, kitabın `internal_note` alanını yanıttan gizliyor; `/me` işlemi de `UserPublic` modeliyle parola özetini gizliyor. Bu işlem kullanmıyor.
 
 ### 4.3 Düzelt
 
 Dekoratöre yanıt modelini ekle:
+
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
 ```python
 @app.get("/users", response_model=list[UserPublic], dependencies=[Depends(get_current_librarian)])
 ```
 
 Testleri çalıştır:
+
+<img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s2">
 
 ```text
 ============================== 21 passed in 6.96s ==============================
@@ -433,7 +489,15 @@ Dosyaların tamamını [ek notta](04_Supplement_Final_Files.md) bulabilirsin. Bu
 
 ### 6.1 `README.md` belgesini güncellemek
 
-Hafta 9'da yazdığın `## Kimlik doğrulama` bölümündeki tabloyu, bu haftanın 0. bölümündeki erişim tablosuyla değiştir. Başlangıç kullanıcılarının satırına Selin'i ekle: `Selin` (`selin-parola`), kütüphaneci. `## Hata yanıtları` bölümündeki `403` satırına bu haftanın iki açıklamasını ekle: `Only librarians can do this` ve `You can only change your own reviews`.
+Kitap ekleyen, değiştiren ve silen işlemler artık bir kütüphanecinin tokenini istiyor. Belge eski hâliyle kalırsa okuyan kişi `401` alan komutlar gönderir. Beş bölümü güncelle:
+
+| Bölüm | Ne değişecek? |
+|---|---|
+| `## İşlemler` | Tabloya iki satır ekle: `PATCH /books/{book_id}/reviews/{review_id}` (yalnızca yorumu yazan kullanıcı) ve `GET /users` (yalnızca kütüphaneci). |
+| `## Kimlik doğrulama` | Tabloyu, bu haftanın 0. bölümündeki erişim tablosuyla değiştir. Başlangıç kullanıcılarının satırına Selin'i ekle: `Selin` (`selin-parola`), kütüphaneci. |
+| `## Örnekler` | Kitap ekleyen, değiştiren ve silen dört komuta `-H "Authorization: Bearer <token>"` ekle. Token Selin'in olmalı. |
+| `## Veritabanı` | Sıfırlama artık iki değil, üç kullanıcı yazıyor. |
+| `## Hata yanıtları` | `403` satırına bu haftanın iki açıklamasını ekle: `Only librarians can do this` ve `You can only change your own reviews`. |
 
 ### 6.2 Kendin yaz: kütüphaneci yorum silebilsin
 
@@ -453,7 +517,7 @@ Kodunu yazıp denedikten sonra [ek nottaki cevapla](05_Supplement_Exercise_6_2_A
 
 ### 6.3 Kendin yaz: tokenin süresi dolsun
 
-Hafta 9'daki tokenler hiç geçersiz olmuyor. Çalınan ya da unutulan bir token, silinene kadar kullanılabilir.
+Tokenlerin süresi hiç dolmuyor. Çalınan ya da unutulan bir token, silinene kadar kullanılabilir.
 
 **İstenenler:**
 
@@ -461,7 +525,7 @@ Hafta 9'daki tokenler hiç geçersiz olmuyor. Çalınan ya da unutulan bir token
 2. `get_current_user` fonksiyonu, bir saatten eski tokenleri `401` ve `{"detail": "Token expired"}` ile reddetsin.
 3. `test_expired_token` testini yaz: Ece olarak giriş yap; tokenin `created_at` değerini veritabanında iki saat geriye al; aynı tokenle `/me` iste ve `401` al.
 
-**İpucu:** Python'un `datetime` modülündeki `datetime.now(timezone.utc)` şu anki zamanı verir; `timedelta(hours=1)` bir saatlik süreyi gösterir. İki zamanın farkı da bir `timedelta` olur ve öteki süreyle karşılaştırılabilir. Testte zamanın geçmesini beklemek yerine, kaydı Hafta 7'nin Deney 5'indeki gibi `Session(engine)` ile doğrudan değiştirebilirsin.
+**İpucu:** Python'un `datetime` modülündeki `datetime.now(timezone.utc)` şu anki zamanı verir; `timedelta(hours=1)` bir saatlik süreyi gösterir. İki zamanın farkı da bir `timedelta` olur ve öteki süreyle karşılaştırılabilir. Testte zamanın geçmesini beklemek yerine, kaydı `test_delete_book_deletes_reviews` testindeki gibi `Session(engine)` ile doğrudan değiştirebilirsin.
 
 **Kontrol et:** 6.2 ile birlikte sonuç `23 passed` olmalı.
 
@@ -485,7 +549,7 @@ Kodunu yazıp denedikten sonra [ek nottaki cevapla](06_Supplement_Exercise_6_3_A
 2. Bir işlemin çalıştığını gösteren testler, yapmaması gereken bir şeyi yapıp yapmadığını göstermez. Açıklar, kimsenin denemediği isteklerde saklanır. Bir yetki testi hem isteğin reddedildiğini (`401` ya da `403`) hem de verinin değişmediğini kontrol etmelidir; yalnızca durum koduna bakan bir test, isteği reddettiği hâlde veriyi değiştiren bir kodu yakalamaz.
 3. İzinlerde varsayılan "hayır" olmalı. Yeni bir kullanıcının kütüphaneci olması için bunun açıkça yazılması gerekir. Varsayılan `True` olsaydı, bir kullanıcıyı eklerken alanı yazmayı unutmak ona kitapları silme hakkı verirdi.
 4. `get_current_librarian` bir bağımlılık ve bağımlılıklar gövdeden önce kontrol edilir. Kimliği belirsiz bir isteğin gövdesine bakılmaz; istek `401` ile reddedilir.
-5. İşlem kimliği doğruluyordu, ama yorumun isteği gönderen kullanıcıya ait olup olmadığına bakmıyordu: Giriş yapan her kullanıcı her yorumu değiştirebiliyordu. Ece'nin kendi yorumunu değiştiren bir test, kural olsa da olmasa da geçer. Açığı yalnızca başka bir kullanıcının, Can'in isteğini gönderen bir test görür.
+5. İşlem kimliği doğruluyordu, ama yorumun isteği gönderen kullanıcıya ait olup olmadığına bakmıyordu: Giriş yapan her kullanıcı her yorumu değiştirebiliyordu. Ece'nin kendi yorumunu değiştiren bir test, kural olsa da olmasa da geçer. Açığı yalnızca başka bir kullanıcının, Can'ın isteğini gönderen bir test görür.
 6. İkisi de FastAPI'nin bağımlılığı fonksiyondan önce çalıştırmasını sağlar. Parametre olarak yazılan bağımlılığın sonucu, yani kullanıcı, fonksiyona verilir. Dekoratöre yazılanın sonucu fonksiyona verilmez; fonksiyonun kullanıcıya ihtiyacı olmadığında kullanılır.
 7. Yanıt modeli yoktu. FastAPI kullanıcıların bütün alanlarını, parola özetleri dahil, yanıta koydu. `response_model=list[UserPublic]` satırı yanıtı yalnızca `id` ve `username` alanlarıyla sınırladı.
 
