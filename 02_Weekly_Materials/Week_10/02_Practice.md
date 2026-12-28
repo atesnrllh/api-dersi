@@ -33,6 +33,8 @@ Hafta 9'un sonundaki dosyalarla başla: `server.py`, `database.py`, `reset_db.py
 
 > **Hafta 9'un ödevini yaptıysan:** `/logout` ve `/me/reviews` işlemleri ve testleri dosyalarında kalabilir. Test sayıların föydekinden fazla olur.
 
+> **Güncel dosyalar:** Kodun değiştiği her bölümde, o değişikliğin yapılmış olduğu `.py` dosyasının bağlantısı var. Bağlantıyı aç, GitHub sayfasındaki **Download raw file** düğmesiyle dosyayı indir ve klasöründeki aynı adlı dosyanın yerine koy. Bağlantı yalnızca o bölümde değişen dosyayı verir; öteki dosyalar önceki bölümlerdeki hâliyle klasöründe durmalı. Bu dosyalarda Hafta 9'un ödevi yok: Ödevini `server.py` ve `test_server.py` dosyalarına yazdıysan önce onları yedekle.
+
 ### 0.2 Veritabanını başlat
 
 <img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s1">
@@ -82,6 +84,8 @@ def test_reader_cannot_patch_book():
     response = client.get("/books/57")
     assert response.json()["title"] == "Veriyle İlk Adımlar"
 ```
+
+**Güncel dosya:** [`test_server.py`](Step_Code/1.1/test_server.py)
 
 Her test iki şeyi kontrol ediyor: isteğin reddedildiğini (4, 13 ve 22. satır) ve kitabın gerçekten değişmediğini (7, 16 ve 25. satır). Yalnızca durum koduna bakmak yetmez: Sunucu `403` deyip kitabı yine de silmiş olabilirdi.
 
@@ -168,6 +172,8 @@ Varsayılan değer `False`: Yeni bir kullanıcı, açıkça kütüphaneci yapıl
 print("Database reset: 3 books, 1 review, 3 users")
 ```
 
+**Güncel dosyalar:** [`database.py`](Step_Code/2.1/database.py), [`reset_db.py`](Step_Code/2.1/reset_db.py)
+
 <img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s11">
 
 ```bash
@@ -195,6 +201,8 @@ def get_current_librarian(user: User = Depends(get_current_user)):
     return user
 ```
 
+**Güncel dosya:** [`auth.py`](Step_Code/2.2/auth.py)
+
 Bu fonksiyon da bir bağımlılık ve kendisi de bir bağımlılık kullanıyor: Önce `get_current_user` çalışır ve kullanıcıyı bulur; token yoksa ya da geçersizse istek orada `401` alır. Kullanıcı bulunursa `get_current_librarian` onun kütüphaneci olup olmadığına bakar; değilse `403`. Sıra önemli: Önce "kim?", sonra "yapabilir mi?". Kim olduğu bilinmeyen birinin rolüne bakılamaz.
 
 ### 2.3 Kitap işlemlerini koru
@@ -213,6 +221,8 @@ Kitap ekleyen, silen, tümüyle ve kısmen değiştiren dört işlemin dekoratö
 | `delete_book` | `@app.delete("/books/{book_id}", status_code=204, dependencies=[Depends(get_current_librarian)])` |
 | `replace_book` | `@app.put("/books/{book_id}", response_model=BookPublic, dependencies=[Depends(get_current_librarian)])` |
 | `update_book` | `@app.patch("/books/{book_id}", response_model=BookPublic, dependencies=[Depends(get_current_librarian)])` |
+
+**Güncel dosya:** [`server.py`](Step_Code/2.3/server.py)
 
 `dependencies=[...]`, `create_review` fonksiyonundaki `user: User = Depends(...)` parametresinin başka bir yazımı. Fark şu: Bu işlemlerin fonksiyonları kullanıcıyı kullanmıyor; yalnızca isteğin bir kütüphaneciden gelip gelmediğinin kontrol edilmesini istiyoruz. Bağımlılığı dekoratöre yazınca FastAPI onu yine fonksiyondan önce çalıştırır, ama sonucunu fonksiyona vermez. Fonksiyonların kendisi değişmiyor.
 
@@ -255,6 +265,8 @@ Altı testte kitap isteğine Selin'in başlığını ekle. Her testte değişen 
 | `test_patch_null_title` | `response = client.patch("/books/42", json={"title": None}, headers=login_as("Selin", "selin-parola"))` |
 | `test_delete_book_deletes_reviews` | `response = client.delete("/books/42", headers=login_as("Selin", "selin-parola"))` |
 | `test_replace_book` | `response = client.put("/books/73", json=new_book, headers=login_as("Selin", "selin-parola"))` |
+
+**Güncel dosya:** [`test_server.py`](Step_Code/2.4/test_server.py)
 
 Testleri yeniden çalıştır:
 
@@ -306,6 +318,8 @@ def update_review(review_data: ReviewUpdate, book_id: int = Path(gt=0), review_i
         return review
 ```
 
+**Güncel dosya:** [`server.py`](Step_Code/3.1/server.py)
+
 İşlem, `delete_review` ile `update_book` fonksiyonlarının birleşimi: Yorumu `delete_review` gibi buluyor, `update_book` gibi yalnızca gönderilen alanları değiştiriyor. `ReviewUpdate` modelinde alanlar gönderilmeyebilir, ama gönderilirse `null` olamaz. Ekip arkadaşın "Giriş gerektiriyor, yani güvenli." diyor.
 
 ### 3.2 Erişim tablosunu teste çevir
@@ -323,6 +337,8 @@ def test_reader_cannot_edit_other_review():
     response = client.get("/books/42/reviews")
     assert response.json()[0]["score"] == 5
 ```
+
+**Güncel dosya:** [`test_server.py`](Step_Code/3.2/test_server.py)
 
 <img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s8">
 
@@ -369,6 +385,8 @@ Açıklama satırını da güncelle:
 # Yorumu değiştirme: yalnızca yorumu yazan kullanıcı değiştirebilir; yalnızca gönderilen alanlar değişir; yorum yoksa 404, başkasının yorumuysa 403.
 ```
 
+**Güncel dosya:** [`server.py`](Step_Code/3.3/server.py)
+
 Testleri çalıştır:
 
 <img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s4">
@@ -402,6 +420,8 @@ def get_users():
         return session.exec(statement).all()
 ```
 
+**Güncel dosya:** [`server.py`](Step_Code/4.1/server.py)
+
 Erişim kuralı doğru: Okurlar ve tokensiz istekler bu listeyi göremez. Ama bir şey eksik. Okumadan önce kendin bulmaya çalış: Kitap ve yorum döndüren bütün işlemlerin dekoratöründe olan, burada olmayan ne?
 
 ### 4.2 Yanıtı teste çevir
@@ -419,6 +439,8 @@ def test_users_hide_password_hash():
     for user in response.json():
         assert "password_hash" not in user
 ```
+
+**Güncel dosya:** [`test_server.py`](Step_Code/4.2/test_server.py)
 
 `"password_hash" not in user`, sözlükte bu adla bir alan **olmadığını** kontrol eder. Test, listedeki her kullanıcı için bunu soruyor.
 
@@ -457,6 +479,8 @@ Dekoratöre yanıt modelini ekle:
 @app.get("/users", response_model=list[UserPublic], dependencies=[Depends(get_current_librarian)])
 ```
 
+**Güncel dosya:** [`server.py`](Step_Code/4.3/server.py)
+
 Testleri çalıştır:
 
 <img align="left" width="24" height="35" alt="" src="../Gorseller/satir_numaralari.svg#s2">
@@ -475,13 +499,13 @@ Bu açık, Deney 3'tekinden farklı bir yerde: Kimin istek gönderebileceği do�
 
 | Dosya | Bu hafta |
 |---|---|
-| `database.py` | `User` modelindeki `is_librarian` (2.1), Selin (2.1) |
-| `reset_db.py` | Son satır (2.1) |
-| `auth.py` | `get_current_librarian` (2.2) |
-| `server.py` | Import satırı ve dört kitap işleminin dekoratörü (2.3); `ReviewUpdate` ve `update_review` (3.1, 3.3); `get_users` (4.1, 4.3) |
-| `test_server.py` | Deney 1'in üç testi; altı testin güncellenen satırı (2.4); iki yeni test (3.2, 4.2) |
+| [`database.py`](Step_Code/2.1/database.py) | `User` modelindeki `is_librarian` (2.1), Selin (2.1) |
+| [`reset_db.py`](Step_Code/2.1/reset_db.py) | Son satır (2.1) |
+| [`auth.py`](Step_Code/2.2/auth.py) | `get_current_librarian` (2.2) |
+| [`server.py`](Step_Code/4.3/server.py) | Import satırı ve dört kitap işleminin dekoratörü (2.3); `ReviewUpdate` ve `update_review` (3.1, 3.3); `get_users` (4.1, 4.3) |
+| [`test_server.py`](Step_Code/4.2/test_server.py) | Deney 1'in üç testi; altı testin güncellenen satırı (2.4); iki yeni test (3.2, 4.2) |
 
-Dosyaların tamamını [ek notta](04_Supplement_Final_Files.md) bulabilirsin. Bu hafta karşılaştığımız açıkların, API güvenliğinde bilinen adlarını ve föyde ele almadığımız birkaç açığı da [başka bir ek notta](03_Supplement_API_Security_Risks.md) bulabilirsin.
+Tablodaki bağlantılar dosyaların son hâlini açar. `passwords.py` bu hafta değişmedi; [başlangıç klasöründeki](Starting_Code/passwords.py) hâli geçerli. Dosyaların tamamını [ek notta](04_Supplement_Final_Files.md) da bulabilirsin. Bu hafta karşılaştığımız açıkların, API güvenliğinde bilinen adlarını ve föyde ele almadığımız birkaç açığı da [başka bir ek notta](03_Supplement_API_Security_Risks.md) bulabilirsin.
 
 ---
 
