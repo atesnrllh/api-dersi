@@ -372,16 +372,22 @@ Ama kullanıcı tablosunda bir bilgi daha var: parolaların özetleri. Bunlar Se
 
 ### 4.1 Kullanıcı listesi
 
-**Ne yapıyoruz?** server.py dosyasının sonuna get_users işlemini ekliyoruz:
-- **2. satır:** Adresi users. Kütüphaneci kontrolü burada; 2.3'te kitap işlemlerine yazdığımız ayarın aynısı.
+**Ne ekliyoruz?** Selin'in kullanıcı listesini görmesi için get_users adlı işlemi. server.py dosyasının sonuna ekliyoruz. Kısa bir kod:
+- **2. satır:** İşlemin adresi users. Kütüphaneci kontrolü de burada; kitap işlemlerine yazdığımız ayarın aynısı.
 - **5. satır:** Bütün kullanıcıları numara sırasıyla istiyor.
 - **6. satır:** Bulduğu kullanıcıları olduğu gibi döndürüyor.
 
-**Erişim kuralı doğru mu?** Evet. Giriş yapmamış biri 401, Can 403, Selin 200 alıyor.
+**Doğru kişi mi görüyor?** Evet:
+- **Giriş yapmamış biri:** 401.
+- **Can:** 403.
+- **Selin:** Listeyi görüyor, 200.
 
-**Ama bir şey eksik. Bulabilir misin?** 2. satırı, kitapları döndüren işlemlerin dekoratörüyle karşılaştır. İpucu: Kullanıcı tablosunda yalnızca ad ve numara yok.
+**Eksiği buldun mu?** İpucu: 2. satırı, giriş yapan kişinin bilgisini döndüren read_me işleminin dekoratörüyle karşılaştır. Orada olup burada olmayan ne?
 
-**Bölümün sonunda:** Listeyi doğru kişi görüyor. Listede ne gördüğüne 4.2'de bakacağız.
+**Bölümün sonunda:** Listeyi yalnızca Selin görüyor. Ama listede tam olarak ne gördüğüne henüz bakmadık. Bunu 4.2'de yapacağız.
+
+**Akla gelen soru:**
+- **6. satırda "olduğu gibi" ne demek?** Tablodaki kaydın bütün alanlarıyla. Ece için bu dört bilgi demek: numarası, adı, parolasının özeti ve kütüphaneci olup olmadığı.
 
 ### 4.2 Yanıtı teste çevir
 
