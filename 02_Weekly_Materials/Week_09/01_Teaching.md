@@ -570,14 +570,21 @@ Kurallar tamam. Ama yorum yazmak artık giriş istediği için eski testlerimizd
 
 ### 5.2 login_as fonksiyonunu teste taşı
 
-**Ne yapıyoruz?** Yorum gönderen testlerin artık giriş yapması gerekiyor. review_client.py'deki login_as fonksiyonunu test dosyasına taşıyoruz; föyde 2. satırda başlıyor. Böylece her testte giriş kodunu yeniden yazmıyoruz. Fonksiyonun adı test ile başlamadığı için pytest onu test saymıyor; testler onu çağırıyor.
+**Neredeyiz?** 5.1'de bir test kaldı, çünkü tokensiz yorum gönderiyordu. Şimdi o testin giriş yapmasını sağlıyoruz.
 
-**Kalan testi düzeltiyoruz.** test_second_review_conflict 7. satırda başlıyor:
-- **8. satır:** Gövdeden reader alanını çıkardık.
-- **10. satır:** İsteğe Ece'nin başlığını ekledik. Başlığı login_as hazırlıyor.
-- **12. satır:** Beklenti değişmedi, yine 409.
+**Önce login_as fonksiyonunu test dosyasına ekliyoruz.** 2. satırda başlıyor. Adı "şu kişi olarak giriş yap" demek. Yorum göndermek için token gerekiyor, token için de önce giriş yapmak gerekiyor. login_as bunu bizim yerimize yapıyor: Ece'nin adını ve parolasını veriyoruz, o da isteğe ekleyeceğimiz Authorization başlığını geri veriyor. Can'ın adını ve parolasını verirsek başlık Can'ın olur. 3.3'teki fonksiyonun aynısı. Bir kez yazıyoruz, giriş gereken her test onu çağırıyor.
 
-**Ödev testlerin varsa:** Hafta 7 ve Hafta 8 ödevlerinden yorum gönderen başka testlerin varsa onlarda da aynı iki satırı değiştiriyorsun: reader alanını çıkar, okurun başlığını ekle. Can'ın parolası can-parola.
+**Sonra kalan testi düzeltiyoruz.** Test 7. satırda başlıyor. İki şey değişiyor:
+- **8. satır:** Gövdede artık okurun adı yok. Yalnızca yorum ve puan var.
+- **10. satır:** İsteğe Ece'nin başlığını ekliyoruz. Başlığı login_as hazırlıyor.
+
+**Değişmeyen şey:** 12. satır hâlâ 409 bekliyor. Çünkü kural aynı: Bir okur aynı kitaba ikinci kez yorum yazamaz. Ece'nin 42 numaralı kitapta zaten bir yorumu var, bu yüzden yenisi reddediliyor.
+
+**Bölümün sonunda:** Test artık giriş yapıyor ve asıl kuralı yeniden kontrol edebiliyor. Ama bu haftanın yeni kurallarını kontrol eden bir test hâlâ yok. Bu da 5.3'ün işi.
+
+**Akla gelen iki soru:**
+- **pytest neden login_as fonksiyonunu test saymıyor?** Çünkü adı test ile başlamıyor. pytest yalnızca adı test ile başlayan fonksiyonları çalıştırır.
+- **Önceki ödevlerden kalan yorum testlerim varsa?** Onlarda da aynı iki değişikliği yap: Gövdeden reader alanını çıkar, isteğe okurun başlığını ekle. Can'ın parolası can-parola.
 
 ### 5.3 Yeni kurallar için testler
 
