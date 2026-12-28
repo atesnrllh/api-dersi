@@ -590,29 +590,19 @@ Kurallar tamam. Ama yorum yazmak artık giriş istediği için eski testlerimizd
 
 **Neredeyiz?** 5.2'de eski testi düzelttik. Ama bu haftanın kurallarını kontrol eden bir test hâlâ yok. Örneğin biri 4.1'deki sahip kontrolünü yanlışlıkla silse bütün testler yine geçer. Can da Ece'nin yorumunu silebilir ve bunu kimse fark etmez.
 
-**Ne yapıyoruz?** Dört test yazıyoruz. Bir test, sunucunun cevabı bizim beklediğimiz cevapsa geçer. Buradaki üç test "hayır" cevabı bekliyor. Sunucu doğru yerde "hayır" dediği için geçiyorlar.
+**Ne yapıyoruz?** Dört test yazıyoruz. Bir test, sunucunun cevabı bizim beklediğimiz cevapsa geçer. Buradaki üç test "hayır" cevabı bekliyor. Sunucu doğru yerde "hayır" dediği için geçiyorlar. Her testin altında isteğin doğrusu da yazıyor.
 - **2. satır, yanlış parolayla giriş:** Ece'nin parolasını yanlış gönderiyoruz. Sunucu parolayı kontrol ediyor, tutmuyor ve 401 dönüyor. 5. satır da 401 bekliyordu, test geçiyor.
+  - **Doğrusu:** Parola ece-parola. Onu gönderseydik sunucu 200 döner ve token verirdi.
 - **9. satır, tokensiz yorum:** 12. satırda yorumu başlıksız gönderiyoruz. Token olmadığı için sunucu 401 dönüyor. 14. satır da 401 bekliyordu, test geçiyor.
+  - **Doğrusu:** İsteğe login_as ile Ece'nin başlığını eklemek. O zaman sunucu 201 döner ve yorumu kaydederdi.
 - **18. satır, okurun adı tokenden geliyor:** 21. satırda yorumu Can'ın tokeniyle gönderiyoruz. Sunucu tokenden Can'ı buluyor ve okur olarak onu yazıyor. 24. satır da Can bekliyordu, test geçiyor.
+  - **Bu istek zaten doğru:** Token var, gövde de doğru. Bu yüzden 23. satır 201 bekliyor.
 - **28. satır, başkasının yorumunu silmek:** 29. satırda Can, Ece'nin yorumunu silmek istiyor. Yorumun sahibi 1, Can'ın numarası 2. Numaralar farklı olduğu için sunucu 403 dönüyor. 30. satır da 403 bekliyordu, test geçiyor.
+  - **Doğrusu:** Yorumu sahibi silmeli. Can'ın yerine Ece'nin başlığını gönderseydik sunucu 204 döner ve yorumu silerdi.
 
 **Son test neden bir kez daha bakıyor?** 33. satır, yorumun hâlâ yerinde olduğunu kontrol ediyor. Sunucu 403 deyip yine de yorumu silmiş olabilirdi. Yalnızca yanıta bakmak yetmez; yorumun silinmediğini de görmeliyiz.
 
 **Çalıştırınca:** 34. satırdaki komutla bütün testleri çalıştırıyoruz. Yeni dört test 49. satırdan 52. satıra kadar. 54. satırda sonuç var: On altı test de geçti.
-
-**Öteki on iki testin doğru cevapları, kısaca:**
-- **37. satır:** 42 numaralı kitap okunuyor. 200, adı API Yolculuğu.
-- **38. satır:** 43 numaralı kitap yok. 404.
-- **39. satır:** Yeni kitap ekleniyor. 201, numarası 74.
-- **40. satır:** "api" aranıyor. 42 ve 73 numaralı kitaplar geliyor.
-- **41. satır:** Puan 7 gönderiliyor, sınırın dışında. 422.
-- **42. satır:** Kitap numarası eksi 5. 422.
-- **43. satır:** Yalnızca puan değişiyor. 200, puan 3, kitabın adı aynı.
-- **44. satır:** Kitabın adı null gönderiliyor. 422, ad değişmiyor.
-- **45. satır:** Ece aynı kitaba ikinci kez yorum yazıyor. 409.
-- **46. satır:** 42 numaralı kitap siliniyor. 204, yorumları da siliniyor.
-- **47. satır:** Ödünç verilmiş kitaplar isteniyor. Yalnızca 57 numaralı kitap geliyor.
-- **48. satır:** 73 numaralı kitabın tamamı değişiyor. 200, gönderilmeyen puan boş kalıyor.
 
 **Deney 5'in sonunda:**
 - Kuralı bilerek değiştirince eski kuralı kontrol eden test kalır. Bu bir hata değil; testi güncellemek gerekir.
