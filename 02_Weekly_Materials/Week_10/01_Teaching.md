@@ -391,21 +391,28 @@ Ama kullanıcı tablosunda bir bilgi daha var: parolaların özetleri. Bunlar Se
 
 ### 4.2 Yanıtı teste çevir
 
-**Ne yapıyoruz?** Selin olarak listeyi istiyoruz ve içinde parola özeti olmadığını kontrol ediyoruz:
-- **3. satır:** İsteği Selin gönderiyor.
-- **4. satır:** 200 bekliyoruz, çünkü Selin bu listeyi görebilir.
-- **6 ve 7. satır:** Listedeki her kullanıcıya tek tek bakıyor. İçinde password_hash adlı bir alan olmamalı.
+**Neredeyiz?** Listeyi yalnızca Selin görebiliyor. Şimdi ona giden yanıtın içine bakıyoruz: Parola özeti var mı?
 
-**Çalıştırınca:** Test kaldı. 15. satırda Ece'nin kaydı olduğu gibi görünüyor: adı, parolasının özeti, kütüphaneci olup olmadığı ve numarası.
+**Test ne yapıyor?**
+- **3. satır:** Selin listeyi istiyor.
+- **4. satır:** 200 bekliyoruz, çünkü Selin'in izni var.
+- **6 ve 7. satır:** Listedeki kişilere tek tek bakıyor. Hiçbirinde password_hash, yani parola özeti olmamalı.
 
-**Doğrusu:** Yanıtta her kullanıcının yalnızca numarası ve adı olmalı. Örneğin Ece için: numara 1, ad Ece.
+**Çalıştıralım.** 8. satırdaki komutla. Test kaldı. Nedeni 15. satırda: Ece'nin kaydında password_hash var.
 
-**Neden oldu?** İşlemin yanıt modeli yok. Yanıt modeli olmayınca FastAPI kaydın bütün alanlarını gönderiyor. Gizli olanları da.
+**İstek başarılıydı, test neden kaldı?** Selin'in isteği sorunsuz: 200 geldi, 4. satır geçti. Test 7. satırda kaldı, çünkü yanıtın içinde olmaması gereken bir bilgi vardı.
 
-**Bölümün sonunda:** İstek doğru kişiden geldi, ama yanıt fazla şey söyledi. 4.3'te düzelteceğiz.
+**Ece için yanıt nasıl olmalıydı?**
+- **Gelen:** numara 1, ad Ece, parola özeti, kütüphaneci mi bilgisi.
+- **Doğrusu:** numara 1, ad Ece. Bu kadar.
 
-**Akla gelen soru:**
-- **Özet zaten parola değil, görünse ne olur?** Özetten parolaya geri dönülemez, ama parola tahmin edilebilir. Selin'in hesabını ele geçiren biri bu listeyi alır. Sonra bir parola seçer, özetini hesaplar ve listedekiyle karşılaştırır. Tutmazsa sıradakini dener.
+**Neden oldu?** 4.1'deki eksik buydu: İşlemin yanıt modeli yok. Yani "yalnızca şu alanları gönder" diyen bir şey yok. O zaman FastAPI kaydın bütün alanlarını gönderiyor, gizli olanları da.
+
+**Bölümün sonunda:** Kişi doğruydu, yanıt yanlıştı. 4.3'te düzelteceğiz.
+
+**Akla gelen iki soru:**
+- **Özet parola değil ki. Görünse ne olur?** Özetten parolaya dönülemez, ama tahmin yapılabilir. Biri Selin'in hesabını ele geçirirse bu listeyi alır. Bir parola seçer, özetini hesaplar, listedekiyle karşılaştırır. Tutmazsa sıradakini dener.
+- **Çıktıda neden yalnızca Ece var?** Test listeye baştan bakıyor. Ece ilk sırada ve test orada kaldı. Can ile Selin'e sıra gelmedi.
 
 ### 4.3 Düzelt
 
