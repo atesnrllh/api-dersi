@@ -384,13 +384,24 @@ Artık birinci soruya cevap verebiliyoruz: Bu isteği gönderen kim? Deney 3'te 
 
 ### 3.1 Okur artık gövdede değil
 
-**Ne yapıyoruz?** reader alanını istek modelinden çıkarıp yalnızca yanıt modelinde bırakıyoruz.
-- **1. satırda ReviewCreate başlıyor.** İstemcinin gönderdiği gövde bu. 4 ve 5. satırda yalnızca yorum ve puan kaldı; reader artık yok.
-- **8. satırda ReviewPublic başlıyor.** Sunucunun döndürdüğü yanıt bu. reader şimdi burada, 13. satırda.
+**Neredeyiz?** İki değişikliğimiz vardı. Bu birincisi: Okurun adını gövdeden çıkarıyoruz.
 
-**Neden?** Okurun adı gövdede kaldıkça istemci istediği adı yazabilir. 2. satırdaki extra forbid ayarı, modelde olmayan alanları kabul etmiyor. Yani reader gönderen istek artık 422 alıyor. Yanıtta ise okurun adı görünmeye devam ediyor. O adı artık sunucu yazacak, tokenden bulduğu kullanıcıdan.
+**Ne yapıyoruz?** server.py dosyasında iki modeli değiştiriyoruz:
+- **1. satır, ReviewCreate:** İstemcinin gönderdiği gövde. 4. satırda yorum, 5. satırda puan var. Okurun adı, yani reader, artık yok.
+- **8. satır, ReviewPublic:** Sunucunun döndürdüğü yanıt. reader şimdi burada, 13. satırda.
 
-**Bölüm 0'daki istekle karşılaştıralım.** O istekte gövdede üç alan vardı: okurun adı, yorum ve puan. Kimliği gösteren bir başlık yoktu. İstemci okur adına ne yazdıysa o kabul ediliyordu. Yeni istekte gövdede yalnızca yorum ve puan var. Kimlik başlıkta, token olarak gidiyor. Okurun adı da sunucunun tablosundan geliyor.
+Yani okurun adı yanıtta görünmeye devam ediyor. Ama onu artık istemci değil, sunucu yazacak.
+
+**Can yine de gövdeye "Ece" yazarsa?** İstek 422 alır. Çünkü 2. satırdaki extra forbid ayarı, modelde olmayan bir alanı kabul etmiyor. reader da artık modelde yok.
+
+**Eski istekle yeni isteği karşılaştıralım:**
+- **Eskiden:** Gövdede okurun adı, yorum ve puan vardı. Sunucu, okur adına ne yazıldıysa onu kabul ediyordu.
+- **Şimdi:** Gövdede yalnızca yorum ve puan var. Kimlik, Authorization başlığındaki tokenle gidiyor. Okurun adını sunucu kendi tablosundan buluyor.
+
+**Bölümün sonunda:** İstemcinin okur adı yazabileceği bir yer kalmadı. Ama adı yazması gereken sunucu da bunu henüz yapmıyor. Bu da 3.2'nin işi.
+
+**Akla gelen soru:**
+- **ReviewPublic'te yorum ve puan neden yazmıyor?** 8. satırda parantez içinde ReviewCreate var. ReviewPublic, yorumu ve puanı ondan hazır alıyor. Biz yalnızca yeni alanları ekliyoruz: 11. satırda yorumun numarası, 12. satırda kitabın numarası, 13. satırda okurun adı.
 
 ### 3.2 create_review fonksiyonu
 
