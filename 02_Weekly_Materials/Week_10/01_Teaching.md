@@ -259,16 +259,18 @@ Sonuç 12. satırda: On dokuz test de geçti.
 
 ## Deney 3 — Giriş yapmak yetmez
 
-**Neredeydik?** Kitapları koruduk. Orada tek soru yetiyordu: Bu kişi kütüphaneci mi?
+**Neredeydik?** Kitapları koruduk. Orada iki soru yetiyordu: Bu kişi kim ve kütüphaneci mi?
 
-**Sorun ne?** Yorumlarda rol yetmiyor. Ece de Can da okur; ikisinin rolü aynı. Ama Can, Ece'nin yorumuna dokunamamalı. Yani "Bu kişi kim?" sorusundan sonra bir soru daha gerekiyor: Bu yorum onun mu?
+**Sorun ne?** Yorumlarda rol işe yaramıyor. Ece de Can da okur, yani rolleri aynı. Ama Can, Ece'nin yorumunu değiştirememeli. Burada başka bir soru gerekiyor: Bu yorum onun mu?
 
-**Bu deneyde ne yapacağız?** Bir ekip arkadaşımız yorum değiştirme işlemini yazmış. "Giriş istiyor, yani güvenli" diyor. Bunu kontrol edeceğiz:
+**Ne oldu?** Bir ekip arkadaşımız yorum değiştiren bir işlem yazdı. "Giriş gerektiriyor, yani güvenli" diyor. Haklı mı, deneyip göreceğiz.
+
+**Bu deneyde ne yapacağız?**
 - **3.1:** Onun kodunu ekleyip okuyacağız.
-- **3.2:** Can'ın Ece'nin yorumunu değiştirip değiştiremediğini bir testle göreceğiz.
-- **3.3:** Eksik kontrolü ekleyeceğiz.
+- **3.2:** Can'ın tokeniyle Ece'nin yorumunu değiştirmeyi deneyeceğiz.
+- **3.3:** Eksik soruyu koda ekleyeceğiz.
 
-**Deneyin sonunda:** Bir yorumu yalnızca sahibi değiştirebilecek. Giriş istemenin tek başına neden yetmediğini de göreceğiz.
+**Deneyin sonunda:** Bir yorumu yalnızca sahibi değiştirebilecek. Ece kendi yorumunu değiştirince 200, Can onunkini değiştirmek isteyince 403 alacak.
 
 ### 3.1 Yorumu değiştirme işlemi
 
