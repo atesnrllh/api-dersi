@@ -228,27 +228,32 @@ Aynı isteği Selin gönderirse kontrolden geçiyor. O zaman delete_book çalı�
 
 ### 2.4 Testler
 
-**Ne yapıyoruz?** 1. satırdaki komutla testleri çalıştırıyoruz. Bu kez yalnızca kalan testlerin kısa listesini istiyoruz.
+**Neredeyiz?** Üç adım da bitti. Şimdi kuralların çalışıp çalışmadığına bakıyoruz.
 
-**Çıktıda ne görüyoruz?** 2. satırdaki son üç nokta, Deney 1'in üç testi. Artık geçiyorlar. Ama altı eski test kaldı ve hepsi 401 aldı:
-- **5. satır:** Yeni kitap eklemek. 201 bekliyordu.
+**Çalıştıralım.** 1. satırdaki komut bu kez yalnızca kalan testlerin kısa listesini veriyor.
+
+**İyi haber:** 2. satırın sonundaki üç nokta, Deney 1'de kalan üç test. Artık geçiyorlar.
+
+**Ama altı eski test kaldı.** Hepsi aynı yanıtı aldı: 401. Bu testler kitaplara dokunuyor, ama token göndermiyor. Eskiden bu serbestti.
+- **5. satır:** Kitap eklemek. 201 bekliyordu.
 - **6. satır:** Puanı 7 olan bir kitap eklemek. 422 bekliyordu.
 - **7. satır:** Kitabın puanını değiştirmek. 200 bekliyordu.
 - **8. satır:** Kitabın adını null yapmak. 422 bekliyordu.
 - **9. satır:** Kitap silmek. 204 bekliyordu.
 - **10. satır:** Kitabın tamamını değiştirmek. 200 bekliyordu.
 
-**Neden kaldılar?** Bu testler kitaplara dokunuyor, ama token göndermiyor. Eskiden bu serbestti, artık değil. Yani kod doğru, testler eski kurala göre yazılmış.
+**Kod mu yanlış, test mi?** Bu kez testler eski. Kuralı bilerek değiştirdik; testler hâlâ "Kitapları herkes değiştirebilir" diyor.
 
-**Doğrusu:** Altısında da kitap isteğine Selin'in başlığını ekliyoruz. Başlığı login_as hazırlıyor. Değişecek satırlar föydeki tabloda. O zaman altı test de beklediği cevabı alıyor. 12. satırda sonuç var: On dokuz test de geçti.
+**Doğrusu:** Kitap isteğini Selin göndermeli. Altı testte de isteğe Selin'in başlığını ekliyoruz. Başlığı login_as hazırlıyor. Yeni satırlar föydeki tabloda. O zaman her test beklediği yanıtı alıyor.
+
+Sonuç 12. satırda: On dokuz test de geçti.
 
 **Deney 2'nin sonunda:**
-- Rol, kullanıcının yanında duran bir bilgi. Varsayılanı en az yetkili olan, yani okur.
-- Önce kimlik kontrol ediliyor, sonra rol. Kimlik yoksa 401, rol uygun değilse 403.
-- Kitapları artık yalnızca kütüphaneci değiştirebiliyor.
+- Rol, kullanıcının yanında yazan bir bilgi. Bir şey yazılmazsa kişi okur.
+- Önce "kim", sonra "kütüphaneci mi" diye soruyoruz. İlkinde kalan 401, ikincide kalan 403 alıyor.
 
 **Akla gelen soru:**
-- **6 ve 8. satırda gövde hatalıydı. Neden 422 değil de 401 geldi?** Sunucu önce tokene bakıyor, gövdeye sonra. Token olmayınca gövdeye hiç bakmadı.
+- **6 ve 8. satırdaki isteklerin gövdesi hatalıydı. Neden 422 değil de 401 geldi?** Sunucu önce tokene bakıyor. Token olmayınca gövdeye hiç bakmadı. Selin'in tokeniyle gövdeye sıra geliyor ve 422 dönüyor.
 
 ---
 
