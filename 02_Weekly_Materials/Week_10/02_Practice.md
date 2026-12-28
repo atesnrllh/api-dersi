@@ -286,7 +286,7 @@ Testleri yeniden çalıştır:
 
 ### 3.1 Yorumu değiştirme işlemi
 
-Ekip arkadaşın, okurların yorumlarını düzeltebilmesi için bir işlem yazdı. `server.py` dosyasında `ReviewPublic` modelinin altına onun modelini ekle:
+Ece yorumundaki puanı düzeltmek isterse bugün tek yolu yorumu silip yeniden yazmak. Bunun için yorumu değiştiren bir işlem ekliyoruz. Kodda bilerek bırakılmış bir eksik var; okurken bulmaya çalış. `server.py` dosyasında `ReviewPublic` modelinin altına bu modeli ekle:
 
 <img align="left" width="24" height="114" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 
@@ -298,7 +298,7 @@ class ReviewUpdate(BaseModel):
     score: int = Field(default=None, ge=1, le=5)
 ```
 
-`delete_review` fonksiyonunun altına onun işlemini ekle:
+`delete_review` fonksiyonunun altına da işlemi ekle:
 
 <img align="left" width="24" height="272" alt="" src="../Gorseller/satir_numaralari.svg#s6">
 
@@ -320,7 +320,7 @@ def update_review(review_data: ReviewUpdate, book_id: int = Path(gt=0), review_i
 
 **Güncel dosya:** [`server.py`](Step_Code/3.1/server.py)
 
-İşlem, `delete_review` ile `update_book` fonksiyonlarının birleşimi: Yorumu `delete_review` gibi buluyor, `update_book` gibi yalnızca gönderilen alanları değiştiriyor. `ReviewUpdate` modelinde alanlar gönderilmeyebilir, ama gönderilirse `null` olamaz. Ekip arkadaşın "Giriş gerektiriyor, yani güvenli." diyor.
+İşlem, `delete_review` ile `update_book` fonksiyonlarının birleşimi: Yorumu `delete_review` gibi buluyor, `update_book` gibi yalnızca gönderilen alanları değiştiriyor. `ReviewUpdate` modelinde alanlar gönderilmeyebilir, ama gönderilirse `null` olamaz. İşlem giriş gerektiriyor. Bu, güvenli olması için yeterli mi?
 
 ### 3.2 Erişim tablosunu teste çevir
 
@@ -407,7 +407,7 @@ Bir kaydı değiştiren ya da silen her işlemde aynı iki soruyu sormak gerekir
 
 ### 4.1 Kullanıcı listesi
 
-Ekip arkadaşın, kütüphanecilerin kullanıcıları görebilmesi için bir işlem daha yazdı. Dosyanın sonuna ekle:
+Kütüphaneci Selin, hangi kullanıcıların kayıtlı olduğunu görmek istiyor. Bunun için kullanıcı listesini veren bir işlem ekliyoruz. `server.py` dosyasının sonuna ekle:
 
 <img align="left" width="24" height="134" alt="" src="../Gorseller/satir_numaralari.svg#s1">
 

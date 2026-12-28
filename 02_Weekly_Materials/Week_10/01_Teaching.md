@@ -263,10 +263,10 @@ Sonuç 12. satırda: On dokuz test de geçti.
 
 **Sorun ne?** Yorumlarda rol işe yaramıyor. Ece de Can da okur, yani rolleri aynı. Ama Can, Ece'nin yorumunu değiştirememeli. Burada başka bir soru gerekiyor: Bu yorum onun mu?
 
-**Ne oldu?** Bir ekip arkadaşımız yorum değiştiren bir işlem yazdı. "Giriş gerektiriyor, yani güvenli" diyor. Haklı mı, deneyip göreceğiz.
+**Ne ekliyoruz?** Okurlar yorumlarını düzeltebilsin diye yeni bir işlem. Giriş istiyor. Peki bu, Can'ı durdurmaya yeter mi? Deneyip göreceğiz.
 
 **Bu deneyde ne yapacağız?**
-- **3.1:** Onun kodunu ekleyip okuyacağız.
+- **3.1:** Yeni işlemi ekleyip kodunu okuyacağız.
 - **3.2:** Can'ın tokeniyle Ece'nin yorumunu değiştirmeyi deneyeceğiz.
 - **3.3:** Eksik soruyu koda ekleyeceğiz.
 
@@ -274,19 +274,29 @@ Sonuç 12. satırda: On dokuz test de geçti.
 
 ### 3.1 Yorumu değiştirme işlemi
 
-**Ne yapıyoruz?** server.py dosyasına ekip arkadaşımızın iki parçasını ekliyoruz: bir model ve bir işlem.
+**Neden gerekiyor?** Ece yorumuna 5 puan verdi, sonra 4 vermek istedi. Bugün bunu düzeltemiyor. Tek yolu yorumu silip baştan yazmak. Bu yüzden yorumu değiştiren bir işlem ekliyoruz.
 
-**Model, ReviewUpdate:** 1. satırda başlıyor. İstemcinin gönderebileceği iki alan var: 4. satırda yorum, 5. satırda puan. İkisini birden göndermek zorunlu değil; yalnızca puanı göndermek de olur.
+**Ne ekliyoruz?** Kod föyde hazır. server.py dosyasına iki parça geliyor: bir model ve bir işlem. Dikkat: Kodda bilerek bırakılmış bir eksik var. Okurken onu bulmaya çalış.
 
-**İşlem, update_review.** Ece yorumunun puanını değiştirmek istiyor. Satır satır izleyelim:
-1. **8. satır:** Token kontrol ediliyor. Token yoksa 401.
-2. **10. satır:** Yorum aranıyor. Yoksa 13. satır 404 dönüyor.
-3. **15. satır:** Yalnızca gönderilen alan değişiyor. Ece puanı gönderdiyse yorumun metni aynı kalıyor.
-4. **16. satır:** Değişiklik veritabanına yazılıyor. 18. satır yorumun yeni hâlini döndürüyor.
+**Model, ReviewUpdate:** İstemcinin neyi değiştirebileceğini söylüyor.
+- **4. satır:** Yorumun metni.
+- **5. satır:** Puan, 1 ile 5 arasında.
 
-**Bir şey eksik. Bulabilir misin?** Bu fonksiyonu yorum silen delete_review ile karşılaştır. İpucu: 8. satırda user geliyor, ama aşağıda hiç kullanılmıyor.
+İkisini birden göndermek zorunlu değil. Ece yalnızca puanı gönderebilir.
 
-**Bölümün sonunda:** İşlem çalışıyor ve giriş istiyor. Güvenli olup olmadığına 3.2'de bakacağız.
+**İşlem, update_review:** Ece'nin isteğini izleyelim:
+1. **8. satır:** Token kontrol ediliyor ve Ece bulunuyor. Token yoksa 401.
+2. **10. satır:** 1 numaralı yorum aranıyor. Yoksa 13. satır 404 dönüyor.
+3. **15. satır:** Yalnızca gönderilen alan değişiyor. Puan 4 oluyor, yorumun metni aynı kalıyor.
+4. **16. satır:** Değişiklik veritabanına yazılıyor.
+5. **18. satır:** Yorumun yeni hâli dönüyor. Yanıt 200.
+
+**Eksiği buldun mu?** İpucu: 8. satırda user geliyor, yani isteği gönderen kişi. Aşağıdaki satırlarda onu ara. Bir yerde kullanılıyor mu?
+
+**Bölümün sonunda:** İşlem çalışıyor ve giriş istiyor. Bunun güvenli olmaya yetip yetmediğini 3.2'de Can'la deneyeceğiz.
+
+**Akla gelen soru:**
+- **12. satır neden kitabın numarasına da bakıyor?** Adreste hem kitap hem yorum numarası var. 1 numaralı yorum 42 numaralı kitabın. Biri onu 57 numaralı kitabın altında ararsa 404 alıyor.
 
 ### 3.2 Erişim tablosunu teste çevir
 
