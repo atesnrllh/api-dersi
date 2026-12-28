@@ -551,23 +551,22 @@ Kurallar tamam. Ama yorum yazmak artık giriş istediği için eski testlerimizd
 
 ### 5.1 Hangi test kaldı?
 
-**Ne yapıyoruz?** Önce review_client.py ve delete_client.py dosyalarını siliyoruz; aynı istekleri bundan sonra testler gönderecek. Sonra testleri hiç değiştirmeden, 1. satırdaki komutla çalıştırıyoruz.
+**Ne yapıyoruz?** Önce review_client.py ve delete_client.py dosyalarını siliyoruz. O istekleri artık testler gönderecek. Sonra testlere hiç dokunmadan 1. satırdaki komutu çalıştırıyoruz.
 
-**Çıktıda ne görüyoruz?**
-- **2. satır:** Noktalar geçen testler, F kalan test. On iki testten biri kaldı.
-- **5. satır:** Kalan testin adı: test_second_review_conflict.
+**Çıktıda üç satıra bakalım:**
+- **2. satır:** Her nokta geçen bir test, F ise kalan test. On iki testten biri kaldı.
+- **5. satır:** Kalan testin adı test_second_review_conflict. Bu test, aynı okurun aynı kitaba ikinci kez yorum yazamadığını kontrol ediyor.
 - **8. satır:** Kalma nedeni. Test 409 bekliyordu, 401 geldi.
 
-**Bu bir hata mı?** Hayır. API bilerek değişti. Test eski kuralı kontrol ediyordu: Herkes yorum yazabilir. Yani kod doğru, yanlış olan testin beklentisi. Test güncellenmeli.
+**Neden 401 geldi?** Test yorumu tokensiz gönderiyor. Sunucu gönderenin kim olduğunu bilmiyor. İkinci yorum mu diye bakmaya sıra gelmiyor.
 
-**8. satırda neden 422 değil de 401 var?** Testin gövdesinde hâlâ reader var; reader gönderen istek 422 almalıydı. Ama 401 geldi. Föydeki tablo, giriş gerektiren bir işlemde kontrollerin sırasını gösteriyor:
-1. Token. Başarısız olursa 401.
-2. Gövde ve parametreler. Başarısız olursa 422.
-3. Fonksiyonun içindeki kontroller: Kayıt var mı, sahibi kim? Başarısız olursa 404, 409 ya da 403.
+**Kod mu yanlış, test mi?** Kod doğru. Yorum yazmak artık giriş istiyor, bunu biz istedik. Testin beklediği şey eskimiş. 5.2'de testi güncelleyeceğiz.
 
-FastAPI önce Depends ile istenen fonksiyonu çalıştırıyor, gövdeye ondan sonra bakıyor. İstek, takıldığı ilk kontrolde yanıtını alıyor. Kimliği belirsiz bir isteğin gövdesine hiç bakılmıyor. Aynı nedenle tokensiz bir silme isteği, kitap numarası sıfır olsa bile 422 değil 401 alıyor.
+**Bölümün sonunda:** Hangi testin neden kaldığını biliyoruz: Giriş yapmadan yorum göndermeye çalışıyor.
 
-**12. satırdaki süre:** Testler uzadı. Bu haftaki değişikliklerden önce iki saniyenin altındaydı, şimdi üç buçuk saniye. Her testten önce reset_database iki parolayı özetliyor ve özetleme bilerek yavaş. 1.2'nin 9. satırındaki yüz bin tekrar burada da hissediliyor.
+**Akla gelen iki soru:**
+- **Gövdede hâlâ reader var, neden 422 gelmedi?** Çünkü sunucu sırayla kontrol ediyor: önce token, sonra gövde, en son fonksiyonun içindeki kontroller. İstek ilk kontrolde takıldı, gövdesine hiç bakılmadı.
+- **Testler neden yavaşladı?** 12. satırda üç buçuk saniye yazıyor, eskiden iki saniyenin altındaydı. Her testten önce veritabanı sıfırlanıyor ve iki parola yeniden özetleniyor. Özetleme de bilerek yavaş.
 
 ### 5.2 login_as fonksiyonunu teste taşı
 
