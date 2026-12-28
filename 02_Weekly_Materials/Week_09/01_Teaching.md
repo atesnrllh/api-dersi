@@ -531,14 +531,23 @@ Kurallar tamam. Ama yorum yazmak artık giriş istediği için eski testlerimizd
 
 ## Deney 5 — Testleri güncelle
 
-**Neredeydik?** Bu hafta API'nin kuralları değişti: Yorum yazmak giriş istiyor, okur tokenden geliyor, bir yorumu yalnızca sahibi silebiliyor. Elimizdeki on iki test ise eski kurallara göre yazıldı.
+**Neredeydik?** Bu hafta üç yeni kural koyduk:
+- Yorum yazmak için giriş yapmak gerekiyor.
+- Okurun adı tokenden geliyor.
+- Bir yorumu yalnızca sahibi silebiliyor.
 
-**Bu deneyde ne yapıyoruz?** Föy amacı şöyle yazıyor: API'deki bir değişikliğin hangi testleri bozduğunu görmek, testleri yeni kurallara göre güncellemek ve yeni kurallar için test yazmak.
-- **5.1:** Hangi testin bozulduğunu görüyoruz.
-- **5.2:** Testlerin giriş yapmasını sağlayıp bozulan testi düzeltiyoruz.
-- **5.3:** Yeni kurallar için dört test yazıyoruz.
+**Sorun ne?** Elimizde on iki test var, ama hepsi bu kurallardan önce yazıldı. Yani iki eksiğimiz var:
+1. **Eski kurala göre yazılmış bir test var.** O test tokensiz yorum gönderiyor. Artık geçmeyecek.
+2. **Yeni kuralları kontrol eden bir test yok.** Biri bu kuralları yanlışlıkla bozarsa hiçbir test bunu fark etmez.
 
-**Neden?** Bir test kaldığında iki olasılık var: Ya kod yanlış ya da testin beklentisi. Bu deneyde ikincisini görüyoruz.
+**Bu deneyde ne yapacağız?**
+- **5.1:** Testleri hiç değiştirmeden çalıştıracağız ve hangisinin kaldığını göreceğiz.
+- **5.2:** Kalan testi düzelteceğiz: Test artık giriş yapıp tokenle yorum gönderecek.
+- **5.3:** Yeni kurallar için dört test yazacağız.
+
+**Bir test kalınca ne düşünmeliyiz?** İki olasılık var: Ya kod yanlış ya da testin beklediği şey eskimiş. Bu kez ikincisi. Kuralı biz bilerek değiştirdik, o yüzden testi güncelleyeceğiz.
+
+**Deneyin sonunda:** On altı testimiz olacak ve hepsi geçecek. Yeni kurallar da artık testlerle korunacak.
 
 ### 5.1 Hangi test kaldı?
 
