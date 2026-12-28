@@ -183,23 +183,24 @@ Ece ve Can'ın satırlarına dokunmadık. Bir şey yazmadığımız için ikisi 
 
 ### 2.2 "Bu kullanıcı kütüphaneci mi?"
 
-**Neredeyiz?** Rol tabloda duruyor. Şimdi ona bakan fonksiyonu yazıyoruz. auth.py dosyasının sonuna ekliyoruz. Adı get_current_librarian.
+**Neredeyiz?** İkinci adımdayız: rolü sormak. Bilgi tabloda duruyor, şimdi ona bakan fonksiyonu yazıyoruz. Adı get_current_librarian. auth.py dosyasının sonuna ekliyoruz.
 
-**Fonksiyon sırayla iki soru soruyor:**
-1. **Kim gönderdi?** 2. satırdaki user parametresi cevaplıyor. Önce get_current_user çalışıyor ve tokenden kullanıcıyı buluyor. Token yoksa ya da geçersizse istek burada 401 alıyor.
-2. **Kütüphaneci mi?** 3. satır kullanıcının rolüne bakıyor. Değilse 4. satır 403 dönüyor.
+**Fonksiyon iki soru soruyor:**
+1. **Bu isteği kim gönderdi?** 2. satırdaki Depends, önce get_current_user fonksiyonunu çalıştırıyor. O da tokenden kişiyi buluyor. Token yoksa ya da geçersizse istek burada 401 alıyor ve bitiyor.
+2. **Bu kişi kütüphaneci mi?** 3. satır kişinin is_librarian bilgisine bakıyor. Cevap hayırsa 4. satır 403 dönüyor.
 
-İkisinden de geçerse 6. satır kullanıcıyı döndürüyor.
+Cevap evetse 6. satır kişiyi döndürüyor ve istek yoluna devam ediyor.
 
 **Üç kişiyle deneyelim:**
 - **Giriş yapmamış biri:** Birinci soruda kalıyor. 401.
-- **Can:** Sunucu onu tanıyor, ama kütüphaneci değil. 403.
-- **Selin:** İkisinden de geçiyor. İşlem çalışıyor.
+- **Can:** Sunucu onu tanıyor, numarası 2. Ama is_librarian False. 403.
+- **Selin:** Numarası 3, is_librarian True. İkisinden de geçiyor.
 
-**Bölümün sonunda:** Kontrol hazır. Ama hiçbir işlem onu henüz kullanmıyor. Şimdi 2.3'te kitap işlemlerine ekleyeceğiz.
+**Bölümün sonunda:** Soruyu soran fonksiyon hazır. Ama hiçbir işlem onu henüz kullanmıyor, yani Can hâlâ kitap silebilir. 2.3'te kitap işlemlerine bağlayacağız.
 
-**Akla gelen soru:**
-- **Neden önce kimliğe, sonra role bakıyoruz?** Kim olduğunu bilmediğin birinin rolüne bakamazsın.
+**Akla gelen iki soru:**
+- **Neden önce "kim", sonra "kütüphaneci mi"?** Kim olduğunu bilmediğimiz birinin rolüne bakamayız.
+- **get_current_user fonksiyonunu neden değiştirmedik?** Onu yorum yazan okurlar da kullanıyor. Rol sorusunu oraya koysaydık Ece ve Can yorum yazamazdı.
 
 ### 2.3 Kitap işlemlerini koru
 
