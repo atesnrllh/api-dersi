@@ -588,19 +588,39 @@ Kurallar tamam. Ama yorum yazmak artık giriş istediği için eski testlerimizd
 
 ### 5.3 Yeni kurallar için testler
 
-**Ne yapıyoruz?** 5.2'deki düzeltme yalnızca eski bir kuralın testini yeniden çalıştırdı. Bu haftanın yeni kurallarını ise hiçbir test korumuyor. Biri 4.1'in 10 ve 11. satırındaki sahip kontrolünü silse bile bütün testler geçer. Bu yüzden her yeni kural için bir test yazıyoruz:
-- **2. satır, test_login_wrong_password:** 3. satırda yanlış parola gönderiyoruz. 5. satır 401 bekliyor.
-- **9. satır, test_review_requires_login:** 12. satırdaki istekte başlık yok, yani token göndermiyoruz. 14. satır 401 bekliyor.
-- **18. satır, test_reader_comes_from_token:** 21. satırda yorumu Can'ın tokeniyle gönderiyoruz. 24. satır, yanıttaki okurun Can olmasını bekliyor.
-- **28. satır, test_delete_other_users_review:** 29. satırda Can, Ece'nin yorumunu silmeye çalışıyor. 30. satır 403 bekliyor.
+**Neredeyiz?** 5.2'de eski testi düzelttik. Ama bu haftanın kurallarını kontrol eden bir test hâlâ yok. Örneğin biri 4.1'deki sahip kontrolünü yanlışlıkla silse bütün testler yine geçer. Can da Ece'nin yorumunu silebilir ve bunu kimse fark etmez.
 
-**Son test neden iki şeye bakıyor?** 30. satır durum kodunu kontrol ediyor. 33. satır ise yorumun hâlâ yerinde olduğunu. Bir yetki kontrolünün doğru durum kodunu vermesi yetmez; işlemin gerçekten yapılmadığından da emin olmalıyız.
+**Ne yapıyoruz?** Dört test yazıyoruz. Bir test, sunucunun cevabı bizim beklediğimiz cevapsa geçer. Buradaki üç test "hayır" cevabı bekliyor. Sunucu doğru yerde "hayır" dediği için geçiyorlar.
+- **2. satır, yanlış parolayla giriş:** Ece'nin parolasını yanlış gönderiyoruz. Sunucu parolayı kontrol ediyor, tutmuyor ve 401 dönüyor. 5. satır da 401 bekliyordu, test geçiyor.
+- **9. satır, tokensiz yorum:** 12. satırda yorumu başlıksız gönderiyoruz. Token olmadığı için sunucu 401 dönüyor. 14. satır da 401 bekliyordu, test geçiyor.
+- **18. satır, okurun adı tokenden geliyor:** 21. satırda yorumu Can'ın tokeniyle gönderiyoruz. Sunucu tokenden Can'ı buluyor ve okur olarak onu yazıyor. 24. satır da Can bekliyordu, test geçiyor.
+- **28. satır, başkasının yorumunu silmek:** 29. satırda Can, Ece'nin yorumunu silmek istiyor. Yorumun sahibi 1, Can'ın numarası 2. Numaralar farklı olduğu için sunucu 403 dönüyor. 30. satır da 403 bekliyordu, test geçiyor.
 
-**Çalıştır.** 34. satırdaki komutla bütün testleri çalıştırıyoruz. Yeni dört test 49. satırdan 52. satıra kadar. 54. satır sonucu söylüyor: On altı testin hepsi geçti.
+**Son test neden bir kez daha bakıyor?** 33. satır, yorumun hâlâ yerinde olduğunu kontrol ediyor. Sunucu 403 deyip yine de yorumu silmiş olabilirdi. Yalnızca yanıta bakmak yetmez; yorumun silinmediğini de görmeliyiz.
 
-**Deney 5'in sonunda:** "Ana fikir" kutusu şunu söylüyor:
-- API bilerek değiştiğinde eski kuralı kontrol eden testler kalır. Bu bir hata değil, testlerin güncellenmesi gerektiğinin işareti.
-- Yetki kurallarını test ederken hem durum koduna hem de işlemin gerçekten yapılmadığına bakarız.
+**Çalıştırınca:** 34. satırdaki komutla bütün testleri çalıştırıyoruz. Yeni dört test 49. satırdan 52. satıra kadar. 54. satırda sonuç var: On altı test de geçti.
+
+**Öteki on iki testin doğru cevapları, kısaca:**
+- **37. satır:** 42 numaralı kitap okunuyor. 200, adı API Yolculuğu.
+- **38. satır:** 43 numaralı kitap yok. 404.
+- **39. satır:** Yeni kitap ekleniyor. 201, numarası 74.
+- **40. satır:** "api" aranıyor. 42 ve 73 numaralı kitaplar geliyor.
+- **41. satır:** Puan 7 gönderiliyor, sınırın dışında. 422.
+- **42. satır:** Kitap numarası eksi 5. 422.
+- **43. satır:** Yalnızca puan değişiyor. 200, puan 3, kitabın adı aynı.
+- **44. satır:** Kitabın adı null gönderiliyor. 422, ad değişmiyor.
+- **45. satır:** Ece aynı kitaba ikinci kez yorum yazıyor. 409.
+- **46. satır:** 42 numaralı kitap siliniyor. 204, yorumları da siliniyor.
+- **47. satır:** Ödünç verilmiş kitaplar isteniyor. Yalnızca 57 numaralı kitap geliyor.
+- **48. satır:** 73 numaralı kitabın tamamı değişiyor. 200, gönderilmeyen puan boş kalıyor.
+
+**Deney 5'in sonunda:**
+- Kuralı bilerek değiştirince eski kuralı kontrol eden test kalır. Bu bir hata değil; testi güncellemek gerekir.
+- Her yeni kural için yeni bir test yazılır.
+- Bir şeyin yasak olduğunu test ederken iki şeye bakılır: Sunucu "hayır" dedi mi ve işlem gerçekten yapılmadı mı?
+
+**Akla gelen soru:**
+- **Son testte yorum eklemedik. Can hangi yorumu silmeye çalışıyor?** Ece'nin hazır yorumunu. Her testten önce veritabanı başa dönüyor ve içine Ece'nin bir yorumu yazılıyor. Bunu 1.4'te eklemiştik. Yani test başladığında 42 numaralı kitapta tek bir yorum var. Can onu silemediği için sonda da bir yorum kalıyor. 33. satır da bunu kontrol ediyor.
 
 ---
 
