@@ -462,13 +462,21 @@ Artık her yorumun kimin olduğunu biliyoruz. Deney 4'te bunu kullanacağız: Bi
 
 ## Deney 4 — Kaydın sahibi
 
-**Neredeydik?** Şimdiye kadar yalnızca birinci soruyu sorduk: Bu isteği gönderen kim? Artık sunucu bunu biliyor.
+**Neredeydik?** Haftanın iki sorusu vardı. Birincisine cevap verdik: Bu isteği gönderen kim? Sunucu bunu tokenden buluyor. Her yorumun yanında sahibinin numarası da yazıyor.
 
-**Bu deneyde ne yapıyoruz?** İkinci soruya geçiyoruz: Bu kişi bu işlemi yapabilir mi? Föy amacı şöyle yazıyor: Bir yorumu yalnızca onu yazan kullanıcının silebilmesini sağlamak ve 401 ile 403 yanıtlarını ayırmak.
-- **4.1:** Yorum silme işlemini yazıyoruz.
-- **4.2:** Silmeyi tokensiz, başkası olarak ve sahibi olarak deniyoruz.
+**Sorun ne?** Yorum silme işlemi ekleyeceğiz. Yalnızca "Giriş yaptın mı?" diye sorarsak yetmez. Can da giriş yapmış bir kullanıcı. O zaman Can, Ece'nin yorumunu silebilir.
 
-**Neden?** Kimliği bilmek tek başına yetmiyor. Silme işleminde yalnızca tokene baksaydık, Can giriş yapıp Ece'nin yorumunu silebilirdi. Bunun için ikinci bir kontrol gerekiyor: Yorumun sahibi, isteği gönderen kişi mi?
+**Nasıl çözüyoruz?** İkinci soruyu soruyoruz: Bu kişi bu işlemi yapabilir mi? Bunun için iki numarayı karşılaştırıyoruz:
+1. **Yorumun sahibi kim?** Yorumun yanında 1 yazıyor. Demek ki Ece'nin.
+2. **İsteği gönderen kim?** Tokenden buluyoruz. Can ise 2, Ece ise 1.
+
+Numaralar aynıysa yorum siliniyor. Farklıysa sunucu 403 dönüyor: Seni tanıyorum, ama bunu yapamazsın.
+
+**Bu deneyde ne yapacağız?**
+- **4.1:** Yorum silme işlemini ve bu karşılaştırmayı yazacağız.
+- **4.2:** Beş istekle deneyeceğiz: tokensiz, Can olarak ve Ece olarak.
+
+**Deneyin sonunda:** Bir yorumu yalnızca sahibi silebilecek. 401 ile 403'ün farkını da yan yana göreceğiz.
 
 ### 4.1 Yorum silme işlemi
 
