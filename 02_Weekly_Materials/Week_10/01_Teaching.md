@@ -117,20 +117,24 @@ Her istek için bir test yazıyoruz. Test, sunucudan "hayır" cevabını bekliyo
 
 ### 1.2 Çalıştır
 
-**Ne yapıyoruz?** 1. satırdaki komutla testleri çalıştırıyoruz.
+**Ne yapıyoruz?** 1. satırdaki komutla bütün testleri çalıştırıyoruz.
 
-**Çıktıya bakalım.** 2. satırın sonunda üç tane F var: Yeni üç test de kaldı. Nedenleri şöyle:
-- **8. satır:** 401 bekliyorduk, 204 geldi. Giriş yapmamış biri kitabı sildi.
-- **13. satır:** 403 bekliyorduk, 204 geldi. Can kitabı sildi.
-- **18. satır:** 403 bekliyorduk, 200 geldi. Can kitabın adını değiştirdi.
+**Çıktı ne diyor?** 2. satırda on altı nokta ve üç F var. Noktalar geçen eski testler, F'ler kalan yeni testler. Nedenlerine bakalım; soldaki sayı gelen yanıt, sağdaki beklediğimiz:
+- **8. satır:** 204 geldi, 401 bekliyorduk. Giriş yapmamış biri kitabı sildi.
+- **13. satır:** 204 geldi, 403 bekliyorduk. Can kitabı sildi.
+- **18. satır:** 200 geldi, 403 bekliyorduk. Can kitabın adını değiştirdi.
 
-**Kod mu yanlış, test mi?** Bu kez kod yanlış. Testler istediğimiz kuralı söylüyor, sunucu ise ona uymuyor. Kodu düzelteceğiz.
+**Kod mu yanlış, test mi?** Bu kez kod yanlış. Testler istediğimiz kuralı söylüyor, sunucu ona uymuyor. O yüzden testleri değil, kodu düzelteceğiz.
 
-**Bu neden iyi bir haber?** Sunucu hiçbir hata vermedi. Yalnızca yapmaması gereken bir şeyi yaptı ve bunu sessizce yaptı. Test yazmasaydık açığı bir gün başkası bulurdu.
+**Testlerin kalması neden iyi haber?** Sunucu hiçbir hata vermedi. Yapmaması gereken işi sessizce yaptı. Bu testler olmasaydı açığı bir gün başkası bulurdu.
 
 **Deney 1'in sonunda:**
 - Erişim kuralları da test edilir. Test, "Bu istek reddedilmeli" der.
-- Böyle bir test iki şeye bakar: Sunucu reddetti mi ve veri aynı kaldı mı?
+- Böyle bir test iki şeye bakar: Sunucu reddetti mi, veri aynı kaldı mı?
+
+**Akla gelen iki soru:**
+- **Eski on altı test geçiyordu. Bu açığı neden göstermediler?** Hiçbiri "Bu kitap isteği reddedilmeli" demiyordu. Tersine, dördü kitapları token olmadan ekliyor, değiştiriyor ya da siliyor ve bunun çalışmasını bekliyordu.
+- **Testin kitaba baktığı satırlar çıktıda neden yok?** Test ilk tutmayan kontrolde duruyor. Yanıt yanlış gelince kitaba bakmaya sıra gelmedi.
 
 ---
 
