@@ -352,16 +352,23 @@ Sonuç 12. satırda: On dokuz test de geçti.
 
 ## Deney 4 — Yanıtta ne var?
 
-**Neredeydik?** Şimdiye kadar hep istekle ilgilendik: Kim gönderdi, bunu yapabilir mi?
+**Neredeydik?** Şimdiye kadar hep isteğe baktık: Kim gönderdi, bunu yapmaya izni var mı? İzni yoksa reddettik.
 
-**Sorun ne?** İstek doğru kişiden gelse bile yanıtta görünmemesi gereken bir bilgi olabilir. Örneğin Selin kullanıcı listesini görebilir. Ama listede parolaların özetleri olmamalı.
+**Bu kez ne farklı?** İsteği gönderen kişi doğru, izni de var. Ama sunucu ona fazla bilgi verebilir.
 
-**Bu deneyde ne yapacağız?** Ekip arkadaşımız kullanıcı listesini veren bir işlem daha yazmış. Bu kez yanıtın içine bakacağız:
-- **4.1:** Onun kodunu ekleyip okuyacağız.
-- **4.2:** Yanıtta parola özeti olup olmadığını bir testle göreceğiz.
-- **4.3:** Yanıttan gizli alanları çıkaracağız.
+**Bir örnek:** Selin kütüphaneci. Kimlerin kayıtlı olduğunu görmek istiyor. Bunun için kullanıcı listesini veren bir işlem ekliyoruz. Selin'in görmesi gereken şu:
+- 1, Ece
+- 2, Can
+- 3, Selin
 
-**Deneyin sonunda:** Selin kullanıcıların yalnızca numarasını ve adını görecek.
+Ama kullanıcı tablosunda bir bilgi daha var: parolaların özetleri. Bunlar Selin'e bile gitmemeli.
+
+**Bu deneyde ne yapacağız?**
+- **4.1:** Kullanıcı listesini veren işlemi ekleyip kodunu okuyacağız. Bunda da bilerek bırakılmış bir eksik var.
+- **4.2:** Selin'e giden yanıtta parola özeti var mı, testle bakacağız.
+- **4.3:** Eksiği tamamlayıp özetleri yanıttan çıkaracağız.
+
+**Deneyin sonunda:** Selin listede yalnızca numaraları ve adları görecek.
 
 ### 4.1 Kullanıcı listesi
 
