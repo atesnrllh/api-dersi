@@ -436,7 +436,7 @@ Can'ın gövdeye yazdıkları yalnızca 12. satıra gidiyor. Sahibi ve adı sunu
 - **12. satır:** Yanıttan tokeni alıyor.
 - **13. satır:** Authorization başlığını hazırlayıp döndürüyor.
 
-18. satırda Ece'nin, 19. satırda Can'ın başlığı hazırlanıyor. 25. satırdaki headers, Can'ın başlığını isteğe ekliyor.
+Ece'nin başlığı 18. satırda, Can'ın başlığı 19. satırda hazırlanıyor. 25. satırdaki headers, Can'ın başlığını isteğe ekliyor.
 
 **Beş istek ve sonuçları:**
 1. **22. satır, tokensiz yorum.** Sonuç 38. satırda: 401. Sunucu kimin gönderdiğini bilmiyor.
@@ -616,67 +616,69 @@ Kurallar tamam. Ama yorum yazmak artık giriş istediği için eski testlerimizd
 
 ## Bölüm 6: Bu haftanın sonundaki dosyalar
 
-**Ne yapıyoruz?** Kendi dosyalarını föyün 6. bölümüyle karşılaştırıyorsun. Hafta 10'a bu dosyalarla başlayacağız. Föydeki tablo her dosyada neyin değiştiğini söylüyor:
-- **passwords.py ve auth.py:** Hazır dosyalar; değişmedi.
-- **database.py:** Import satırı, User ve Token modelleri, yorumdaki user_id sütunu ve başlangıç kullanıcıları.
-- **reset_db.py:** Son satır.
-- **server.py:** Import satırları, dört model, giriş, "Ben kimim?", yorum yazma ve yorum silme işlemleri.
-- **test_server.py:** login_as fonksiyonu, güncellenen test ve dört yeni test.
+**Neredeyiz?** Deneyler bitti, on altı test de geçiyor. Hafta 10'a bu dosyalarla başlayacağız. Bu hafta ne değişti?
+- **passwords.py ve auth.py:** Hazır dosyalar, değişmedi.
+- **database.py:** Kullanıcı ve token tabloları geldi. Yorumun yanında sahibinin numarası var.
+- **reset_db.py:** Yalnızca son satırı değişti.
+- **server.py:** Giriş, "Ben kimim?" ve yorum silme işlemleri eklendi. Yorum yazmak artık token istiyor.
+- **test_server.py:** login_as fonksiyonu ve dört yeni test eklendi, bir test güncellendi.
 
-Dosyaların tamamı bir ek notta. password_check.py, review_client.py ve delete_client.py listede yok, çünkü onları deneylerde sildik.
+**Nasıl kontrol edeceksin?** Testleri çalıştır. Geçmeyen varsa dosyanı ek nottaki tam hâliyle karşılaştır.
 
 ---
 
 ## Bölüm 7: Ödev
 
-**Neredeydik?** Kod yeni kurallarla çalışıyor ve on altı test geçiyor. Ama belge hâlâ eski kuralları anlatıyor. Tokenler de hiç geçersiz olmuyor.
-
-**Ne yapıyoruz?** Ödevin üç parçası var:
-- **7.1:** Bu haftanın değişikliklerini README belgesine yazıyorsun. Belge kodla aynı kalmalı; yoksa belgeyi okuyan kişi çalışmayan bir komut gönderir.
-- **7.2:** Çıkış işlemini yazıyorsun.
-- **7.3:** Giriş yapan kullanıcının yorumlarını getiren işlemi yazıyorsun.
-
-7.2 ve 7.3'te deneylerde gördüğün yöntemleri kendin kullanıyorsun: tokeni istekten okumak ve tokenden bulunan kullanıcının kayıtlarını seçmek.
+**Ödevin üç parçası var:**
+- **7.1:** README belgesi hâlâ eski kuralları anlatıyor. Onu güncelleyeceksin.
+- **7.2:** Tokenler hiç geçersiz olmuyor. Çıkış işlemini yazacaksın.
+- **7.3:** Bir kullanıcının bütün yorumlarını getiren işlemi yazacaksın.
 
 ### 7.1 README belgesini güncellemek
 
-**Neden?** Belgedeki "Bir kitaba yorum eklemek" komutunu şimdi gönderen biri 201 değil 401 alır, çünkü komutta token yok ve gövdede reader var. Belge artık yanlış.
+**Neden?** Belgedeki yorum ekleme komutunda token yok. Şimdi gönderen biri 401 alır.
 
-**Hangi bölümler değişiyor?** Belgenin altı bölümü değişiyor. Yeni metinler föyde hazır:
-- **İşlemler, 1, 2 ve 3. satır:** Üç yeni işlem geliyor: yorum silme, giriş ve "Ben kimim?".
-- **Kimlik doğrulama, 4. satırdan 41. satıra kadar:** Yeni bir bölüm. 9. satır tokenin nasıl alındığını, 23. satır nasıl kullanıldığını gösteriyor. İşlemler ile Örnekler arasına giriyor, çünkü örneklerdeki yorum istekleri token istiyor; okuyan kişi tokeni almayı önce öğrenmeli.
-- **Örnekler, 42. satırdan 67. satıra kadar:** 42. satırdaki yanıtta reader artık sonda. 48. satırdaki yorum ekleme komutu token istiyor. 64. satırdaki yorum silme örneği yeni.
-- **Alan kuralları, 68 ve 69. satır:** Yorum gövdesinde reader yok.
-- **Veritabanı, 70 ve 71. satır:** Sıfırlama kullanıcıları da yazıyor ve tokenleri siliyor. Sıfırlamadan sonra yeniden giriş gerekiyor.
-- **Hata yanıtları, 72, 73 ve 74. satır:** 401, 403 ve kontrollerin yeni sırası.
+**Ne değişecek?** Altı bölüm. Yeni metinler föyde hazır, sen yerlerine koyuyorsun:
+- **İşlemler, 1, 2 ve 3. satır:** Üç yeni işlem: yorum silme, giriş ve "Ben kimim?".
+- **Kimlik doğrulama, 4. satırdan 41. satıra kadar:** Yeni bölüm: Token nasıl alınır, nasıl kullanılır?
+- **Örnekler, 42. satırdan 67. satıra kadar:** Yorum ekleme komutu artık token istiyor. Yorum silme örneği yeni.
+- **Alan kuralları, 68 ve 69. satır:** Yorumun gövdesinde okurun adı yok.
+- **Veritabanı, 70 ve 71. satır:** Sıfırlama kullanıcıları da yazıyor, tokenleri siliyor.
+- **Hata yanıtları, 72, 73 ve 74. satır:** 401 ve 403 ekleniyor.
 
-En sonda her yeni ve değişen örneği bir kez gönderip yanıtın belgedeki gibi olduğunu kontrol ediyorsun. Tokenler her girişte farklı; komutlarda token yazan yere kendi tokenini koyuyorsun.
+**Kontrol et:** Her yeni ve değişen komutu bir kez gönder. Yanıt belgedeki gibi olmalı.
+
+**Akla gelen soru:**
+- **Komutlarda token yazan yer ne?** "Buraya kendi tokenini yaz" demek. Giriş yapınca gelen 32 karakteri oraya yapıştırıyorsun.
 
 ### 7.2 Kendin yaz: çıkış
 
-**Neden?** Şu an bir token hiç geçersiz olmuyor. Kullanıcı ortak bir bilgisayardan çıkmak istese bile tokeni çalışmaya devam ediyor. 2.1'in 30. satırı tokeni sözlükten siliyordu; şimdi aynı işi gerçek sunucuya yazıyorsun.
+**Neden?** Ece ortak bir bilgisayarda giriş yaptı ve çıkmak istiyor. Ama tokeni çalışmaya devam ediyor. Çıkış yapmak, tokeni tablodan silmek demek. 2.1'in 30. satırı bunu küçük örnekte yapmıştı.
 
 **İstenenler:**
-1. **POST /logout işlemi:** İsteğin tokeni veritabanından silinsin ve yanıt 204 olsun. Token yoksa ya da geçersizse yanıt 401 olsun.
-2. **test_logout testi:** Ece giriş yapsın, çıkış yapsın ve 204 alsın. Sonra aynı tokenle /me istesin ve 401 alsın.
+1. **Çıkış işlemini yaz.** Adresi logout, metodu POST. İstekle gelen token tablodan silinsin ve yanıt 204 olsun. Token yoksa ya da geçersizse yanıt 401 olsun.
+2. **test_logout testini yaz.** Ece giriş yapsın, sonra çıkış yapsın ve 204 alsın. Aynı tokenle me adresini isteyince 401 alsın.
 
-**İpucu:** Bu işlem kullanıcıya değil, tokenin kendisine ihtiyaç duyuyor. auth.py'deki get_current_user fonksiyonunun ilk yarısı işine yarar: 2.3'nin 11. satırından 16. satırına kadar. 2.3'nin 7. satırındaki bearer nesnesini server.py'ye import edebilirsin. Parametrenin türü için HTTPAuthorizationCredentials adını da fastapi.security modülünden import etmen gerekiyor; 2.3'nin 2. satırındaki gibi.
+**İpucu:** Burada kullanıcı değil, tokenin kendisi gerekiyor. 2.3'ün 11. satırından 16. satırına kadar olan kod tokeni zaten buluyor; ona bak. server.py dosyasına iki ad import edeceksin: auth.py dosyasından bearer, fastapi.security modülünden HTTPAuthorizationCredentials.
 
 **Kontrol et:** Sonuç 17 passed olmalı. Önceki haftaların ödev testleri varsa sayı daha fazla çıkar.
 
 ### 7.3 Kendin yaz: benim yorumlarım
 
-**Neden?** Bir kullanıcı hangi kitaplara yorum yazdığını görmek isteyebilir. Şu an bunun için bütün kitapların yorumlarını tek tek okuması gerekiyor.
+**Neden?** Ece hangi kitaplara yorum yazdığını görmek istiyor. Şu an bütün kitaplara tek tek bakması gerekiyor.
 
 **İstenenler:**
-1. **GET /me/reviews işlemi:** Giriş yapan kullanıcının bütün yorumlarını, numara sırasıyla döndürsün. Yanıt modeli ReviewPublic listesi olsun.
-2. **test_my_reviews testi:** Can 73 numaralı kitaba bir yorum yazsın. Sonra Ece /me/reviews istesin. Ece'nin listesinde tek yorum olmalı ve kitabı 42 olmalı.
+1. **İşlemi yaz.** Adresi me/reviews, metodu GET. Giriş yapan kullanıcının bütün yorumlarını numara sırasıyla döndürsün. Yanıt modeli ReviewPublic listesi olsun.
+2. **test_my_reviews testini yaz.** Can 73 numaralı kitaba bir yorum yazsın. Sonra Ece kendi yorumlarını istesin. Ece'nin listesinde tek yorum olmalı, o da 42 numaralı kitabın yorumu.
 
-**İpucu:** Sorgu, get_reviews fonksiyonundaki sorguya benziyor; yalnızca where koşulu farklı.
+**İpucu:** get_reviews fonksiyonuna bak. O, yorumları kitaba göre seçiyor; sen kullanıcıya göre seçeceksin.
 
 **Kontrol et:** 7.2 ile birlikte sonuç 18 passed olmalı.
 
 Cevaplar iki ek notta. Önce kendin dene, sonra karşılaştır.
+
+**Akla gelen soru:**
+- **Testte Can neden yorum yazıyor?** İşlem yanlışlıkla herkesin yorumlarını getirirse Ece'nin listesinde iki yorum olur ve test kalır. Can yazmasaydı bu hatayı göremezdik.
 
 ---
 
@@ -684,12 +686,12 @@ Cevaplar iki ek notta. Önce kendin dene, sonra karşılaştır.
 
 Föyün 8. bölümünde sekiz soru var. Cevapları 8.1'de; önce kendin cevapla.
 
-Sorulara geçmeden önce haftanın sorusuna dönelim. Soru iki parçalıydı:
-- **Sunucu, bir isteği kimin gönderdiğini nasıl bilir?** Sunucu önceki istekleri hatırlamaz, bu yüzden kimlik her istekte gösterilmeli. İstemci parolasını bir kez, girişte gönderir ve token alır. Sonraki her isteğe tokeni Authorization başlığıyla ekler. Sunucu tokeni token tablosunda arar ve sahibini bulur. Bunu 2.3'teki get_current_user yapıyor; korunan her işlem onu Depends ile çağırıyor. Token yoksa ya da tanınmıyorsa yanıt 401.
-- **Bir kaydı yalnızca sahibinin değiştirmesini nasıl sağlar?** Kayıtta sahibinin numarası, yani user_id duruyor. Sunucu bu numarayı tokenden bulunan kullanıcının numarasıyla karşılaştırır. Tutmazsa yanıt 403.
+**Haftanın sorusuna dönelim.** İki parçası vardı:
+- **Sunucu, bir isteği kimin gönderdiğini nasıl bilir?** Ece bir kez giriş yapıyor ve token alıyor. Sonraki her istekte bu tokeni gönderiyor. Sunucu tokeni tablosunda arıyor, yanında 1 yazdığını görüyor: Ece. Token yoksa ya da tanınmıyorsa 401 dönüyor.
+- **Bir kaydı yalnızca sahibinin değiştirmesini nasıl sağlar?** Yorumun yanında sahibinin numarası yazıyor. Sunucu bu numarayı isteği gönderenin numarasıyla karşılaştırıyor. Farklıysa 403 dönüyor.
 
-Parolaların kendisi de tabloda değil; yalnızca tuzlu özetleri duruyor. Tablo çalınsa bile parolaları bulmak çok uzun sürüyor.
+**Parolalar ne oldu?** Tabloda parola yok, yalnızca tuzlu özeti var. Tablo çalınsa bile parolaları bulmak çok uzun sürüyor.
 
-**Hafta 10'da ne var?** Sunucu artık isteği kimin gönderdiğini biliyor. Ama bu bilgiyi yalnızca yorumlarda kullanıyoruz. Kitap ekleme, değiştirme ve silme işlemleri hâlâ herkese açık: Token göndermeyen biri bile bütün kitapları silebilir. Hafta 10'un sorusu şu: Kim neyi yapabilir? Kütüphaneci rolünü ekleyeceğiz ve kitap işlemlerini yalnızca kütüphaneciye açacağız. Bu hafta yazdığımız get_current_user ve 403 kuralı orada da işimize yarayacak.
+**Hafta 10'da ne var?** Kitaplar hâlâ korumasız: Giriş yapmamış biri bile hepsini silebilir. Kütüphaneci rolünü ekleyeceğiz ve kitap işlemlerini yalnızca ona açacağız.
 
 Föyün son bölümünde resmî belgelerin bağlantıları var. Merak ettiğin konuyu oradan okuyabilirsin.
