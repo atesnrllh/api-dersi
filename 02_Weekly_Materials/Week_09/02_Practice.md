@@ -574,6 +574,14 @@ def login(login_data: LoginData):
 | 30‑32 | `Token(value=secrets.token_hex(16), ...)` | Rastgele bir token üretir, kullanıcıya bağlar ve tabloya yazar. `secrets.token_hex(16)` 32 karakter üretir; 1.2'de tuzu üreten fonksiyonun aynısı. Token tahmin edilemez olmalı: Tokeni tahmin eden biri o kullanıcı olur. |
 | 33 | `{"access_token": ..., "token_type": "bearer"}` | Yanıt. `bearer` "taşıyıcı" demek: Bu tokeni taşıyan, kullanıcı sayılır. Alan adları, token veren servislerin ortak kullandığı adlar. |
 
+> **Soru: Parolayı `GET` isteğinin gövdesinde gönderemez miydik?**
+>
+> Teknik olarak gönderilebilir, ama buna güvenemeyiz. HTTP, `GET` isteğindeki gövdenin ne anlama geldiğini tanımlamaz; bu yüzden her program farklı davranır. curl gövdeyi gönderir, tarayıcıdaki `fetch` ise hata verir. curl ile çalışan bir giriş tarayıcıda çalışmazdı.
+>
+> İkinci neden: `GET` yalnızca okumak içindir, sunucuda bir şey değiştirmemelidir. Giriş ise token tablosuna yeni bir satır ekler (31. ve 32. satır).
+>
+> `GET` isteğiyle gizli bir bilgi göndermek gerekirse bilgi adrese değil, başlığa yazılır. 2.3'te token böyle gidecek.
+
 ### 2.3 "Ben kimim?" işlemi
 
 Giriş yapan kullanıcının kendisini görebileceği bir işlem ekleyelim: `GET /me`. Bu işlem, isteği gönderen kullanıcıyı tokenden bulup döndürecek; böylece sunucunun bizi tokenden tanıdığını göreceğiz. Token gövdede ya da adreste değil, isteğin bir **başlığında** gider. Yanıtların olduğu gibi isteklerin de başlıkları vardır: Her başlık bir ad ve bir değerdir. Her istekte gövde olmaz, adres ise sunucunun kayıtlarına yazılır; başlık her isteğe eklenebilir.
