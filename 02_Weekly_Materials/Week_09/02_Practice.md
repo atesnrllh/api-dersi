@@ -502,7 +502,21 @@ Bu 32 satır, deneyin tamamının küçük hâli. Gerçek sunucuda her parçanı
 
 ### 2.2 Giriş işlemi
 
-2.1'deki `login` fonksiyonunu şimdi gerçek sunucuya yazıyoruz. Giriş işlemi kullanıcı adını ve parolayı alır. Parola doğruysa yeni bir token üretir, token tablosuna yazar ve istemciye verir; değilse `401` döner. `server.py` dosyasında üç değişiklik yapacağız:
+2.1'deki `login` fonksiyonunu şimdi gerçek sunucuya yazıyoruz. Giriş işlemi kullanıcı adını ve parolayı alır. Parola doğruysa yeni bir token üretir, token tablosuna yazar ve istemciye verir; değilse `401` döner.
+
+> **Soru: Kayıt, giriş ve tokenle istek aynı şey mi?**
+>
+> Hayır, üç ayrı iş:
+>
+> | İş | Ne zaman? | Ne gönderilir? | Sunucuda ne olur? |
+> |---|---|---|---|
+> | **Kayıt (sign up)** | Bir kez | Seçilen kullanıcı adı ve parola | `users` tablosuna yeni bir kullanıcı yazılır. |
+> | **Giriş (login)** | Elde geçerli bir token yokken | Kullanıcı adı ve parola | `token` tablosuna yeni bir token yazılır. |
+> | **Tokenle istek** | Girişten sonraki her istekte | Token | Yeni kullanıcı da yeni token da oluşmaz. |
+>
+> Bizim projede kayıt işlemi yok; Ece'yi ve Can'ı 1.4'te kendimiz ekledik. Ece bir kez giriş yapar, sonra bütün yorumlarını aynı tokenle yazar. Başka bir cihazdan bağlanırsa ya da tokeni silinirse yeniden giriş yapar ve yeni bir token alır; yeniden kayıt olmaz.
+
+`server.py` dosyasında üç değişiklik yapacağız:
 
 | Satır | Değişiklik | Neden? |
 |---|---|---|
