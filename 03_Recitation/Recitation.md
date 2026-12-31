@@ -725,3 +725,79 @@ book = session.exec(select(Book).where(Book.id == book_id)).first()      # aynı
 ### Kısaca
 
 Elimde birincil anahtar var ve tek kayıt istiyorum: `session.get`. Başka bir bilgiyle arıyorum ya da liste istiyorum: `select`.
+
+---
+
+## Soru 11: `{"Authorization": "Bearer " + token}` ne demek, `user: User = Depends(get_current_user)` ile ilgisi ne?
+
+**Testte, tokeni alıp isteğe hazırlayan fonksiyon:**
+
+```python
+def login_as(username, password):
+    response = client.post("/login", json={"username": username, "password": password})
+    token = response.json()["access_token"]
+    return {"Authorization": "Bearer " + token}
+```
+
+**Sunucuda, kullanıcıyı isteyen fonksiyon:**
+
+```python
+def delete_review(book_id: int = Path(gt=0), review_id: int = Path(gt=0), user: User = Depends(get_current_user)):
+```
+
+### Cevap
+
+İkisi aynı işin iki ucu. `login_as` tokeni isteğe eklenecek hâle getiriyor. Sunucuda `get_current_user` o tokenin sahibini buluyor, `Depends` de onu `user` parametresine veriyor.
+
+### a) `{"Authorization": "Bearer " + token}` nedir?
+
+Bildiğimiz bir Python sözlüğü. Token `abc123` olsaydı şu dönerdi:
+
+```python
+{"Authorization": "Bearer abc123"}
+```
+
+- **`Authorization`:** Başlığın adı. Kimlik bilgisi bu başlıkta gönderilir.
+- **`Bearer`:** "Taşıyan" demek. Arkasından bir token geldiğini söyler. Tokenden bir boşlukla ayrılır.
+- **`+ token`:** Tokeni bu metnin sonuna ekler.
+
+### b) Bu sözlük nereye gidiyor?
+
+Testte `headers=` ile isteğe ekleniyor:
+
+```python
+response = client.delete("/books/42/reviews/1", headers=login_as("Can", "can-parola"))
+```
+
+Sunucuya giden istek:
+
+```text
+DELETE /books/42/reviews/1
+Authorization: Bearer abc123
+```
+
+### c) `user: User = Depends(get_current_user)` ne yapıyor?
+
+FastAPI'ye şunu söylüyor: "Önce `get_current_user` fonksiyonunu çalıştır, döndürdüğünü `user` parametresine koy."
+
+1. `get_current_user` başlıktaki `abc123` tokenini alıyor ve veritabanında arıyor.
+2. Token yoksa yanıt `401` oluyor, `delete_review` hiç çalışmıyor.
+3. Token varsa sahibini, yani Can'ı döndürüyor. `delete_review` çalışırken `user` artık Can.
+
+`get_current_user` parantezsiz yazılıyor, çünkü fonksiyonu biz çağırmıyoruz. Adını veriyoruz, her istekte FastAPI çağırıyor.
+
+### d) `Authorization` başlığı önceki haftalarda neden yoktu?
+
+Çünkü Hafta 9'a kadar sunucu isteği kimin gönderdiğine bakmıyordu, herkes her işlemi yapabiliyordu. Hafta 9'da bir kural geldi: **Yorumu yalnızca yazan kişi silebilir.** `DELETE /books/42/reviews/1` hangi yorumun silineceğini söylüyor, ama kimin silmek istediğini söylemiyor. Bunu `Authorization` başlığı söylüyor.
+
+Başlık göndermenin kendisi ise yeni değil. Hafta 1'de aynı yazımı kullanmıştık:
+
+```python
+headers={"Accept": "application/json"}
+```
+
+`Authorization` adını ve `Bearer` yazımını biz seçmedik, bunlar HTTP'nin kuralı. Sunucudaki `HTTPBearer()` da bu yazımı bekliyor. Başka türlü yazarsak yanıt `401` olur.
+
+### Kısaca
+
+`login_as` tokeni başlığa koyar, `get_current_user` başlıktaki tokenden kullanıcıyı bulur, `Depends` o kullanıcıyı `user` parametresine verir.
