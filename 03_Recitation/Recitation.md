@@ -403,3 +403,61 @@ Yanıt `500` olurdu. FastAPI tek bir yorum beklerdi, fonksiyon ona liste verirdi
 ### Kısaca
 
 Tek kayıt dönüyorsa modelin adı, liste dönüyorsa `list[modelin adı]`.
+
+---
+
+## Soru 6: `delete_book` fonksiyonunda neden iki tane `status_code` var?
+
+```python
+@app.delete("/books/{book_id}", status_code=204)
+def delete_book(book_id: int = Path(gt=0)):
+    with Session(engine) as session:
+        book = session.get(Book, book_id)
+
+        if book is None:
+            raise HTTPException(status_code=404, detail="Book not found")
+
+        session.delete(book)
+        session.commit()
+```
+
+### a) Dekoratördeki `status_code` değerinin bir ayrıcalığı mı var?
+
+Üstünlüğü yok, görevi farklı. İkisi iki ayrı sonuç için yazılmış:
+
+- **Dekoratördeki `204`:** Fonksiyon hatasız biterse gidiyor. Örneğin `DELETE /books/42`: Kitap var, siliniyor, yanıt `204`.
+- **`raise` satırındaki `404`:** Kitap bulunamazsa gidiyor. Örneğin `DELETE /books/999`: Kitap yok, fonksiyon `raise` satırında duruyor, yanıt `404`.
+
+Her istekte ikisinden yalnızca biri gidiyor. `raise` çalışırsa dekoratördeki kod kullanılmıyor.
+
+### b) Dekoratöre `status_code=400` yazsaydık ve silme düzgün çalışsaydı, istemciye `400` gider miydi?
+
+```python
+@app.delete("/books/{book_id}", status_code=400)    # bilerek yanlış
+```
+
+Evet, giderdi. Kitap silinirdi, ama istemci `400` görürdü.
+
+FastAPI yalnızca fonksiyonun hatasız bitip bitmediğine bakıyor. Hatasız bittiyse dekoratördeki sayıyı olduğu gibi gönderiyor. "Silme başarılı oldu, 400 buna uymuyor" diye düşünmüyor. Doğru kodu yazmak bizim işimiz.
+
+### c) Dekoratöre yanlış kod yazmanın zararı ne, bu yanlışı nasıl fark ederiz?
+
+Önce iki kodun istemciye ne söylediğine bakalım:
+
+- **`204` (No Content):** "İşlem başarılı, sana gönderecek bir veri yok." Silme için doğru kod bu: Kitap silindi, geriye gönderecek bir şey kalmadı.
+- **`400` (Bad Request):** "İsteğin hatalı, işlemi yapmadım."
+
+**Zararı:** Kitap silindiği hâlde istemciye `400` giderse, istemci silmenin olmadığını sanır ve belki yeniden dener. Bu kez de `404` alır, çünkü kitap ilk istekte silinmişti. `204` gitseydi işin bittiğini bilir, yeniden denemezdi.
+
+**Nasıl fark ederiz?** Testle. Soru 2'deki test kitabı siliyor ve başarı kodunu, yani `204`'ü bekliyor:
+
+```python
+response = client.delete("/books/42")
+assert response.status_code == 204
+```
+
+Dekoratörde `400` yazsaydı `400 == 204` doğru olmayacağı için bu test kalırdı.
+
+### Kısaca
+
+Dekoratördeki kod, fonksiyon hatasız bitince gider. Hangi sayıyı yazarsak o gider, FastAPI anlamını kontrol etmez.
