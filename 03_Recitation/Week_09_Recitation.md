@@ -1,6 +1,6 @@
-# Recitation
+# Hafta 9 — Recitation
 
-Recitation, dersin yeniden gözden geçirildiği küçük oturumun adı: Yeni konu anlatılmaz, anlaşılmayan yerler soru cevapla açılır. Buradaki sorular bütün haftalardan gelebilir; her soru, kullandığı kodla başlar.
+Recitation, dersin yeniden gözden geçirildiği küçük oturumun adı: Yeni konu anlatılmaz, anlaşılmayan yerler soru cevapla açılır. Buradaki soruların kodları [Hafta 9'un sonundaki dosyalardan](../02_Weekly_Materials/Week_09/04_Supplement_Final_Files.md). `response_model` ve `primary_key` gibi bazı konular daha önceki haftalarda başlamıştı, burada son hâlleriyle ele alınıyor.
 
 ---
 
