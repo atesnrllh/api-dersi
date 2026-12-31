@@ -546,3 +546,72 @@ Her token zaten farklı, ayrıca numaraya gerek yok. `session.get(Token, ...)` b
 ### Kısaca
 
 Birincil anahtar, bir satırın kimliğidir: tektir, boş olamaz ve `session.get` kaydı onunla bulur.
+
+---
+
+## Soru 8: `foreign_key` nedir, neden kullanılıyor?
+
+```python
+class Review(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    book_id: int = Field(foreign_key="book.id", ondelete="CASCADE")
+    user_id: int = Field(foreign_key="users.id")
+    ...
+```
+
+### Cevap
+
+**Yabancı anahtar (foreign key)**, bir tablodaki satırı başka bir tablodaki satıra bağlayan sütun. Değeri, öteki tablonun birincil anahtarı.
+
+Ece'nin yorumuna bakalım:
+
+```text
+review tablosu
+ id | book_id | user_id | comment
+----+---------+---------+--------------------------------
+  1 |      42 |       1 | Konuları örneklerle anlatıyor.
+
+book tablosu                  users tablosu
+ id | title                    id | username
+----+----------------         ----+----------
+ 42 | API Yolculuğu             1 | Ece
+```
+
+- **`book_id` 42:** Bu yorum, `book` tablosundaki 42 numaralı kitabın.
+- **`user_id` 1:** Bu yorumu, `users` tablosundaki 1 numaralı kullanıcı yazdı.
+
+`foreign_key="book.id"` şöyle okunuyor: "Buradaki değer, `book` tablosunun `id` sütununda bulunan bir numara olmalı."
+
+### a) `foreign_key` yazmasak, yalnızca `book_id: int` desek olmaz mıydı?
+
+Sayı yine kaydedilirdi, ama veritabanı onun bir kitap numarası olduğunu bilmezdi. 999 numaralı kitap yokken `book_id` değeri 999 olan bir yorum yazılabilirdi. Hiçbir kitaba ait olmayan bir yorumumuz olurdu.
+
+`foreign_key` yazınca veritabanı her kayıtta kontrol ediyor: Böyle bir kitap yoksa yorumu reddediyor.
+
+### b) `create_review` kitabın varlığına zaten bakıyor. Bu kontrol neden iki yerde?
+
+```python
+if session.get(Book, book_id) is None:
+    raise HTTPException(status_code=404, detail="Book not found")
+```
+
+Görevleri farklı:
+
+- **Koddaki kontrol istemci için.** Ona anlaşılır bir yanıt veriyor: `404`, "Book not found".
+- **Veritabanındaki kontrol veri için.** Kodda bu satırı unutsak bile yanlış kayıt tabloya giremez.
+
+### c) Kitap silinirse yorumlarına ne oluyor?
+
+Yorumlar silinen kitabın numarasını gösterir hâlde kalamaz. Ne olacağını `ondelete` söylüyor:
+
+- **`ondelete="CASCADE"`, `book_id` satırında:** Kitap silinince yorumları da silinir. Soru 2'deki testin adı da bunu söylüyor: `test_delete_book_deletes_reviews`.
+- **`ondelete` yok, `user_id` satırında:** Yorumu olan bir kullanıcı silinmek istenirse veritabanı izin vermez.
+
+### d) Birincil anahtarla farkı ne?
+
+- **Birincil anahtar**, satırın kendi numarası. Tabloda tekrar edemez.
+- **Yabancı anahtar**, başka bir satırın numarası. Tekrar edebilir: 42 numaralı kitabın on yorumu varsa on satırda da `book_id` 42 olur.
+
+### Kısaca
+
+Birincil anahtar "ben kimim?", yabancı anahtar "ben kime bağlıyım?" sorusuna cevap verir.
