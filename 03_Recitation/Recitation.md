@@ -615,3 +615,58 @@ Yorumlar silinen kitabın numarasını gösterir hâlde kalamaz. Ne olacağını
 ### Kısaca
 
 Birincil anahtar "ben kimim?", yabancı anahtar "ben kime bağlıyım?" sorusuna cevap verir.
+
+---
+
+## Soru 9: Bu uzun `select` satırı ne demek? `where` gibi başka neler kullandık?
+
+```python
+statement = select(Review).where(Review.book_id == book_id).where(Review.user_id == user.id)
+```
+
+### Cevap
+
+Bu satır, veritabanına sorulacak soruyu hazırlıyor. Soldan sağa üç parçası var. Can'ın (numarası 2) 73 numaralı kitaba yorum göndermek istediğini düşünelim:
+
+- **`select(Review)`:** `review` tablosundan yorumları seç.
+- **`.where(Review.book_id == book_id)`:** Yalnızca 73 numaralı kitabın yorumları kalsın.
+- **`.where(Review.user_id == user.id)`:** Onların içinden yalnızca Can'ın yazdıkları kalsın.
+
+Tamamı şu soru: **"Can bu kitaba daha önce yorum yazmış mı?"** İki `where` art arda gelince ikisi de sağlanmalı, aralarında "ve" var gibi. Veritabanına giden SQL'in koşul kısmı da öyle:
+
+```sql
+FROM review WHERE review.book_id = 73 AND review.user_id = 2
+```
+
+### a) Bu satır çalışınca yorum geliyor mu?
+
+Hayır, bu satır soruyu yalnızca hazırlıyor. Soruyu gönderen, `session.exec`:
+
+```python
+if session.exec(statement).first() is not None:
+    raise HTTPException(status_code=409, detail="This reader has already reviewed this book")
+```
+
+`.first()` ilk sonucu veriyor. Sonuç varsa Can daha önce yazmış demek, yanıt `409`. Sonuç yoksa `None` geliyor ve yeni yorum kaydediliyor.
+
+### b) `where` gibi başka neler kullandık?
+
+**Soruyu hazırlayanlar:**
+
+| Parça | Ne yapıyor? | Nerede kullandık? |
+|---|---|---|
+| `select(Book)` | Hangi tablodan seçileceğini söyler. | Bütün sorgularda |
+| `.where(...)` | Koşula uyan satırları bırakır. | Kitabın yorumları, girişte kullanıcıyı bulmak |
+| `.order_by(Book.id)` | Sonuçları parantezde yazan sütuna göre, küçükten büyüğe sıralar. Burada kitabın numarasına göre: 42, 57, 73. | Kitap listesinde `Book.id`, yorum listesinde `Review.id` ile |
+
+**Soruyu gönderip sonucu alanlar:**
+
+| Parça | Ne yapıyor? | Nerede kullandık? |
+|---|---|---|
+| `session.exec(statement)` | Soruyu veritabanına gönderir. | Bütün sorgularda |
+| `.all()` | Bütün sonuçları liste olarak verir. | Listelerde (Soru 5) |
+| `.first()` | İlk sonucu verir, sonuç yoksa `None`. | Girişte, ikinci yorum kontrolünde |
+
+### Kısaca
+
+`select` nereden, `where` hangileri, `order_by` hangi sırayla. `session.exec` soruyu gönderir, `.all()` ya da `.first()` sonucu alır.
