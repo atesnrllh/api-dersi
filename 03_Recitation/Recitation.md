@@ -363,3 +363,43 @@ def update_book(book_data: BookUpdate, book_id: int = Path(gt=0)):
 ### Kısaca
 
 Mavi içeri gireni kontrol eder, yeşil dışarı çıkanı süzer.
+
+---
+
+## Soru 5: Neden `response_model=list[ReviewPublic]` yazdık da `response_model=ReviewPublic` yazmadık?
+
+Kitabı değiştirirken modelin adını tek başına yazmıştık:
+
+```python
+@app.patch("/books/{book_id}", response_model=BookPublic)
+```
+
+Yorumları getirirken ise modelin adını `list[...]` içine yazdık:
+
+```python
+@app.get("/books/{book_id}/reviews", response_model=list[ReviewPublic])
+def get_reviews(book_id: int = Path(gt=0)):
+    ...
+    statement = select(Review).where(Review.book_id == book_id).order_by(Review.id)
+    return session.exec(statement).all()
+```
+
+### Cevap
+
+Çünkü `get_reviews` tek bir yorum değil, **yorum listesi** döndürüyor. Bir kitabın birden çok yorumu olabilir. `list[ReviewPublic]` şu demek: "Yanıt bir liste, içindeki her yorum `ReviewPublic` modeline uyuyor."
+
+### Liste döndürdüğünü nereden anlıyoruz?
+
+Son satırdaki `.all()` ifadesinden. Kitabın bütün yorumlarını bir liste olarak veriyor. Tek yorum varsa liste tek elemanlı, hiç yoksa boş olur.
+
+### Kitabı değiştirirken neden `list` yazmadık?
+
+Çünkü orada tek bir kitabı değiştirip o kitabı döndürüyoruz: `return book`. Tek kayıt olduğu için modelin adı yetiyor.
+
+### Burada yalnızca `ReviewPublic` yazsaydık ne olurdu?
+
+Yanıt `500` olurdu. FastAPI tek bir yorum beklerdi, fonksiyon ona liste verirdi.
+
+### Kısaca
+
+Tek kayıt dönüyorsa modelin adı, liste dönüyorsa `list[modelin adı]`.
