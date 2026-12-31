@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1275" viewBox="0 0 1600 1275"><rect width="1600" height="1275" fill="#F5F7FB"/><defs><marker id="b" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" refX="15" refY="9" orient="auto"><path d="M 1 1 L 17 9 L 1 17 Z" fill="#1D5AD7"/></marker><marker id="g" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" refX="15" refY="9" orient="auto"><path d="M 1 1 L 17 9 L 1 17 Z" fill="#0B7A53"/></marker><marker id="p" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" refX="15" refY="9" orient="auto"><path d="M 1 1 L 17 9 L 1 17 Z" fill="#7A3CB7"/></marker></defs><text x="40" y="62" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" fill="#172B4D" text-anchor="start">update_book: hangi model nerede kullanılıyor?</text>
+<text x="40" y="98" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="400" fill="#4D5D77" text-anchor="start">Mavi: isteğin gövdesi. Yeşil: istemciye giden yanıt.</text>
+<rect x="40.0" y="120.0" width="1520.0" height="605.0" rx="18" fill="white" stroke="#D8E0ED" stroke-width="2"/>
+<rect x="575.9" y="183.0" width="364.2" height="40.0" rx="8" fill="#DDF4E9" stroke="#0B7A53" stroke-width="3"/>
+<rect x="359.2" y="245.0" width="306.4" height="40.0" rx="8" fill="#E3ECFE" stroke="#1D5AD7" stroke-width="3"/>
+<rect x="691.5" y="245.0" width="364.2" height="40.0" rx="8" fill="#F0E6FA" stroke="#7A3CB7" stroke-width="3"/>
+<rect x="388.1" y="513.0" width="133.0" height="40.0" rx="8" fill="#E3ECFE" stroke="#1D5AD7" stroke-width="1.5"/>
+<rect x="243.6" y="657.0" width="161.9" height="40.0" rx="8" fill="#DDF4E9" stroke="#0B7A53" stroke-width="1.5"/>
+<text x="130.0" y="165" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#6B7787" textLength="1257.0" lengthAdjust="spacingAndGlyphs"># Kitabın bir kısmını değiştirme: yalnızca gönderilen alanlar değişir; kitap yoksa 404.</text>
+<text x="130.0" y="211" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#8A5A00" textLength="144.5" lengthAdjust="spacingAndGlyphs">@app.patch</text>
+<text x="274.5" y="211" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="288.9" y="211" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#A3470C" textLength="260.1" lengthAdjust="spacingAndGlyphs">"/books/{book_id}"</text>
+<text x="549.0" y="211" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">,</text>
+<text x="577.9" y="211" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="202.3" lengthAdjust="spacingAndGlyphs">response_model</text>
+<text x="780.2" y="211" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="794.6" y="211" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="144.5" lengthAdjust="spacingAndGlyphs">BookPublic</text>
+<text x="939.1" y="211" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="130.0" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#B0236B" textLength="43.3" lengthAdjust="spacingAndGlyphs">def</text>
+<text x="187.8" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="700" fill="#1F2A3D" textLength="158.9" lengthAdjust="spacingAndGlyphs">update_book</text>
+<text x="346.7" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="361.2" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="130.0" lengthAdjust="spacingAndGlyphs">book_data</text>
+<text x="491.2" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="520.1" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="144.5" lengthAdjust="spacingAndGlyphs">BookUpdate</text>
+<text x="664.6" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">,</text>
+<text x="693.5" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="101.1" lengthAdjust="spacingAndGlyphs">book_id</text>
+<text x="794.6" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="823.5" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#0F6C8C" textLength="43.3" lengthAdjust="spacingAndGlyphs">int</text>
+<text x="881.3" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="910.2" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="57.8" lengthAdjust="spacingAndGlyphs">Path</text>
+<text x="968.0" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="982.4" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="28.9" lengthAdjust="spacingAndGlyphs">gt</text>
+<text x="1011.3" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="1025.8" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#0F6C8C" textLength="14.4" lengthAdjust="spacingAndGlyphs">0</text>
+<text x="1040.2" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="1054.7" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="1069.1" y="273" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="187.8" y="349" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#B0236B" textLength="57.8" lengthAdjust="spacingAndGlyphs">with</text>
+<text x="260.0" y="349" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="101.1" lengthAdjust="spacingAndGlyphs">Session</text>
+<text x="361.2" y="349" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="375.6" y="349" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="86.7" lengthAdjust="spacingAndGlyphs">engine</text>
+<text x="462.3" y="349" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="491.2" y="349" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#B0236B" textLength="28.9" lengthAdjust="spacingAndGlyphs">as</text>
+<text x="534.5" y="349" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="101.1" lengthAdjust="spacingAndGlyphs">session</text>
+<text x="635.7" y="349" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="245.6" y="385" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="57.8" lengthAdjust="spacingAndGlyphs">book</text>
+<text x="317.8" y="385" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="346.7" y="385" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="101.1" lengthAdjust="spacingAndGlyphs">session</text>
+<text x="447.9" y="385" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">.</text>
+<text x="462.3" y="385" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="43.3" lengthAdjust="spacingAndGlyphs">get</text>
+<text x="505.6" y="385" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="520.1" y="385" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="57.8" lengthAdjust="spacingAndGlyphs">Book</text>
+<text x="577.9" y="385" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">,</text>
+<text x="606.8" y="385" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="101.1" lengthAdjust="spacingAndGlyphs">book_id</text>
+<text x="707.9" y="385" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="245.6" y="445" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#B0236B" textLength="28.9" lengthAdjust="spacingAndGlyphs">if</text>
+<text x="288.9" y="445" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="57.8" lengthAdjust="spacingAndGlyphs">book</text>
+<text x="361.2" y="445" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#B0236B" textLength="28.9" lengthAdjust="spacingAndGlyphs">is</text>
+<text x="404.5" y="445" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#B0236B" textLength="57.8" lengthAdjust="spacingAndGlyphs">None</text>
+<text x="462.3" y="445" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="303.4" y="481" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#B0236B" textLength="72.2" lengthAdjust="spacingAndGlyphs">raise</text>
+<text x="390.1" y="481" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="187.8" lengthAdjust="spacingAndGlyphs">HTTPException</text>
+<text x="577.9" y="481" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="592.3" y="481" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="158.9" lengthAdjust="spacingAndGlyphs">status_code</text>
+<text x="751.3" y="481" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="765.7" y="481" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#0F6C8C" textLength="43.3" lengthAdjust="spacingAndGlyphs">404</text>
+<text x="809.1" y="481" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">,</text>
+<text x="838.0" y="481" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="86.7" lengthAdjust="spacingAndGlyphs">detail</text>
+<text x="924.6" y="481" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="939.1" y="481" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#A3470C" textLength="231.2" lengthAdjust="spacingAndGlyphs">"Book not found"</text>
+<text x="1170.3" y="481" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="245.6" y="541" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="101.1" lengthAdjust="spacingAndGlyphs">changes</text>
+<text x="361.2" y="541" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="390.1" y="541" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="130.0" lengthAdjust="spacingAndGlyphs">book_data</text>
+<text x="520.1" y="541" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">.</text>
+<text x="534.5" y="541" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="144.5" lengthAdjust="spacingAndGlyphs">model_dump</text>
+<text x="679.0" y="541" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="693.5" y="541" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="187.8" lengthAdjust="spacingAndGlyphs">exclude_unset</text>
+<text x="881.3" y="541" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="895.7" y="541" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="57.8" lengthAdjust="spacingAndGlyphs">True</text>
+<text x="953.5" y="541" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="245.6" y="577" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="57.8" lengthAdjust="spacingAndGlyphs">book</text>
+<text x="303.4" y="577" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">.</text>
+<text x="317.8" y="577" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="216.7" lengthAdjust="spacingAndGlyphs">sqlmodel_update</text>
+<text x="534.5" y="577" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="549.0" y="577" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="101.1" lengthAdjust="spacingAndGlyphs">changes</text>
+<text x="650.1" y="577" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="245.6" y="613" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="101.1" lengthAdjust="spacingAndGlyphs">session</text>
+<text x="346.7" y="613" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">.</text>
+<text x="361.2" y="613" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="86.7" lengthAdjust="spacingAndGlyphs">commit</text>
+<text x="447.9" y="613" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="462.3" y="613" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="245.6" y="649" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="101.1" lengthAdjust="spacingAndGlyphs">session</text>
+<text x="346.7" y="649" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">.</text>
+<text x="361.2" y="649" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="101.1" lengthAdjust="spacingAndGlyphs">refresh</text>
+<text x="462.3" y="649" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="476.8" y="649" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="57.8" lengthAdjust="spacingAndGlyphs">book</text>
+<text x="534.5" y="649" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="14.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="245.6" y="685" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="600" fill="#B0236B" textLength="86.7" lengthAdjust="spacingAndGlyphs">return</text>
+<text x="346.7" y="685" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="24" font-weight="400" fill="#1F2A3D" textLength="57.8" lengthAdjust="spacingAndGlyphs">book</text>
+<rect x="40.0" y="795.0" width="740.0" height="440.0" rx="16" fill="white" stroke="#1D5AD7" stroke-width="3"/>
+<rect x="40.0" y="795.0" width="740.0" height="86.0" rx="16" fill="#E3ECFE" stroke="#1D5AD7" stroke-width="3"/>
+<text x="64" y="833" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#1D5AD7" text-anchor="start">GİRİŞ: istemcinin gönderdiği gövde</text>
+<text x="64" y="865" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="400" fill="#33435C" text-anchor="start">book_data bu modele uymalı</text>
+<rect x="820.0" y="795.0" width="740.0" height="440.0" rx="16" fill="white" stroke="#0B7A53" stroke-width="3"/>
+<rect x="820.0" y="795.0" width="740.0" height="86.0" rx="16" fill="#DDF4E9" stroke="#0B7A53" stroke-width="3"/>
+<text x="844" y="833" font-family="Segoe UI, Arial, sans-serif" font-size="25" font-weight="700" fill="#0B7A53" text-anchor="start">ÇIKIŞ: istemciye giden yanıt</text>
+<text x="844" y="865" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="400" fill="#33435C" text-anchor="start">yanıtta yalnızca bu modelin alanları olur</text>
+<text x="64.0" y="921" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#B0236B" textLength="57.2" lengthAdjust="spacingAndGlyphs">class</text>
+<text x="132.6" y="921" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="700" fill="#1F2A3D" textLength="114.4" lengthAdjust="spacingAndGlyphs">BookUpdate</text>
+<text x="247.0" y="921" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="258.4" y="921" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="102.9" lengthAdjust="spacingAndGlyphs">BaseModel</text>
+<text x="361.4" y="921" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="372.8" y="921" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="109.8" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="137.3" lengthAdjust="spacingAndGlyphs">model_config</text>
+<text x="258.4" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="281.3" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="114.4" lengthAdjust="spacingAndGlyphs">ConfigDict</text>
+<text x="395.7" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="407.1" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="68.6" lengthAdjust="spacingAndGlyphs">strict</text>
+<text x="475.8" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="487.2" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="45.8" lengthAdjust="spacingAndGlyphs">True</text>
+<text x="533.0" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">,</text>
+<text x="555.8" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="57.2" lengthAdjust="spacingAndGlyphs">extra</text>
+<text x="613.0" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="624.5" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#A3470C" textLength="91.5" lengthAdjust="spacingAndGlyphs">"forbid"</text>
+<text x="716.0" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="109.8" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="57.2" lengthAdjust="spacingAndGlyphs">title</text>
+<text x="166.9" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="189.8" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#0F6C8C" textLength="34.3" lengthAdjust="spacingAndGlyphs">str</text>
+<text x="235.6" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="258.4" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="57.2" lengthAdjust="spacingAndGlyphs">Field</text>
+<text x="315.6" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="327.1" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="80.1" lengthAdjust="spacingAndGlyphs">default</text>
+<text x="407.1" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="418.6" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#B0236B" textLength="45.8" lengthAdjust="spacingAndGlyphs">None</text>
+<text x="464.3" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">,</text>
+<text x="487.2" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="114.4" lengthAdjust="spacingAndGlyphs">min_length</text>
+<text x="601.6" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="613.0" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#0F6C8C" textLength="11.4" lengthAdjust="spacingAndGlyphs">1</text>
+<text x="624.5" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="109.8" y="1025" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="68.6" lengthAdjust="spacingAndGlyphs">author</text>
+<text x="178.4" y="1025" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="201.3" y="1025" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="68.6" lengthAdjust="spacingAndGlyphs">Author</text>
+<text x="281.3" y="1025" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="304.2" y="1025" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#B0236B" textLength="45.8" lengthAdjust="spacingAndGlyphs">None</text>
+<text x="109.8" y="1055" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="102.9" lengthAdjust="spacingAndGlyphs">available</text>
+<text x="212.7" y="1055" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="235.6" y="1055" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#0F6C8C" textLength="45.8" lengthAdjust="spacingAndGlyphs">bool</text>
+<text x="292.8" y="1055" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="315.6" y="1055" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#B0236B" textLength="45.8" lengthAdjust="spacingAndGlyphs">None</text>
+<text x="109.8" y="1085" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="45.8" lengthAdjust="spacingAndGlyphs">tags</text>
+<text x="155.5" y="1085" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="178.4" y="1085" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#0F6C8C" textLength="45.8" lengthAdjust="spacingAndGlyphs">list</text>
+<text x="224.1" y="1085" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">[</text>
+<text x="235.6" y="1085" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#0F6C8C" textLength="34.3" lengthAdjust="spacingAndGlyphs">str</text>
+<text x="269.9" y="1085" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">]</text>
+<text x="292.8" y="1085" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="315.6" y="1085" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#B0236B" textLength="45.8" lengthAdjust="spacingAndGlyphs">None</text>
+<text x="109.8" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="68.6" lengthAdjust="spacingAndGlyphs">rating</text>
+<text x="178.4" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="201.3" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#0F6C8C" textLength="57.2" lengthAdjust="spacingAndGlyphs">float</text>
+<text x="269.9" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">|</text>
+<text x="292.8" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#B0236B" textLength="45.8" lengthAdjust="spacingAndGlyphs">None</text>
+<text x="349.9" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="372.8" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="57.2" lengthAdjust="spacingAndGlyphs">Field</text>
+<text x="430.0" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="441.5" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="80.1" lengthAdjust="spacingAndGlyphs">default</text>
+<text x="521.5" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="533.0" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#B0236B" textLength="45.8" lengthAdjust="spacingAndGlyphs">None</text>
+<text x="578.7" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">,</text>
+<text x="601.6" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="22.9" lengthAdjust="spacingAndGlyphs">ge</text>
+<text x="624.5" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="635.9" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#0F6C8C" textLength="11.4" lengthAdjust="spacingAndGlyphs">0</text>
+<text x="647.3" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">,</text>
+<text x="670.2" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="22.9" lengthAdjust="spacingAndGlyphs">le</text>
+<text x="693.1" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="704.5" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#0F6C8C" textLength="11.4" lengthAdjust="spacingAndGlyphs">5</text>
+<text x="716.0" y="1115" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="64" y="1179" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#1D5AD7" text-anchor="start">Örnek: PATCH /books/42 isteğinin gövdesi</text>
+<text x="64.0" y="1215" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">{</text>
+<text x="75.4" y="1215" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#A3470C" textLength="91.5" lengthAdjust="spacingAndGlyphs">"rating"</text>
+<text x="166.9" y="1215" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="189.8" y="1215" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#0F6C8C" textLength="11.4" lengthAdjust="spacingAndGlyphs">4</text>
+<text x="201.3" y="1215" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">}</text>
+<text x="844.0" y="921" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="600" fill="#B0236B" textLength="57.2" lengthAdjust="spacingAndGlyphs">class</text>
+<text x="912.6" y="921" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="700" fill="#1F2A3D" textLength="114.4" lengthAdjust="spacingAndGlyphs">BookPublic</text>
+<text x="1027.0" y="921" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="1038.4" y="921" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="114.4" lengthAdjust="spacingAndGlyphs">BookCreate</text>
+<text x="1152.8" y="921" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="1164.3" y="921" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="889.8" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="137.3" lengthAdjust="spacingAndGlyphs">model_config</text>
+<text x="1038.4" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="1061.3" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="114.4" lengthAdjust="spacingAndGlyphs">ConfigDict</text>
+<text x="1175.7" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">(</text>
+<text x="1187.1" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="68.6" lengthAdjust="spacingAndGlyphs">strict</text>
+<text x="1255.8" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="1267.2" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="57.2" lengthAdjust="spacingAndGlyphs">False</text>
+<text x="1324.4" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">,</text>
+<text x="1347.3" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="57.2" lengthAdjust="spacingAndGlyphs">extra</text>
+<text x="1404.5" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">=</text>
+<text x="1415.9" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#A3470C" textLength="91.5" lengthAdjust="spacingAndGlyphs">"ignore"</text>
+<text x="1507.4" y="951" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">)</text>
+<text x="889.8" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="22.9" lengthAdjust="spacingAndGlyphs">id</text>
+<text x="912.6" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">:</text>
+<text x="935.5" y="995" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#0F6C8C" textLength="34.3" lengthAdjust="spacingAndGlyphs">int</text>
+<text x="844" y="1059" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#0B7A53" text-anchor="start">BookCreate modelinden hazır gelen alanlar (Soru 3)</text>
+<text x="844.0" y="1095" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="57.2" lengthAdjust="spacingAndGlyphs">title</text>
+<text x="901.2" y="1095" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">,</text>
+<text x="924.1" y="1095" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="68.6" lengthAdjust="spacingAndGlyphs">author</text>
+<text x="992.7" y="1095" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">,</text>
+<text x="1015.6" y="1095" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="102.9" lengthAdjust="spacingAndGlyphs">available</text>
+<text x="1118.5" y="1095" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">,</text>
+<text x="1141.4" y="1095" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="45.8" lengthAdjust="spacingAndGlyphs">tags</text>
+<text x="1187.1" y="1095" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="11.4" lengthAdjust="spacingAndGlyphs">,</text>
+<text x="1210.0" y="1095" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="68.6" lengthAdjust="spacingAndGlyphs">rating</text>
+<text x="844" y="1141" font-family="Segoe UI, Arial, sans-serif" font-size="21" font-weight="700" fill="#0B7A53" text-anchor="start">Tabloda olan ama yanıta girmeyen alan</text>
+<text x="844.0" y="1177" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#1F2A3D" textLength="148.7" lengthAdjust="spacingAndGlyphs">internal_note</text>
+<path d="M 512 285 V 307 H 84 V 789" fill="none" stroke="#1D5AD7" stroke-width="4" stroke-linejoin="round"  marker-end="url(#b)"/>
+<path d="M 940 203 H 1470 V 789" fill="none" stroke="#0B7A53" stroke-width="4" stroke-linejoin="round"  marker-end="url(#g)"/>
+<text x="958.088" y="191" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#0B7A53" text-anchor="start">yanıtın modeli</text>
+<text x="1085.672" y="272" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#7A3CB7" text-anchor="start">tam sayı bekliyor (Soru 2)</text>
+<text x="526.3720000000001" y="305" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#1D5AD7" text-anchor="start">BookUpdate modelini bekliyor</text></svg>

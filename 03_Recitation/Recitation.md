@@ -303,3 +303,63 @@ O da miras alma. `BaseModel`, Pydantic paketinden geliyor ve sınıfa veriyi kon
 ### Kısaca
 
 Parantezdeki sınıf, alanların hazır geldiği yer. Altına yalnızca yeni olanı ya da değişeni yazıyoruz.
+
+---
+
+## Soru 4: `response_model=BookPublic` ve `book_data: BookUpdate` ne demek?
+
+Kodlar [Hafta 9'un sonundaki](../02_Weekly_Materials/Week_09/04_Supplement_Final_Files.md) `server.py` dosyasından:
+
+![update_book fonksiyonunun tamamı. Mavi ok book_data parametresinden BookUpdate modeline, yeşil ok response_model ayarından BookPublic modeline gidiyor.](Gorseller/01_update_book_modelleri.svg)
+
+### Cevap
+
+İkisi de bir model gösteriyor. **Mavi** olan isteğin gövdesini, **yeşil** olan istemciye giden yanıtı anlatıyor.
+
+Örneğimiz, 42 numaralı kitabın puanını 4 yapmak:
+
+```python
+client.patch("/books/42", json={"rating": 4})
+```
+
+### Mavi: `book_data: BookUpdate` ne demek?
+
+Soru 2'deki fonksiyonu hatırlayalım:
+
+```python
+def delete_book(book_id: int = Path(gt=0)):
+```
+
+Orada `book_id` parametresini `int` türünde bekliyorduk, yani tam sayı. Buradaki fonksiyonda ise iki parametre var:
+
+```python
+def update_book(book_data: BookUpdate, book_id: int = Path(gt=0)):
+```
+
+- **`book_id`:** Yine `int` türünde bekliyoruz. Soru 2'dekiyle aynı.
+- **`book_data`:** `BookUpdate` türünde bekliyoruz. Yeni olan bu.
+
+`int` tek bir sayı. `BookUpdate` ise bizim yazdığımız bir model, içinde birkaç alan var. Mavi oku izleyince o alanları görüyoruz.
+
+- **Ne geliyor?** İsteğin gövdesi: `{"rating": 4}`. FastAPI, türü model olan parametreyi gövdeden alıyor.
+- **Neden yalnızca `rating` yetiyor?** Modeldeki alanların hepsinin varsayılan değeri var, hiçbiri zorunlu değil.
+- **Nerede kullanılıyor?** Fonksiyonun içinde: `changes = book_data.model_dump(...)`.
+- **Gövde modele uymazsa?** Yani istemcinin gönderdiği veri, `BookUpdate` modelinde yazan kurallara uymuyorsa: Fonksiyon çalışmadan `422` dönüyor. Örneğin `{"rating": 9}`: puan en fazla 5. Ya da `{"colour": "red"}`: modelde böyle bir alan yok.
+
+### Yeşil: `response_model=BookPublic` ne demek?
+
+"Yanıtı `BookPublic` modeline göre hazırla" demek. Yeşil oku izleyince yanıtta hangi alanların olacağını görüyoruz.
+
+- **Ne zaman kullanılıyor?** En sonda. Fonksiyon `return book` ile tablodaki kitabın tamamını döndürüyor. FastAPI yanıtı göndermeden önce bu modele bakıyor.
+- **Yanıta neler giriyor?** `id` ve `BookCreate`'ten hazır gelen beş alan (Soru 3).
+- **Ne girmiyor?** `internal_note`, yani yalnızca kütüphanenin görmesi gereken not. `response_model` yazmasaydık o da istemciye giderdi.
+
+Örneğimizin yanıtı:
+
+```text
+{"title": "API Yolculuğu", "author": {"first_name": "Deniz", "last_name": "Kaya"}, "available": true, "tags": ["software", "education"], "rating": 4.0, "id": 42}
+```
+
+### Kısaca
+
+Mavi içeri gireni kontrol eder, yeşil dışarı çıkanı süzer.
