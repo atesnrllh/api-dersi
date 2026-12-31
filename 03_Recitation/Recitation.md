@@ -235,3 +235,71 @@ FastAPI bütün `@app...` satırlarına bakıyor, hem adresi hem metodu uyan bir
 ### Kısaca
 
 Önce adres, sonra metot. İkisi de uyan ilk fonksiyon seçilir. En son, seçilen fonksiyonun parametrelerine bakılır.
+
+---
+
+## Soru 3: `BookPublic` modelinin kodunda yalnızca `id` var. Öteki alanlar nereden geliyor?
+
+### Kullandığımız kodlar
+
+İkisi de [Hafta 9'un sonundaki](../02_Weekly_Materials/Week_09/04_Supplement_Final_Files.md) `server.py` dosyasında, alt alta duruyor:
+
+```python
+class BookCreate(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    title: str = Field(min_length=1)
+    author: Author
+    available: bool
+    tags: list[str]
+    rating: float | None = Field(default=None, ge=0, le=5)
+
+
+class BookPublic(BookCreate):
+    model_config = ConfigDict(strict=False, extra="ignore")
+
+    id: int
+```
+
+### Cevap
+
+Parantezin içindeki `BookCreate` modelinden geliyor. `class BookPublic(BookCreate)` şunu söylüyor: "`BookCreate`'in alanlarını al, üstüne benim yazdıklarımı ekle." Buna **miras alma (inheritance)** denir.
+
+### `BookPublic` modelinde toplam hangi alanlar var?
+
+Altı alan. Beşi hazır geliyor, birini kendisi ekliyor:
+
+| Alan | Nereden geliyor? |
+|---|---|
+| `title` | `BookCreate` |
+| `author` | `BookCreate` |
+| `available` | `BookCreate` |
+| `tags` | `BookCreate` |
+| `rating` | `BookCreate` |
+| `id` | `BookPublic`'in kendisi |
+
+### Neden alanları yeniden yazmıyoruz?
+
+Yazabilirdik, sonuç aynı olurdu. Ama aynı beş satır iki yerde dururdu. Yarın kitaba `year` alanı eklersek iki yeri de değiştirmemiz gerekirdi. Miras alınca `BookCreate`'e bir kez yazmak yetiyor, `BookPublic` onu kendiliğinden alıyor.
+
+### `id` neden `BookCreate` içinde değil?
+
+Çünkü iki model farklı yönlerde kullanılıyor:
+
+- **`BookCreate`:** Yeni kitap eklerken istemcinin gönderdiği gövde. Kitabın numarasını istemci seçmez, veritabanı verir.
+- **`BookPublic`:** İstemciye giden yanıt. Kitap artık kaydedildi, numarası belli.
+
+### `model_config` neden iki modelde de var?
+
+O da miras geliyor. `BookPublic` farklı bir ayar istediği için aynı adla yeniden yazıyor, kendi yazdığı geçerli oluyor:
+
+- **`BookCreate` sıkı:** İstemciden gelen veride türler tam tutmalı (`strict=True`), fazladan alan olmamalı (`extra="forbid"`).
+- **`BookPublic` gevşek:** Sunucunun kendi verisini taşıyor, orada bu sıkılığa gerek yok.
+
+### `BookCreate(BaseModel)` parantezindeki `BaseModel` ne?
+
+O da miras alma. `BaseModel`, Pydantic paketinden geliyor ve sınıfa veriyi kontrol etme işini kazandırıyor. `BookPublic` bunu `BookCreate` üzerinden alıyor.
+
+### Kısaca
+
+Parantezdeki sınıf, alanların hazır geldiği yer. Altına yalnızca yeni olanı ya da değişeni yazıyoruz.
