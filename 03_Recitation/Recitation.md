@@ -670,3 +670,58 @@ if session.exec(statement).first() is not None:
 ### Kısaca
 
 `select` nereden, `where` hangileri, `order_by` hangi sırayla. `session.exec` soruyu gönderir, `.all()` ya da `.first()` sonucu alır.
+
+---
+
+## Soru 10: `session.get` varken neden `select` yazıyoruz?
+
+İkisi de veritabanından kayıt getiriyor:
+
+```python
+book = session.get(Book, book_id)
+```
+
+```python
+statement = select(User).where(User.username == login_data.username)
+user = session.exec(statement).first()
+```
+
+### Cevap
+
+`session.get` kaydı yalnızca **birincil anahtarıyla** bulabiliyor (Soru 7). Elimizde kaydın numarası varsa kısa yol o. Numarayı bilmiyorsak ya da birden çok kayıt istiyorsak `select` gerekiyor.
+
+### a) Girişte `session.get` neden işe yaramıyor?
+
+Ece giriş yaparken ne gönderiyor? Adını ve parolasını:
+
+```text
+{"username": "Ece", "password": "ece-parola"}
+```
+
+Numarasının 1 olduğunu göndermiyor. `users` tablosunun birincil anahtarı ise `id`. Elimizdeki bilgi birincil anahtar olmadığı için ada göre arıyoruz: `where(User.username == ...)`.
+
+`session.get(User, "Ece")` yazsaydık, "numarası Ece olan kullanıcıyı getir" demiş olurduk. Böyle bir numara olamaz.
+
+### b) Kitabın yorumlarını getirirken neden işe yaramıyor?
+
+```python
+statement = select(Review).where(Review.book_id == book_id).order_by(Review.id)
+return session.exec(statement).all()
+```
+
+`session.get` en fazla **bir** kayıt verir. Burada bir kitabın bütün yorumlarını istiyoruz, kaç tane olduğunu da bilmiyoruz.
+
+### c) Tek kitabı `select` ile de getirebilir miydik?
+
+Evet, sonuç aynı olurdu:
+
+```python
+book = session.get(Book, book_id)                                        # kısa yol
+book = session.exec(select(Book).where(Book.id == book_id)).first()      # aynı işin uzun yolu
+```
+
+İkisi de kitabı bulamazsa `None` veriyor. Numara elimizde olduğu için kısa olanı seçiyoruz.
+
+### Kısaca
+
+Elimde birincil anahtar var ve tek kayıt istiyorum: `session.get`. Başka bir bilgiyle arıyorum ya da liste istiyorum: `select`.
