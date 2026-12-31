@@ -2,6 +2,21 @@
 
 Recitation, dersin yeniden gözden geçirildiği küçük oturumun adı: Yeni konu anlatılmaz, anlaşılmayan yerler soru cevapla açılır. Buradaki soruların kodları [Hafta 9'un sonundaki dosyalardan](../02_Weekly_Materials/Week_09/04_Supplement_Final_Files.md). `response_model` ve `primary_key` gibi bazı konular daha önceki haftalarda başlamıştı, burada son hâlleriyle ele alınıyor.
 
+## Hafta 9'un kodları
+
+Sorulardaki satırların tamamını bu dosyalarda görebilirsin:
+
+| Dosya | İçinde ne var? |
+|---|---|
+| [server.py](../02_Weekly_Materials/Week_09/04_Supplement_Final_Files.md#3-serverpy) | API'nin işlemleri ve veri modelleri: kitaplar, yorumlar ve giriş. |
+| [database.py](../02_Weekly_Materials/Week_09/04_Supplement_Final_Files.md#1-databasepy) | Veritabanı tabloları: kitap, yorum, kullanıcı ve token. |
+| [auth.py](../02_Weekly_Materials/Week_09/Starting_Code/auth.py) | İsteğin tokeninden kullanıcıyı bulan `get_current_user`. |
+| [passwords.py](../02_Weekly_Materials/Week_09/Starting_Code/passwords.py) | Parolanın özetini üretir ve parolayı kontrol eder. |
+| [reset_db.py](../02_Weekly_Materials/Week_09/04_Supplement_Final_Files.md#2-reset_dbpy) | Veritabanını başlangıç verileriyle yeniden kurar. |
+| [test_server.py](../02_Weekly_Materials/Week_09/04_Supplement_Final_Files.md#4-test_serverpy) | Testler ve `login_as` fonksiyonu. |
+
+Bağlantılar dosyaların Hafta 9 bittiğindeki hâlini açar.
+
 ---
 
 ## Soru 1: `delete_review` üç parametre istiyor, test neden iki şey veriyor?
