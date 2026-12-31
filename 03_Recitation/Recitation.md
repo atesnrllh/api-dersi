@@ -461,3 +461,88 @@ Dekoratörde `400` yazsaydı `400 == 204` doğru olmayacağı için bu test kal�
 ### Kısaca
 
 Dekoratördeki kod, fonksiyon hatasız bitince gider. Hangi sayıyı yazarsak o gider, FastAPI anlamını kontrol etmez.
+
+---
+
+## Soru 7: `primary_key=True` ne demek, ne işe yarıyor?
+
+```python
+class Book(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    title: str
+    ...
+```
+
+### Cevap
+
+**Birincil anahtar (primary key)**, tablodaki her satırı ötekilerden ayıran sütun. `Book` tablosunda bu sütun `id`, yani kitabın numarası:
+
+```text
+ id | title
+----+---------------------
+ 42 | API Yolculuğu
+ 57 | Veriyle İlk Adımlar
+```
+
+"42 numaralı kitap" deyince tek bir satırdan söz ediyoruz. Veritabanı bunun için iki kuralı kendisi uyguluyor:
+
+- **Aynı değer iki kez olamaz.** İkinci bir 42 eklenmek istenirse reddeder.
+- **Boş olamaz.** Her kitabın bir numarası olmak zorunda.
+
+### a) Kodda nerede işimize yarıyor?
+
+Tek bir kaydı bulurken. `session.get` her zaman birincil anahtarla arar:
+
+```python
+book = session.get(Book, book_id)
+```
+
+"`Book` tablosunda birincil anahtarı 42 olan satırı getir" demek. "`id` sütununda ara" diye yazmıyoruz, çünkü hangi sütunun birincil anahtar olduğu modelde yazıyor.
+
+### b) Kitabın adını birincil anahtar yapsaydık olmaz mıydı?
+
+Sorun çıkarırdı. Aynı adda iki kitap olabilir, ikincisini ekleyemezdik. Ad sonradan düzeltilebilir de. Numara ise tek ve değişmiyor. Yorumlar da bu yüzden kitaba adıyla değil, numarasıyla bağlı: `book_id`.
+
+### c) Birincil anahtar boş olamaz dedik. Neden `int | None` ve `default=None` yazıyor?
+
+```python
+id: int | None = Field(default=None, primary_key=True)
+```
+
+- **`int | None`:** "`id` ya bir tam sayıdır ya da boştur."
+- **`default=None`:** "Bir değer verilmezse boş olsun."
+
+Boş olmasına izin veriyoruz, çünkü kitap Python'da oluşturulduğu anda numarası henüz belli değil. `create_book` fonksiyonundan üç satırı izleyelim:
+
+```python
+book = Book.model_validate(book_data.model_dump())    # book.id → None
+session.add(book)                                     # book.id → None
+session.commit()                                      # veritabanı 74 numarasını verdi
+```
+
+1. **`model_validate`:** İstemcinin gönderdiği bilgilerden bir kitap oluşturuyor. İstemci numara göndermedi, o yüzden `id` boş.
+2. **`session.add`:** Kitabı kaydedilecekler arasına koyuyor. Henüz tabloya yazılmadı, `id` hâlâ boş.
+3. **`session.commit`:** Kitap tabloya yazılıyor. Tablodaki son kitap 73 numaraydı, veritabanı buna `74` veriyor. Artık `book.id` 74.
+
+Yani iki ayrı yer var:
+
+- **Python'daki `book` nesnesi:** Kaydedilene kadar `id` boş olabilir. `int | None` bunun için.
+- **Veritabanındaki tablo:** `id` hiçbir zaman boş olmaz. Satır, numarasıyla birlikte yazılır.
+
+**Numarayı neden biz vermiyoruz?** İki kişi aynı anda kitap eklerse ikisi de 74 numarayı seçebilirdi. Numaraları tek yerden, veritabanı dağıtınca herkes farklı numara alıyor.
+
+### d) Birincil anahtar hep `id` mi olur?
+
+Hayır. `Token` tablosunda birincil anahtar, tokenin kendisi:
+
+```python
+class Token(SQLModel, table=True):
+    value: str = Field(primary_key=True)
+    user_id: int = Field(foreign_key="users.id", ondelete="CASCADE")
+```
+
+Her token zaten farklı, ayrıca numaraya gerek yok. `session.get(Token, ...)` bu yüzden token metniyle arıyor. Burada `default=None` da yok, çünkü değeri veritabanı değil, giriş sırasında biz üretiyoruz.
+
+### Kısaca
+
+Birincil anahtar, bir satırın kimliğidir: tektir, boş olamaz ve `session.get` kaydı onunla bulur.
