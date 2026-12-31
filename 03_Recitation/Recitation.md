@@ -118,9 +118,120 @@ if review.user_id != user.id:    # 1 != 2, farklı
 
 Test de bu 403 yanıtını bekliyordu.
 
+### Önce token mı, adresteki sayılar mı kontrol ediliyor?
+
+Önce token. Tokensiz bir `DELETE /books/0/reviews/1` isteğinde iki hata var: Token yok, 0 da kurala uymuyor. Yanıt `422` değil, `401` olur, çünkü istek token kontrolünde takılır ve sayılara sıra gelmez.
+
 ### Kısaca
 
 - **`login_as` testte çalışıyor:** Can'ın adını ve parolasını tokene çeviriyor.
 - **`get_current_user` sunucuda çalışıyor:** Tokeni yeniden Can'a çeviriyor.
 
 **Neden doğrudan `user=Can` göndermiyoruz?** Çünkü istemci ile sunucu arasında yalnızca istek gidip geliyor. İstemci "ben Can'ım" diye yazabilseydi herkes istediği adı yazardı. Token ise sunucunun kendi tablosundan kontrol edilebiliyor.
+
+---
+
+## Soru 2: İki silme fonksiyonu var. `client.delete("/books/42")` hangisine gidiyor?
+
+### Kullandığımız kodlar
+
+Kodlar yine [Hafta 9'un sonundaki dosyalardan](../02_Weekly_Materials/Week_09/04_Supplement_Final_Files.md).
+
+**Testte, `test_server.py`:** İsteği bu fonksiyonun ilk satırı gönderiyor.
+
+```python
+# Kitap silme: kitabın yorumlarını veritabanı da siler.
+def test_delete_book_deletes_reviews():
+    response = client.delete("/books/42")    # sorumuzdaki istek
+    assert response.status_code == 204
+
+    with Session(engine) as session:
+        statement = select(Review).where(Review.book_id == 42)
+        reviews = session.exec(statement).all()
+
+    assert reviews == []
+```
+
+**Sunucuda, `server.py`:** İki silme fonksiyonunun başlıkları.
+
+```python
+@app.delete("/books/{book_id}", status_code=204)
+def delete_book(book_id: int = Path(gt=0)):
+```
+
+```python
+@app.delete("/books/{book_id}/reviews/{review_id}", status_code=204)
+def delete_review(book_id: int = Path(gt=0), review_id: int = Path(gt=0), user: User = Depends(get_current_user)):
+```
+
+### Cevap
+
+`delete_book` fonksiyonuna gidiyor. FastAPI seçimi isteğin iki bilgisine bakarak yapıyor: **adres** (`/books/42`) ve **metot** (`DELETE`).
+
+### FastAPI hangi fonksiyonların olduğunu nereden biliyor?
+
+Dekoratörlerden. Sunucu başlarken her `@app...` satırı, altındaki fonksiyonu bir listeye yazıyor: metot, adres ve çalışacak fonksiyon. Listenin sırası, dosyadaki sıra. İstek gelince dekoratör yeniden çalışmıyor, FastAPI bu hazır listeye bakıyor.
+
+### FastAPI, `server.py` dosyasındaki işlemlere hangi sırayla bakıyor?
+
+En üstten başlayıp teker teker. Her işlemde **önce adrese** bakıyor. Adres uyarsa **sonra metoda** bakıyor. İkisi de uyunca duruyor.
+
+| Sıra | İşlem | Adres uyuyor mu? | Metot uyuyor mu? | Sonuç |
+|---|---|---|---|---|
+| 1 | `GET /books` | Hayır | Bakılmadı | Sonrakine geç |
+| 2 | `GET /books/{book_id}` | Evet | Hayır | Sonrakine geç |
+| 3 | `POST /books` | Hayır | Bakılmadı | Sonrakine geç |
+| 4 | `DELETE /books/{book_id}` | Evet | Evet | `delete_book` seçildi, arama bitti |
+| 5 | `PUT /books/{book_id}` | Bakılmadı | Bakılmadı | Buraya geçilmedi |
+
+- **1. sıra:** Bu adres yalnızca `/books`. İstekte bir de `/42` var, adres uymuyor. Metoda bakmaya gerek kalmıyor.
+- **2. sıra:** `{book_id}` yerine 42 geliyor, adres uyuyor. Ama bu işlem GET, istek ise DELETE.
+- **3. sıra:** Adres 1. sıradakiyle aynı, yine uymuyor.
+- **4. sıra:** Adres uyuyor, metot da DELETE. Aranan fonksiyon bulundu.
+- **5. sıra:** Arama bittiği için buraya geçilmedi. `delete_review` da 9. sırada, ona da hiç bakılmadı.
+
+### Sıra `delete_review` fonksiyonuna gelseydi seçilir miydi?
+
+Hayır, adresi uymuyor. Adresler parça parça karşılaştırılıyor:
+
+```text
+istek          /books/42                              2 parça
+delete_book    /books/{book_id}                       2 parça, uyuyor
+delete_review  /books/{book_id}/reviews/{review_id}   4 parça, uymuyor
+```
+
+`{book_id}` yerine herhangi bir parça gelebilir. `books` ve `reviews` ise aynen yazılmış olmalı. `/books/42/reviews/1` isteği de bu yüzden `delete_review` fonksiyonuna gider.
+
+### Fonksiyon seçilince sırada ne var?
+
+Parametreleri. `delete_book` fonksiyonunun tek parametresi var:
+
+```python
+book_id: int = Path(gt=0)
+```
+
+Soldan sağa okuyalım:
+
+1. **`book_id`, parametrenin adı.** Adreste de aynı ad var: `{book_id}`. FastAPI adları eşleştiriyor ve adreste o yere yazılanı alıyor: "42". Adres bir metin olduğu için bu da henüz bir metin.
+2. **`int`, parametrenin türü.** Tam sayı demek. FastAPI "42" metnini 42 sayısına çeviriyor.
+3. **`Path(gt=0)`, kitap numarasının kuralı.** `gt`, "greater than", yani "büyüktür": Kitap numarası sıfırdan büyük olmalı. 42 bu kurala uyuyor.
+
+Hepsi tamam, fonksiyon `book_id = 42` ile çalışıyor.
+
+**`Path` neden var, adres kontrolü bitmemiş miydi?** Bitmişti, `Path` adresi yeniden kontrol etmiyor. `int` yalnızca "tam sayı olsun" diyebiliyor. "Sıfırdan büyük olsun" kuralını yazmak için ayrı bir yer gerekiyor, `Path(...)` o yer. Adı da kuralın adresin yolundan gelen bir değere ait olduğunu gösteriyor.
+
+**Adreste kitap numarası yerine "abc" ya da 0 yazılırsa ne oluyor?** İstek başka bir fonksiyona geçmiyor. Yine `delete_book` seçiliyor, ama fonksiyon çalışmadan `422` dönüyor:
+
+- `/books/abc`: "abc" sayıya çevrilemiyor, `int` şartına uymuyor.
+- `/books/0`: 0, sıfırdan büyük değil, `gt=0` kuralına uymuyor.
+
+### İstek, `server.py` dosyasındaki hiçbir işleme uymuyorsa ne oluyor?
+
+FastAPI bütün `@app...` satırlarına bakıyor, hem adresi hem metodu uyan bir işlem bulamıyor. Hiçbir fonksiyon çalışmıyor, yanıtı FastAPI kendisi veriyor:
+
+- **Adres hiçbir işlemde yoksa `404`:** Örneğin `DELETE /kitaplar/42`. Dosyada `/kitaplar` ile başlayan bir adres yok.
+- **Adres var, ama o adreste bu metot yoksa `405`:** Örneğin `DELETE /books`. Dosyada `/books` adresi için yalnızca `@app.get` ve `@app.post` var, `@app.delete` yok.
+
+### Kısaca
+
+Önce adres, sonra metot. İkisi de uyan ilk fonksiyon seçilir. En son, seçilen fonksiyonun parametrelerine bakılır.
